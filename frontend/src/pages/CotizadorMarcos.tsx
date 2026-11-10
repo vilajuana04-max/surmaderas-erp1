@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Copy, Printer, MessageCircle, Plus, Trash2, Settings2, Save, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Copy, Printer, MessageCircle, Plus, Trash2, Settings2, Save, X, Percent, FileUp } from 'lucide-react'
 import { api } from '../api'
 
 const NAVY  = '#070614'
@@ -154,28 +154,36 @@ export default function CotizadorMarcos() {
 
   // Precios de armado (editables, compartidos vía backend; fallback a defaults)
   const [armado, setArmado] = useState<ArmadoTier[]>(ARMADO_DEFAULT)
+  const [varillaPrices, setVarillaPrices] = useState<Record<string, number>>({})
   const [canEditPrices, setCanEditPrices] = useState(false)
   const [showPrecios, setShowPrecios] = useState(false)
   useEffect(() => {
     api.get<{ data: any; can_edit: boolean }>('/cotizadores/config')
       .then((r) => {
         if (r?.data?.armado_marcos && Array.isArray(r.data.armado_marcos)) setArmado(r.data.armado_marcos)
+        if (r?.data?.varillas_precios && typeof r.data.varillas_precios === 'object') setVarillaPrices(r.data.varillas_precios)
         setCanEditPrices(!!r.can_edit)
       })
       .catch(() => { /* Render dormido → se usan los valores por defecto */ })
   }, [])
 
+  // Catálogo de varillas con los precios actualizados (override por código) aplicados
+  const profiles = useMemo(
+    () => INITIAL_PROFILES.map((p) => (varillaPrices[p.codigo] != null ? { ...p, precioMetro: varillaPrices[p.codigo] } : p)),
+    [varillaPrices],
+  )
+
   const setField = (k: string, v: any) => setForm((p: any) => ({ ...p, [k]: v }))
 
   const normDims = useMemo(() => normByOrient(form.anchoMm, form.altoMm, form.orientacion), [form.anchoMm, form.altoMm, form.orientacion])
-  const selectedProfile = useMemo(() => INITIAL_PROFILES.find((p) => p.id === form.profileId) || null, [form.profileId])
+  const selectedProfile = useMemo(() => profiles.find((p) => p.id === form.profileId) || null, [form.profileId, profiles])
   const effProfile: any = selectedProfile || EMPTY_PROFILE
   const effMeasures = useMemo(() => getProfileMeasures(effProfile, form.listonUso), [effProfile, form.listonUso])
   const filteredProfiles = useMemo(() => {
     const q = varillaSearch.trim().toLowerCase()
-    if (!q) return INITIAL_PROFILES
-    return INITIAL_PROFILES.filter((p) => String(p.codigo).toLowerCase().includes(q) || String(p.nombre).toLowerCase().includes(q))
-  }, [varillaSearch])
+    if (!q) return profiles
+    return profiles.filter((p) => String(p.codigo).toLowerCase().includes(q) || String(p.nombre).toLowerCase().includes(q))
+  }, [varillaSearch, profiles])
   const selectedFondo = useMemo(() => FONDO_OPTIONS.find((o) => o.id === form.fondoId) || FONDO_OPTIONS[0], [form.fondoId])
   const selectedPintado = useMemo(() => PINTADO_OPTIONS.find((o) => o.id === form.pintadoId) || PINTADO_OPTIONS[0], [form.pintadoId])
   const selectedPaspartuColor = useMemo(() => PASPARTU_COLOR_OPTIONS.find((o) => o.id === form.paspartuColorId) || PASPARTU_COLOR_OPTIONS[0], [form.paspartuColorId])
@@ -323,6 +331,34 @@ export default function CotizadorMarcos() {
     }
   }
 
+  // Aumentar TODAS las varillas por un %
+  const bumpVarillas = async (pct: number) => {
+    const next: Record<string, number> = {}
+    profiles.forEach((p) => { next[p.codigo] = Math.round(p.precioMetro * (1 + pct / 100)) })
+    await api.put('/cotizadores/config', { data: { varillas_precios: next } })
+    setVarillaPrices(next)
+  }
+
+  // Importar precios desde un Excel (código + precio); actualiza las que coincidan
+  const importVarillas = async (file: File): Promise<number> => {
+    const fd = new FormData(); fd.append('file', file)
+    let tk = ''; try { tk = localStorage.getItem('erp_token') || '' } catch { /* */ }
+    const base = import.meta.env.VITE_API_URL ?? ''
+    const res = await fetch(`${base}/cotizadores/varillas/import`, { method: 'POST', headers: { Authorization: `Bearer ${tk}` }, body: fd })
+    if (!res.ok) { const t = await res.text().catch(() => ''); throw new Error((t || 'No se pudo leer el Excel').slice(0, 200)) }
+    const { precios } = await res.json() as { precios: Record<string, number> }
+    const catalog = new Set(INITIAL_PROFILES.map((p) => String(p.codigo)))
+    const next: Record<string, number> = { ...varillaPrices }
+    let count = 0
+    Object.entries(precios).forEach(([cod, price]) => {
+      if (catalog.has(cod) && Number(price) > 0) { next[cod] = Math.round(Number(price)); count++ }
+    })
+    if (count === 0) throw new Error('El Excel no coincide con ningún código de varilla del cotizador.')
+    await api.put('/cotizadores/config', { data: { varillas_precios: next } })
+    setVarillaPrices(next)
+    return count
+  }
+
   const inp = 'w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-gray-400 bg-white'
   const lbl = 'text-[11px] font-bold text-gray-500 uppercase tracking-wide block mb-1'
   const seg = (active: boolean) => `px-3 py-1.5 text-xs font-bold rounded-lg ${active ? 'text-white' : 'bg-gray-100 text-gray-500'}`
@@ -350,13 +386,13 @@ export default function CotizadorMarcos() {
           <p className="text-3xl font-bold text-white">{quote.pricingEnabled ? fmtCur(quote.total) : 'Elegí varilla'}</p>
           {canEditPrices && (
             <button onClick={() => setShowPrecios(true)} className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-white/80 bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg">
-              <Settings2 size={13} /> Precios de armado
+              <Settings2 size={13} /> Precios
             </button>
           )}
         </div>
       </div>
 
-      {showPrecios && <PreciosArmadoModal tiers={armado} onClose={() => setShowPrecios(false)} onSave={guardarPrecios} />}
+      {showPrecios && <PreciosArmadoModal tiers={armado} onClose={() => setShowPrecios(false)} onSave={guardarPrecios} onBump={bumpVarillas} onImport={importVarillas} varillaCount={profiles.length} />}
 
       <div className="grid md:grid-cols-2 gap-4">
         {/* Config */}
@@ -485,17 +521,61 @@ export default function CotizadorMarcos() {
 }
 
 /* ── Panel editable de precios de armado ── */
-function PreciosArmadoModal({ tiers, onClose, onSave }: { tiers: ArmadoTier[]; onClose: () => void; onSave: (t: ArmadoTier[]) => void }) {
+function PreciosArmadoModal({ tiers, onClose, onSave, onBump, onImport, varillaCount }: {
+  tiers: ArmadoTier[]; onClose: () => void; onSave: (t: ArmadoTier[]) => void
+  onBump: (pct: number) => Promise<void>; onImport: (f: File) => Promise<number>; varillaCount: number
+}) {
   const [rows, setRows] = useState<ArmadoTier[]>(tiers.map((t) => ({ ...t })))
   const setPrecio = (i: number, v: string) => setRows((p) => p.map((r, idx) => idx === i ? { ...r, precio: parseInt(v.replace(/[^\d]/g, '')) || 0 } : r))
+  const [pct, setPct] = useState('')
+  const [busy, setBusy] = useState('')
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  const aumentar = async () => {
+    const n = parseFloat(String(pct).replace(',', '.'))
+    if (!n) { alert('Ingresá un porcentaje (ej: 12).'); return }
+    if (!window.confirm(`¿Aumentar TODAS las varillas un ${n}%? Se aplica para todos.`)) return
+    setBusy('pct')
+    try { await onBump(n); setPct(''); alert(`Listo. Varillas aumentadas ${n}%.`) }
+    catch (e: any) { alert(e?.message || 'No se pudo guardar.') } finally { setBusy('') }
+  }
+  const subir = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]; if (!f) return
+    setBusy('xls')
+    try { const c = await onImport(f); alert(`Listo: se actualizaron ${c} varillas desde el Excel.`) }
+    catch (ex: any) { alert(ex?.message || 'No se pudo leer el Excel.') }
+    finally { setBusy(''); if (fileRef.current) fileRef.current.value = '' }
+  }
+
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-white rounded-2xl w-full max-w-sm p-5 max-h-[92vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-1">
-          <h3 className="font-bold text-lg" style={{ color: NAVY }}>Precios de armado</h3>
+          <h3 className="font-bold text-lg" style={{ color: NAVY }}>Precios</h3>
           <button onClick={onClose} className="text-gray-300 hover:text-gray-600"><X size={20} /></button>
         </div>
-        <p className="text-xs text-gray-400 mb-3">Precio del armado del cuadro según su superficie. Se aplica a todos los vendedores.</p>
+
+        {/* Varillas / molduras */}
+        <div className="rounded-xl border border-gray-100 p-3 mb-4 mt-2">
+          <p className="text-sm font-bold text-gray-700">Varillas / molduras</p>
+          <p className="text-[11px] text-gray-400 mb-2">{varillaCount} varillas en el catálogo. Actualizalas todas de una.</p>
+
+          <label className="text-[11px] font-bold text-gray-500 uppercase block mb-1 flex items-center gap-1"><Percent size={11} /> Aumentar todas por %</label>
+          <div className="flex gap-2 mb-3">
+            <input inputMode="decimal" value={pct} onChange={(e) => setPct(e.target.value)} placeholder="Ej: 12"
+              className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm text-right font-bold outline-none focus:border-gray-400" />
+            <button onClick={aumentar} disabled={!!busy} className="text-white px-4 rounded-lg text-sm font-bold disabled:opacity-50" style={{ background: CORAL }}>{busy === 'pct' ? '…' : 'Aumentar'}</button>
+          </div>
+
+          <label className="text-[11px] font-bold text-gray-500 uppercase block mb-1 flex items-center gap-1"><FileUp size={11} /> Cargar precios desde Excel</label>
+          <input ref={fileRef} type="file" accept=".xls,.xlsx" onChange={subir} disabled={!!busy}
+            className="block w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:text-white file:bg-[#070614] disabled:opacity-50" />
+          <p className="text-[11px] text-gray-400 mt-1">{busy === 'xls' ? 'Leyendo el Excel…' : 'Detecta los códigos y actualiza las varillas que coincidan.'}</p>
+        </div>
+
+        {/* Armado */}
+        <p className="text-sm font-bold text-gray-700 mb-1">Armado del cuadro</p>
+        <p className="text-[11px] text-gray-400 mb-3">Precio según la superficie. Se aplica a todos.</p>
         <div className="space-y-2">
           {rows.map((r, i) => (
             <div key={i} className="flex items-center justify-between gap-3">
@@ -509,7 +589,7 @@ function PreciosArmadoModal({ tiers, onClose, onSave }: { tiers: ArmadoTier[]; o
           ))}
         </div>
         <button onClick={() => onSave(rows)} className="w-full mt-4 flex items-center justify-center gap-2 text-white py-2.5 rounded-xl font-bold" style={{ background: NAVY }}>
-          <Save size={16} /> Guardar precios
+          <Save size={16} /> Guardar armado
         </button>
       </div>
     </div>
