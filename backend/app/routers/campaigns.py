@@ -157,6 +157,25 @@ def public_submit(slug: str, body: SubmitIn, db: Session = Depends(get_db)):
     }
 
 
+@router.get("/public/coupon/{code}")
+def public_coupon_status(code: str, db: Session = Depends(get_db)):
+    """Estado público de un cupón (para que la landing muestre activo/usado/baja
+    al reabrirlo). Solo lectura, sin datos sensibles."""
+    r = db.query(CampaignResponse).filter(CampaignResponse.coupon_code == (code or "").strip().upper()).first()
+    if not r:
+        return {"status": "not_found"}
+    c = r.campaign
+    status = "cancelled" if not r.active else ("redeemed" if r.used else "active")
+    return {
+        "status": status,
+        "code": r.coupon_code,
+        "name": r.customer_name or "",
+        "discount_pct": float(c.discount_pct or 0) if c else 0,
+        "scope_text": (c.scope_text or "") if c else "",
+        "campaign": c.name if c else "",
+    }
+
+
 # ── ADMIN ─────────────────────────────────────────────────────────
 @router.get("")
 @router.get("/")

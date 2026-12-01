@@ -263,6 +263,43 @@ def _seed_batata_campaign():
 _seed_batata_campaign()
 
 
+def _seed_dias_justos_campaign():
+    """Campaña del banner reutilizable → activación Días Justos (20% OFF). Idempotente."""
+    import json
+    from app.database import SessionLocal
+    from app.models.campaigns import CouponCampaign
+
+    PREGUNTAS = [
+        {"id": "interes", "label": "¿Qué te interesa principalmente?", "type": "select",
+         "options": ["Cortes a medida", "Muebles", "Marcos", "Reformas y terminaciones",
+                     "Artística", "Solo quiero conocer Sur Maderas"], "required": False},
+    ]
+    db = SessionLocal()
+    try:
+        if not db.query(CouponCampaign).filter(CouponCampaign.slug == "dias-justos").first():
+            db.add(CouponCampaign(
+                slug="dias-justos",
+                name="Días Justos",
+                coupon_prefix="DJSUR",
+                next_number=1,
+                discount_pct=20,
+                scope_text="todos los medios de pago",
+                intro_text="Activá tu 20% OFF para usar durante Días Justos (10, 11 y 12 de diciembre).",
+                questions=json.dumps(PREGUNTAS, ensure_ascii=False),
+                public_url="https://surmaderas.com.ar/banner/",
+                active=True,
+                created_by="seed",
+            ))
+            db.commit()
+            print("[seed] Campaña 'dias-justos' creada (DJSUR, 20% OFF).")
+    except Exception as e:
+        print(f"[seed] Error campaña dias-justos: {e}")
+    finally:
+        db.close()
+
+_seed_dias_justos_campaign()
+
+
 def _seed_fichaje_empleados():
     """Alta de los empleados del control horario si no existen. Idempotente."""
     from app.database import SessionLocal
