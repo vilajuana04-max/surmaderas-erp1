@@ -1,28 +1,15 @@
-"""Préstamo de atriles para instituciones — modelo de datos.
+"""Préstamo de atriles para instituciones — Fase 1 (modo CANTIDADES).
 
-Flujo: SOLICITUD WEB → REVISIÓN → APROBACIÓN → RESERVA → ENTREGA → DEVOLUCIÓN.
-El préstamo es una acción institucional de Sur Maderas y SIEMPRE queda sujeto a
-aprobación manual. Cada atril es una unidad individual e identificable.
+SOLICITUD WEB → REVISIÓN → APROBACIÓN → RESERVA → ENTREGA → DEVOLUCIÓN.
+
+El inventario se maneja por CANTIDAD total (no por unidades numeradas).
+La disponibilidad = stock total − uso concurrente (reservas/entregas + buffer) − bloqueos,
+calculada día por día sobre el período pedido.
 """
-from sqlalchemy import Column, Integer, String, Text, Boolean, Date, DateTime, ForeignKey
-from sqlalchemy.orm import relationship
+from sqlalchemy import Column, Integer, String, Text, Boolean, Date, DateTime
 from sqlalchemy.sql import func
 
 from app.database import Base
-
-
-# ── Unidad de atril (inventario individual) ───────────────────────
-class AtrilUnidad(Base):
-    __tablename__ = "atril_unidades"
-
-    id            = Column(Integer, primary_key=True, index=True)
-    codigo        = Column(String(40), unique=True, nullable=False, index=True)  # ATRIL-001
-    # disponible | reservado | prestado | mantenimiento | fuera_servicio
-    estado        = Column(String(20), default="disponible", index=True)
-    observaciones = Column(String(300), default="")
-    activo        = Column(Boolean, default=True)
-    orden         = Column(Integer, default=0)
-    created_at    = Column(DateTime(timezone=True), server_default=func.now())
 
 
 # ── Solicitud de préstamo ─────────────────────────────────────────
@@ -76,39 +63,19 @@ class AtrilSolicitud(Base):
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
-    asignaciones = relationship("AtrilAsignacion", back_populates="solicitud", cascade="all, delete-orphan")
 
-
-# ── Asignación de unidades a una solicitud/préstamo ───────────────
-class AtrilAsignacion(Base):
-    __tablename__ = "atril_asignaciones"
-
-    id           = Column(Integer, primary_key=True, index=True)
-    solicitud_id = Column(Integer, ForeignKey("atril_solicitudes.id", ondelete="CASCADE"), nullable=False, index=True)
-    unidad_id    = Column(Integer, ForeignKey("atril_unidades.id", ondelete="CASCADE"), nullable=False, index=True)
-    # estado de la unidad al devolverse: buen_estado | limpieza | reparacion | fuera_servicio
-    estado_devolucion = Column(String(20), default="")
-    devuelto     = Column(Boolean, default=False)
-    created_at   = Column(DateTime(timezone=True), server_default=func.now())
-
-    solicitud = relationship("AtrilSolicitud", back_populates="asignaciones")
-    unidad    = relationship("AtrilUnidad")
-
-
-# ── Bloqueo manual de una unidad (mantenimiento, reparación…) ─────
+# ── Bloqueo de stock (mantenimiento, reparación, uso interno…) ────
 class AtrilBloqueo(Base):
     __tablename__ = "atril_bloqueos"
 
     id         = Column(Integer, primary_key=True, index=True)
-    unidad_id  = Column(Integer, ForeignKey("atril_unidades.id", ondelete="CASCADE"), nullable=False, index=True)
+    cantidad   = Column(Integer, default=1)                   # cuántos atriles quedan fuera
     motivo     = Column(String(40), default="mantenimiento")  # mantenimiento|reparacion|limpieza|uso_interno|fuera_servicio
     desde      = Column(Date, nullable=False, index=True)
     hasta      = Column(Date, nullable=False, index=True)
     nota       = Column(String(300), default="")
     created_by = Column(String(120), default="")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
-
-    unidad = relationship("AtrilUnidad")
 
 
 # ── Config (singleton id=1, JSON en columna de texto) ─────────────
@@ -125,7 +92,6 @@ class AtrilAudit(Base):
 
     id           = Column(Integer, primary_key=True, index=True)
     solicitud_id = Column(Integer, index=True, nullable=True)
-    unidad_id    = Column(Integer, index=True, nullable=True)
     accion       = Column(String(60), default="")
     detalle      = Column(String(400), default="")
     usuario      = Column(String(120), default="")

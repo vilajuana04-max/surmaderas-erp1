@@ -332,16 +332,17 @@ _seed_fichaje_empleados()
 
 
 def _seed_atriles():
-    """Crea unas unidades de atril de arranque si el inventario está vacío. Idempotente."""
+    """Inicializa la config de atriles con un stock por defecto. Idempotente."""
+    import json
     from app.database import SessionLocal
-    from app.models.atriles import AtrilUnidad
+    from app.models.atriles import AtrilConfig
     db = SessionLocal()
     try:
-        if db.query(AtrilUnidad).count() == 0:
-            for i in range(1, 9):   # ATRIL-001 .. ATRIL-008 (editables desde el ERP)
-                db.add(AtrilUnidad(codigo=f"ATRIL-{i:03d}", estado="disponible", activo=True, orden=i - 1))
+        row = db.query(AtrilConfig).filter(AtrilConfig.id == 1).first()
+        if not row:
+            db.add(AtrilConfig(id=1, data=json.dumps({"stock_total": 10})))
             db.commit()
-            print("[seed] Inventario de atriles inicial creado (8 unidades).")
+            print("[seed] Config de atriles inicial creada (stock 10).")
     except Exception as e:
         print(f"[seed] Error atriles: {e}")
     finally:
