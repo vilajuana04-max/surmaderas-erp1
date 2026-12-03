@@ -40,9 +40,15 @@ class AtrilSolicitud(Base):
     # Préstamo solicitado
     event_date   = Column(Date, nullable=True)
     pickup_date  = Column(Date, nullable=True, index=True)
+    pickup_time  = Column(String(5), default="")      # hora aprox. de retiro "HH:MM"
     return_date  = Column(Date, nullable=True, index=True)
+    return_time  = Column(String(5), default="")      # hora aprox. de devolución
     quantity     = Column(Integer, default=1)
     observaciones = Column(Text, default="")
+
+    # Aceptación de condiciones
+    terms_accepted = Column(Boolean, default=False)
+    terms_version  = Column(String(40), default="")
 
     # Interés adicional (posible consulta comercial, NO forma parte del préstamo)
     additional_interest = Column(String(300), default="")

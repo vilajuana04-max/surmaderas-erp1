@@ -203,8 +203,11 @@ function DetalleModal({ id, onClose, onChanged, canEdit }: { id: number; onClose
           <Row k="Fecha del evento" v={fmtDate(s.event_date)} /><Row k="Descripción" v={s.event_description} />
         </Block>
         <Block title="Préstamo solicitado">
-          <Row k="Cantidad" v={`${s.quantity} atril(es)`} /><Row k="Retiro" v={fmtDate(s.pickup_date)} />
-          <Row k="Devolución" v={fmtDate(s.return_date)} /><Row k="Observaciones" v={s.observaciones} />
+          <Row k="Cantidad" v={`${s.quantity} atril(es)`} />
+          <Row k="Retiro" v={`${fmtDate(s.pickup_date)}${s.pickup_time ? ' · ' + s.pickup_time : ''}`} />
+          <Row k="Devolución" v={`${fmtDate(s.return_date)}${s.return_time ? ' · ' + s.return_time : ''}`} />
+          <Row k="Observaciones" v={s.observaciones} />
+          {s.terms_accepted ? <div className="text-[12px] text-green-700 flex items-center gap-1 mt-1"><Check size={13} /> Aceptó las condiciones{s.terms_version ? ` (${s.terms_version})` : ''}</div> : null}
         </Block>
         <Block title="Disponibilidad">
           {disp && (

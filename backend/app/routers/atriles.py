@@ -9,7 +9,7 @@ SOLICITUD WEB → REVISIÓN → APROBACIÓN → RESERVA → ENTREGA → DEVOLUCI
 """
 import json
 from datetime import datetime, timezone, timedelta, date
-from typing import Optional, List
+from typing import Optional, List, Union
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
@@ -183,13 +183,16 @@ def _sol_dict(s: AtrilSolicitud, full: bool = False) -> dict:
         "institution_name": s.institution_name, "institution_role": s.institution_role,
         "activity_type": s.activity_type, "event_location": s.event_location,
         "event_description": s.event_description,
-        "event_date": _iso(s.event_date), "pickup_date": _iso(s.pickup_date),
-        "return_date": _iso(s.return_date), "quantity": s.quantity,
+        "event_date": _iso(s.event_date),
+        "pickup_date": _iso(s.pickup_date), "pickup_time": s.pickup_time or "",
+        "return_date": _iso(s.return_date), "return_time": s.return_time or "",
+        "quantity": s.quantity,
         "observaciones": s.observaciones or "", "additional_interest": s.additional_interest or "",
         "source": s.source or "", "created_at": _iso(s.created_at),
     }
     if full:
         d.update({
+            "terms_accepted": bool(s.terms_accepted), "terms_version": s.terms_version or "",
             "reject_reason": s.reject_reason or "", "reject_note": s.reject_note or "",
             "override_buffer": bool(s.override_buffer), "override_note": s.override_note or "",
             "approved_by": s.approved_by or "", "approved_at": _iso(s.approved_at),
@@ -214,10 +217,14 @@ class SolicitudIn(BaseModel):
     event_description: str = ""
     event_date: Optional[str] = ""
     pickup_date: Optional[str] = ""
+    pickup_time: Optional[str] = ""
     return_date: Optional[str] = ""
+    return_time: Optional[str] = ""
     quantity: int = 1
     observaciones: str = ""
-    additional_interest: str = ""
+    additional_interest: Union[str, List[str]] = ""
+    terms_accepted: bool = False
+    terms_version: Optional[str] = ""
     source: str = "web_atriles"
 
 
@@ -228,6 +235,11 @@ def crear_solicitud(body: SolicitudIn, db: Session = Depends(get_db)):
         raise HTTPException(400, "Falta el nombre del solicitante.")
     if not body.institution_name.strip():
         raise HTTPException(400, "Falta la institución u organización.")
+    # additional_interest puede venir como lista o string
+    if isinstance(body.additional_interest, list):
+        interes = ", ".join(str(x).strip() for x in body.additional_interest if str(x).strip())
+    else:
+        interes = (body.additional_interest or "").strip()
     s = AtrilSolicitud(
         numero=_next_numero(db), estado="pendiente",
         first_name=body.first_name.strip(), last_name=body.last_name.strip(),
@@ -235,9 +247,12 @@ def crear_solicitud(body: SolicitudIn, db: Session = Depends(get_db)):
         institution_name=body.institution_name.strip(), institution_role=body.institution_role.strip(),
         activity_type=body.activity_type.strip(), event_location=body.event_location.strip(),
         event_description=(body.event_description or "").strip(),
-        event_date=_d(body.event_date), pickup_date=_d(body.pickup_date), return_date=_d(body.return_date),
+        event_date=_d(body.event_date),
+        pickup_date=_d(body.pickup_date), pickup_time=(body.pickup_time or "").strip()[:5],
+        return_date=_d(body.return_date), return_time=(body.return_time or "").strip()[:5],
         quantity=max(1, int(body.quantity or 1)), observaciones=(body.observaciones or "").strip(),
-        additional_interest=(body.additional_interest or "").strip(),
+        additional_interest=interes[:300],
+        terms_accepted=bool(body.terms_accepted), terms_version=(body.terms_version or "").strip()[:40],
         source=(body.source or "web_atriles").strip(),
     )
     db.add(s); db.flush()
@@ -656,8 +671,8 @@ def mensaje_aprobacion(sid: int, user: User = Depends(get_current_user), db: Ses
         f"Hola {s.first_name}. Tu solicitud de préstamo de atriles de Sur Maderas "
         f"({s.numero}) fue aprobada.\n"
         f"Cantidad: {s.quantity} atril(es).\n"
-        f"Retiro: {_iso(s.pickup_date)} — {cfg.get('sucursal_retiro','')} ({cfg.get('horario_retiro','')}).\n"
-        f"Devolución: {_iso(s.return_date)} ({cfg.get('horario_devolucion','')}).\n"
+        f"Retiro: {_iso(s.pickup_date)}{(' ' + s.pickup_time) if s.pickup_time else ''} — {cfg.get('sucursal_retiro','')}.\n"
+        f"Devolución: {_iso(s.return_date)}{(' ' + s.return_time) if s.return_time else ''}.\n"
         f"{cfg.get('texto_condiciones','')}"
     )
     wa = "".join(ch for ch in (s.phone or "") if ch.isdigit())

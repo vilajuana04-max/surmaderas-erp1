@@ -194,6 +194,25 @@
   border-radius:var(--rsm);padding:13px 15px;margin-top:20px;
 }
 #sm-atriles .form-note b{color:var(--black)}
+
+/* ===== Bloques informativos discretos (transporte / uso) ===== */
+#sm-atriles .infoblk{display:flex;gap:13px;align-items:flex-start;background:var(--white);
+  border:1px solid var(--line);border-radius:var(--rsm);padding:15px 16px;margin-top:14px}
+#sm-atriles .infoblk .ic{width:38px;height:38px;flex:0 0 auto;border-radius:10px;background:#FBEEE8;
+  color:var(--coral);display:flex;align-items:center;justify-content:center}
+#sm-atriles .infoblk .ic svg{width:20px;height:20px}
+#sm-atriles .infoblk h4{font-size:14.5px;font-weight:700;margin:0}
+#sm-atriles .infoblk p{font-size:13px;color:var(--charcoal);margin:3px 0 0;line-height:1.5}
+
+/* ===== Antes de enviar (condiciones) + aceptación ===== */
+#sm-atriles .pre{background:var(--off);border:1px solid var(--line);border-radius:var(--rsm);padding:14px 16px;margin-top:20px}
+#sm-atriles .pre .pt{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--coral);margin-bottom:8px}
+#sm-atriles .pre ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+#sm-atriles .pre li{font-size:12px;color:var(--charcoal);line-height:1.5;display:flex;gap:8px;align-items:flex-start}
+#sm-atriles .pre li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--coral);flex:0 0 auto;margin-top:7px}
+#sm-atriles .terms{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:13px;color:var(--black);cursor:pointer}
+#sm-atriles .terms input{margin-top:2px;width:17px;height:17px;flex:0 0 auto;accent-color:var(--coral)}
+#sm-atriles .terms.err{color:#D64545}
 #sm-atriles .submit-row{margin-top:18px}
 #sm-atriles .btn[disabled]{opacity:.6;cursor:not-allowed}
 #sm-atriles .toperr{
@@ -436,6 +455,18 @@
       <div class="step"><div class="num">3</div><div><h3>Te contactamos para confirmar</h3><p style="font-size:13.5px;color:var(--charcoal);margin-top:3px">Coordinamos por WhatsApp el retiro y la devolución.</p></div></div>
     </div>
     <div class="note">El préstamo está sujeto a <b>disponibilidad y aprobación previa de Sur Maderas</b>. Enviar la solicitud no implica su aprobación automática.</div>
+
+    <!-- Transporte -->
+    <div class="infoblk">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div>
+      <div><h4>Retiro y devolución</h4><p>El retiro y la devolución de los atriles se realizarán mediante el transporte designado por la empresa, a cargo del solicitante.</p></div>
+    </div>
+
+    <!-- Uso de los atriles -->
+    <div class="infoblk">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 21h10M12 17v4"/></svg></div>
+      <div><h4>Uso de los atriles</h4><p>Los atriles están destinados exclusivamente a exhibición. Para preservar su estado, no deben utilizarse como soporte para pintura, dibujo u otras técnicas que puedan dañarlos.</p></div>
+    </div>
   </div>
 </section>
 
@@ -448,6 +479,8 @@
 
     <form class="form-card" id="atr-form" novalidate>
       <div class="fgrid">
+        <!-- Datos de contacto -->
+        <div class="field full" style="margin-bottom:-4px"><div class="eyebrow" style="margin:0">Datos de contacto</div></div>
         <div class="field">
           <label>Nombre <span class="req">*</span></label>
           <input type="text" name="first_name" autocomplete="given-name" required>
@@ -479,9 +512,52 @@
           <input type="email" name="email" autocomplete="email" placeholder="correo@institucion.com" required>
           <span class="msg">Ingresá un email válido.</span>
         </div>
+
+        <!-- Datos del préstamo -->
+        <div class="field full" style="margin-top:6px;margin-bottom:-4px"><div class="eyebrow" style="margin:0">Datos del préstamo</div></div>
+        <div class="field">
+          <label>Cantidad de atriles <span class="req">*</span></label>
+          <input type="number" name="quantity" min="1" step="1" value="1" required>
+          <span class="msg">Mínimo 1 atril.</span>
+        </div>
+        <div class="field"></div>
+        <div class="field">
+          <label>Fecha de retiro <span class="req">*</span></label>
+          <input type="date" name="pickup_date" required>
+          <span class="msg">Indicá la fecha de retiro.</span>
+        </div>
+        <div class="field">
+          <label>Hora aproximada de retiro <span class="req">*</span></label>
+          <input type="time" name="pickup_time" required>
+          <span class="msg">Indicá la hora de retiro.</span>
+        </div>
+        <div class="field">
+          <label>Fecha de devolución <span class="req">*</span></label>
+          <input type="date" name="return_date" required>
+          <span class="msg">La devolución debe ser igual o posterior al retiro.</span>
+        </div>
+        <div class="field">
+          <label>Hora aproximada de devolución <span class="req">*</span></label>
+          <input type="time" name="return_time" required>
+          <span class="msg">La devolución debe ser posterior al retiro.</span>
+        </div>
         <div class="field full">
-          <label>Tipo de institución / actividad <span class="req">*</span></label>
-          <select name="activity_type" id="atr-acttype" required>
+          <label>Fecha del evento / actividad <span class="req">*</span></label>
+          <span class="hint">Indicá la fecha principal de la muestra, exposición o actividad.</span>
+          <input type="date" name="event_date" required>
+          <span class="msg">Indicá la fecha de la actividad.</span>
+        </div>
+        <div class="field full">
+          <label>Lugar donde se utilizarán</label>
+          <input type="text" name="event_location" placeholder="Institución, salón o dirección">
+          <span class="msg"></span>
+        </div>
+
+        <!-- Actividad -->
+        <div class="field full" style="margin-top:6px;margin-bottom:-4px"><div class="eyebrow" style="margin:0">Actividad</div></div>
+        <div class="field full">
+          <label>Tipo de actividad <span class="req">*</span></label>
+          <select name="activity_type" required>
             <option value="">Elegí una opción…</option>
             <option>Colegio / institución educativa</option>
             <option>Universidad / instituto</option>
@@ -497,52 +573,47 @@
           </select>
           <span class="msg">Elegí una opción.</span>
         </div>
-        <div class="field full" id="atr-otro-wrap" hidden>
-          <label>Contanos de qué se trata <span class="req">*</span></label>
-          <input type="text" name="activity_other" placeholder="Describí brevemente el proyecto o actividad">
-          <span class="msg">Aclaranos de qué se trata.</span>
-        </div>
         <div class="field full">
-          <label>Fecha del evento o muestra <span class="req">*</span></label>
-          <input type="date" name="event_date" required>
-          <span class="msg">Indicá la fecha de la actividad.</span>
+          <label>Contanos brevemente sobre la actividad <span class="req">*</span></label>
+          <textarea name="event_description" placeholder="Ej.: muestra de trabajos escolares, exposición artística, presentación institucional…" required></textarea>
+          <span class="msg">Contanos brevemente sobre la actividad.</span>
         </div>
-        <div class="field">
-          <label>Retiro de los atriles <span class="req">*</span></label>
-          <span class="hint">Desde cuándo los necesitás</span>
-          <input type="date" name="pickup_date" required>
-          <span class="msg">Indicá la fecha de retiro.</span>
-        </div>
-        <div class="field">
-          <label>Devolución <span class="req">*</span></label>
-          <span class="hint">Fecha estimada</span>
-          <input type="date" name="return_date" required>
-          <span class="msg">La devolución debe ser igual o posterior al retiro.</span>
-        </div>
-        <div class="field">
-          <label>Cantidad de atriles <span class="req">*</span></label>
-          <input type="number" name="quantity" min="1" step="1" value="1" required>
-          <span class="msg">Mínimo 1 atril.</span>
-        </div>
-        <div class="field">
-          <label>Lugar donde se utilizarán</label>
-          <input type="text" name="event_location" placeholder="Institución, salón o dirección">
-          <span class="msg"></span>
-        </div>
+
+        <!-- Interés complementario -->
+        <div class="field full" style="margin-top:6px;margin-bottom:-4px"><div class="eyebrow" style="margin:0">Interés complementario <span class="hint" style="display:inline;text-transform:none;letter-spacing:0">(opcional)</span></div></div>
         <div class="field full">
-          <label>Descripción de la actividad <span class="req">*</span></label>
-          <span class="hint">Contanos brevemente para qué se van a utilizar los atriles.</span>
-          <textarea name="event_description" placeholder="Ej: muestra de fin de año de la escuela, exposición de arte, presentación institucional…" required></textarea>
-          <span class="msg">Contanos brevemente para qué los vas a usar.</span>
+          <div class="chips" id="atr-chips" role="group" aria-label="Interés complementario">
+            <button type="button" class="chip" aria-pressed="false">Marcos</button>
+            <button type="button" class="chip" aria-pressed="false">Artística</button>
+            <button type="button" class="chip" aria-pressed="false">Acrílicos</button>
+            <button type="button" class="chip" aria-pressed="false">Cartelería</button>
+            <button type="button" class="chip" aria-pressed="false">Láser</button>
+            <button type="button" class="chip" aria-pressed="false">Bases o soportes</button>
+            <button type="button" class="chip" aria-pressed="false">Otro</button>
+          </div>
+          <span class="hint" style="margin-top:8px">Estos productos y servicios no forman parte del préstamo y se presupuestan por separado.</span>
         </div>
       </div>
 
-      <div class="form-note"><b>El envío de esta solicitud no implica la aprobación automática del préstamo.</b> Nuestro equipo revisará la disponibilidad y te contactará.</div>
+      <!-- Antes de enviar -->
+      <div class="pre">
+        <div class="pt">Antes de enviar</div>
+        <ul>
+          <li>El préstamo está sujeto a disponibilidad y aprobación de Sur Maderas.</li>
+          <li>El retiro y la devolución se realizan mediante el transporte designado por la empresa, a cargo del solicitante.</li>
+          <li>Los atriles están destinados exclusivamente a exhibición y deben devolverse en el mismo estado de conservación.</li>
+        </ul>
+      </div>
+
+      <label class="terms" id="atr-terms-lbl">
+        <input type="checkbox" id="atr-terms" name="terms_accepted">
+        <span>He leído y acepto las condiciones del préstamo de atriles.</span>
+      </label>
 
       <div class="toperr" id="atr-toperr"></div>
 
       <div class="submit-row">
-        <button class="btn btn--coral" type="submit" id="atr-submit">Enviar solicitud</button>
+        <button class="btn btn--coral" type="submit" id="atr-submit">Presentar solicitud</button>
       </div>
     </form>
 
@@ -678,14 +749,20 @@
     });
   });
 
-  // Campo condicional: "Otro proyecto institucional" pide aclaración
-  var actType  = root.querySelector('#atr-acttype');
-  var otroWrap = root.querySelector('#atr-otro-wrap');
-  function isOtro(){ return actType.value === 'Otro proyecto institucional'; }
-  actType.addEventListener('change', function(){
-    otroWrap.hidden = !isOtro();
-    if(otroWrap.hidden){ otroWrap.classList.remove('err'); otroWrap.querySelector('input').value=''; }
+  // Chips de interés complementario (multi-selección)
+  var chipsWrap = root.querySelector('#atr-chips');
+  var termsBox  = root.querySelector('#atr-terms');
+  var termsLbl  = root.querySelector('#atr-terms-lbl');
+  var TERMS_VERSION = "atriles-2026-12";
+  chipsWrap.addEventListener('click', function(e){
+    var c = e.target.closest('.chip'); if(!c) return;
+    c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
   });
+  function selectedInterests(){
+    return Array.prototype.slice.call(chipsWrap.querySelectorAll('.chip[aria-pressed="true"]'))
+      .map(function(c){ return c.textContent.trim(); });
+  }
+  termsBox.addEventListener('change', function(){ termsLbl.classList.remove('err'); topErr.classList.remove('show'); });
 
   function fieldOf(el){ return el.closest('.field'); }
   function setErr(el, on){ var f=fieldOf(el); if(f) f.classList.toggle('err', !!on); }
@@ -716,21 +793,32 @@
     if(phoneDigits.length < 8) bad('phone');
 
     if(!emailRe.test(v('email'))) bad('email');
-    if(!v('activity_type')) bad('activity_type');
-    if(isOtro() && !v('activity_other')) bad('activity_other');
-    if(!v('event_date')) bad('event_date');
-    if(!v('pickup_date')) bad('pickup_date');
-
-    var ret = v('return_date'), pick = v('pickup_date');
-    if(!ret || (pick && ret < pick)) bad('return_date');
 
     var qty = parseInt(v('quantity'),10);
     if(!(qty >= 1)) bad('quantity');
 
+    if(!v('pickup_date')) bad('pickup_date');
+    if(!v('pickup_time')) bad('pickup_time');
+
+    var ret = v('return_date'), pick = v('pickup_date');
+    if(!ret || (pick && ret < pick)) bad('return_date');
+    if(!v('return_time')) bad('return_time');
+    // Mismo día: la hora de devolución debe ser posterior a la de retiro
+    if(pick && ret && pick === ret){
+      var pt = v('pickup_time'), rt = v('return_time');
+      if(pt && rt && rt <= pt) bad('return_time');
+    }
+
+    if(!v('event_date')) bad('event_date');
+    if(!v('activity_type')) bad('activity_type');
     if(!v('event_description')) bad('event_description');
 
+    var termsOk = termsBox.checked;
+    if(!termsOk){ ok = false; termsLbl.classList.add('err'); }
+
     if(!ok){
-      topErr.textContent = 'Revisá los campos marcados en rojo.';
+      topErr.textContent = termsOk ? 'Revisá los campos marcados en rojo.'
+        : 'Revisá los campos marcados y aceptá las condiciones del préstamo.';
       topErr.classList.add('show');
       if(firstBad) firstBad.focus();
     }
@@ -746,8 +834,6 @@
     if(!validate()) return;
 
     var g = function(n){ return (form.elements[n].value||'').trim(); };
-    var activity = g('activity_type');
-    if(isOtro() && g('activity_other')) activity = 'Otro proyecto institucional: ' + g('activity_other');
     var payload = {
       first_name:       g('first_name'),
       last_name:        g('last_name'),
@@ -755,13 +841,18 @@
       institution_role: g('institution_role'),
       phone:            g('phone'),
       email:            g('email'),
-      activity_type:    activity,
-      event_date:       g('event_date'),
-      pickup_date:      g('pickup_date'),
-      return_date:      g('return_date'),
       quantity:         parseInt(g('quantity'),10) || 1,
+      pickup_date:      g('pickup_date'),
+      pickup_time:      g('pickup_time'),
+      return_date:      g('return_date'),
+      return_time:      g('return_time'),
+      event_date:       g('event_date'),
       event_location:   g('event_location'),
+      activity_type:    g('activity_type'),
       event_description:g('event_description'),
+      additional_interest: selectedInterests(),
+      terms_accepted:   termsBox.checked,
+      terms_version:    TERMS_VERSION,
       source:           CAMPAIGN.source
     };
 
@@ -792,7 +883,7 @@
       topErr.classList.add('show');
       sending = false;
       submit.disabled = false;
-      submit.textContent = 'Enviar solicitud';
+      submit.textContent = 'Presentar solicitud';
     });
   });
 
@@ -820,13 +911,18 @@
     "institution_role": "Docente",
     "phone": "2235551234",
     "email": "juana@escuela.edu.ar",
-    "activity_type": "Colegio / institución educativa",
-    "event_date": "2026-12-20",
-    "pickup_date": "2026-12-19",
-    "return_date": "2026-12-21",
     "quantity": 6,
+    "pickup_date": "2026-12-19",
+    "pickup_time": "10:00",
+    "return_date": "2026-12-21",
+    "return_time": "17:00",
+    "event_date": "2026-12-20",
     "event_location": "Salón de actos de la escuela",
+    "activity_type": "Colegio / institución educativa",
     "event_description": "Muestra de fin de año de los alumnos.",
+    "additional_interest": ["Artística", "Marcos"],
+    "terms_accepted": true,
+    "terms_version": "atriles-2026-12",
     "source": "web_atriles"
   }
 
