@@ -72,6 +72,13 @@ def _run_migrations():
         "ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ;",
         "ALTER TABLE users ALTER COLUMN role TYPE VARCHAR(30);",
         "UPDATE users SET username = 'CAJA', role = 'caja_diaria' WHERE username IN ('Caja', 'caja') AND role != 'admin';",
+        # Préstamos de atriles — columnas nuevas (tablas pudieron crearse en un deploy previo)
+        "ALTER TABLE atril_solicitudes ADD COLUMN IF NOT EXISTS pickup_time VARCHAR(5) DEFAULT '';",
+        "ALTER TABLE atril_solicitudes ADD COLUMN IF NOT EXISTS return_time VARCHAR(5) DEFAULT '';",
+        "ALTER TABLE atril_solicitudes ADD COLUMN IF NOT EXISTS terms_accepted BOOLEAN DEFAULT FALSE;",
+        "ALTER TABLE atril_solicitudes ADD COLUMN IF NOT EXISTS terms_version VARCHAR(40) DEFAULT '';",
+        "ALTER TABLE atril_bloqueos ADD COLUMN IF NOT EXISTS cantidad INTEGER DEFAULT 1;",
+        "ALTER TABLE atril_bloqueos ALTER COLUMN unidad_id DROP NOT NULL;",
     ]
     for sql in statements:
         db = SessionLocal()
