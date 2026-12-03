@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, Users, Receipt, Menu, X, ChevronDown, Bell, Wallet, LogOut,
-  BookOpen, Ticket, Contact, CalendarRange, ImagePlay, ShoppingCart, UserCog, UserCircle, ClipboardList, Calculator, Megaphone, Clock,
+  BookOpen, Ticket, Contact, CalendarRange, ImagePlay, ShoppingCart, UserCog, UserCircle, ClipboardList, Calculator, Megaphone, Clock, Presentation,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { can } from '../permissions'
@@ -31,7 +31,7 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
   const p = location.pathname
   const isFinanzas = ['/ventas','/compras','/gastos','/flujocaja','/punto-equilibrio','/lista-precios'].some(x => p === x || p.startsWith(x))
   const isRRHH     = p.startsWith('/rrhh') || p.startsWith('/comisiones')
-  const isClientes = p.startsWith('/cupones') || p.startsWith('/clientes')
+  const isClientes = p.startsWith('/cupones') || p.startsWith('/clientes') || p.startsWith('/campanias') || p.startsWith('/atriles')
   const isVentaOnline = p.startsWith('/venta-online')
   const isPresupuestos = p.startsWith('/presupuestos')
   const isCotizadores = p.startsWith('/cotizador-')
@@ -314,7 +314,7 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
         )}
 
         {/* ── CLIENTES (grupo) ── */}
-        {show('clientes') && (
+        {(show('clientes') || show('prestamos_atriles')) && (
           <>
             <button onClick={() => setClientesOpen(o => !o)} className={groupBtnClass(isClientes)}
               style={{ borderLeftColor: isClientes ? CORAL : 'transparent' }}>
@@ -326,15 +326,22 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
             </button>
             {clientesOpen && (
               <div className="pb-1" style={{ background: 'rgba(255,255,255,0.03)' }}>
-                <NavLink to="/cupones" onClick={onClose} className={subLinkClass(p.startsWith('/cupones'))}
-                  style={{ borderLeftColor: p.startsWith('/cupones') ? CORAL : 'transparent' }}>
-                  <Ticket size={13} /> <span>Cupones</span></NavLink>
-                <NavLink to="/clientes" onClick={onClose} className={subLinkClass(p.startsWith('/clientes'))}
-                  style={{ borderLeftColor: p.startsWith('/clientes') ? CORAL : 'transparent' }}>
-                  <Contact size={13} /> <span>Base de datos</span></NavLink>
-                <NavLink to="/campanias" onClick={onClose} className={subLinkClass(p.startsWith('/campanias'))}
-                  style={{ borderLeftColor: p.startsWith('/campanias') ? CORAL : 'transparent' }}>
-                  <Megaphone size={13} /> <span>Campañas</span></NavLink>
+                {show('clientes') && <>
+                  <NavLink to="/cupones" onClick={onClose} className={subLinkClass(p.startsWith('/cupones'))}
+                    style={{ borderLeftColor: p.startsWith('/cupones') ? CORAL : 'transparent' }}>
+                    <Ticket size={13} /> <span>Cupones</span></NavLink>
+                  <NavLink to="/clientes" onClick={onClose} className={subLinkClass(p.startsWith('/clientes'))}
+                    style={{ borderLeftColor: p.startsWith('/clientes') ? CORAL : 'transparent' }}>
+                    <Contact size={13} /> <span>Base de datos</span></NavLink>
+                  <NavLink to="/campanias" onClick={onClose} className={subLinkClass(p.startsWith('/campanias'))}
+                    style={{ borderLeftColor: p.startsWith('/campanias') ? CORAL : 'transparent' }}>
+                    <Megaphone size={13} /> <span>Campañas</span></NavLink>
+                </>}
+                {show('prestamos_atriles') && (
+                  <NavLink to="/atriles" onClick={onClose} className={subLinkClass(p.startsWith('/atriles'))}
+                    style={{ borderLeftColor: p.startsWith('/atriles') ? CORAL : 'transparent' }}>
+                    <Presentation size={13} /> <span>Préstamos de Atriles</span></NavLink>
+                )}
               </div>
             )}
           </>

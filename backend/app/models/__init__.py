@@ -21,6 +21,9 @@ from .presupuestos import QuoteRequest, QuoteAttachment, QuoteHistory
 from .cotizadores import CotizadorConfig
 from .campaigns import CouponCampaign, CampaignResponse
 from .fichaje import FichajeEmpleado, Fichaje, FichajeFeriado
+from .atriles import (
+    AtrilUnidad, AtrilSolicitud, AtrilAsignacion, AtrilBloqueo, AtrilConfig, AtrilAudit,
+)
 
 __all__ = [
     "User", "UserPermission", "UserAudit",
@@ -46,4 +49,5 @@ __all__ = [
     "CotizadorConfig",
     "CouponCampaign", "CampaignResponse",
     "FichajeEmpleado", "Fichaje", "FichajeFeriado",
+    "AtrilUnidad", "AtrilSolicitud", "AtrilAsignacion", "AtrilBloqueo", "AtrilConfig", "AtrilAudit",
 ]

@@ -14,7 +14,7 @@ from app.routers import (
     caja_diaria_router, cupones_router, clientes_router, marketing_router, contenido_router,
     puestos_router, placas_router, online_sales_router, users_router,
     presupuestos_router, cotizadores_router, campaigns_router,
-    fichaje_router,
+    fichaje_router, atriles_router,
 )
 
 Base.metadata.create_all(bind=engine)
@@ -330,6 +330,25 @@ def _seed_fichaje_empleados():
 
 _seed_fichaje_empleados()
 
+
+def _seed_atriles():
+    """Crea unas unidades de atril de arranque si el inventario está vacío. Idempotente."""
+    from app.database import SessionLocal
+    from app.models.atriles import AtrilUnidad
+    db = SessionLocal()
+    try:
+        if db.query(AtrilUnidad).count() == 0:
+            for i in range(1, 9):   # ATRIL-001 .. ATRIL-008 (editables desde el ERP)
+                db.add(AtrilUnidad(codigo=f"ATRIL-{i:03d}", estado="disponible", activo=True, orden=i - 1))
+            db.commit()
+            print("[seed] Inventario de atriles inicial creado (8 unidades).")
+    except Exception as e:
+        print(f"[seed] Error atriles: {e}")
+    finally:
+        db.close()
+
+_seed_atriles()
+
 # ── CORS ────────────────────────────────────────────────────────
 # App interna de Sur Maderas — aceptamos cualquier origen para
 # evitar conflictos de preflight con URLs de preview de Vercel.
@@ -380,6 +399,7 @@ app.include_router(presupuestos_router,     dependencies=_dep)
 app.include_router(cotizadores_router,      dependencies=_dep)
 app.include_router(campaigns_router,        dependencies=_dep)
 app.include_router(fichaje_router,          dependencies=_dep)
+app.include_router(atriles_router,          dependencies=_dep)
 
 
 @app.get("/")

@@ -6,7 +6,7 @@ export const LEVEL_RANK: Record<Level, number> = { none: 0, view: 1, edit: 2, ad
 
 export const MODULES = [
   'dashboard', 'caja_diaria', 'finanzas', 'rrhh', 'control_horario', 'vencimientos',
-  'gastos_personales', 'clientes', 'marketing', 'contenido',
+  'gastos_personales', 'clientes', 'prestamos_atriles', 'marketing', 'contenido',
   'venta_online', 'cotizadores', 'presupuestos', 'usuarios',
 ] as const
 
@@ -19,6 +19,7 @@ export const MODULE_LABELS: Record<string, string> = {
   vencimientos: 'Vencimientos',
   gastos_personales: 'Gastos Personales',
   clientes: 'Clientes',
+  prestamos_atriles: 'Préstamos de Atriles',
   marketing: 'Marketing',
   contenido: 'Contenido',
   venta_online: 'Venta Online',
@@ -36,6 +37,7 @@ export const MODULE_HOME: Record<string, string> = {
   vencimientos: '/vencimientos',
   gastos_personales: '/gastos-personales',
   clientes: '/clientes',
+  prestamos_atriles: '/atriles',
   marketing: '/marketing',
   contenido: '/contenido',
   venta_online: '/venta-online',
