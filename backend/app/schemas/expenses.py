@@ -67,6 +67,7 @@ class LuroExpenseCreate(BaseModel):
     payment_method: Optional[str]  = None
     pagado:         str = 'NO'
     tipo_costo:     str = 'fijo'   # 'fijo' | 'variable'
+    branch:         str = 'luro'
 
 
 class LuroExpenseOut(BaseModel):
@@ -81,5 +82,6 @@ class LuroExpenseOut(BaseModel):
     payment_method: Optional[str]
     pagado:         Optional[str]
     tipo_costo:     Optional[str]
+    branch:         Optional[str] = 'luro'
 
     model_config = {"from_attributes": True}

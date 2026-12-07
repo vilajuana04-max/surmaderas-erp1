@@ -11,6 +11,7 @@ class PurchaseCreate(BaseModel):
     total_amount:   Decimal
     month_label:    Optional[str] = None
     year:           Optional[int] = None
+    branch:         str = 'luro'
 
 
 class PurchaseOut(BaseModel):
@@ -23,6 +24,7 @@ class PurchaseOut(BaseModel):
     flag:           Optional[str]
     month_label:    Optional[str]
     year:           Optional[int]
+    branch:         Optional[str] = 'luro'
     closed:         bool
 
     model_config = {"from_attributes": True}

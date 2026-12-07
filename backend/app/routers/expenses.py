@@ -181,9 +181,10 @@ def export_shared_pdf(year: int, month: str, db: Session = Depends(get_db)):
 def list_luro_expenses(
     year:  Optional[int] = None,
     month: Optional[str] = None,
+    branch: str = "luro",
     db: Session = Depends(get_db)
 ):
-    q = db.query(LuroExpense)
+    q = db.query(LuroExpense).filter(LuroExpense.branch == branch)
     if year:
         q = q.filter(LuroExpense.year == year)
     if month:
@@ -212,6 +213,7 @@ def create_luro_expense(data: LuroExpenseCreate, db: Session = Depends(get_db)):
         payment_method = data.payment_method,
         pagado         = data.pagado,
         tipo_costo     = data.tipo_costo,
+        branch         = (getattr(data, "branch", None) or "luro"),
     )
     db.add(expense)
     db.commit()
@@ -223,10 +225,11 @@ def create_luro_expense(data: LuroExpenseCreate, db: Session = Depends(get_db)):
 def luro_totales_pe(
     month: Optional[str] = None,
     year:  Optional[int] = None,
+    branch: str = "luro",
     db: Session = Depends(get_db)
 ):
-    """Devuelve totales de gastos Luro agrupados por tipo_costo para el PE."""
-    q = db.query(LuroExpense)
+    """Devuelve totales de gastos propios de la sucursal agrupados por tipo_costo para el PE."""
+    q = db.query(LuroExpense).filter(LuroExpense.branch == branch)
     if year:
         q = q.filter(LuroExpense.year == year)
     if month:

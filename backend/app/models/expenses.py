@@ -61,6 +61,7 @@ class LuroExpense(Base):
     payment_method  = Column(String(50))
     paid_status     = Column(Boolean, default=False)
     tipo_costo      = Column(String(10), default='fijo')   # 'fijo' | 'variable'
+    branch          = Column(String(20), default='luro', index=True)  # 'luro' | 'independencia' (gastos propios de la sucursal)
     caja_id         = Column(Integer, nullable=True)        # referencia a caja_diaria.id si fue importado de caja
 
     category    = relationship("ExpenseCategory", foreign_keys=[category_id])

@@ -20,9 +20,10 @@ def list_purchases(
     month:      Optional[str] = None,
     year:       Optional[int] = None,
     provider:   Optional[str] = None,
+    branch:     str = "luro",
     db: Session = Depends(get_db)
 ):
-    q = db.query(Purchase)
+    q = db.query(Purchase).filter(Purchase.branch == branch)
     if month:
         q = q.filter(Purchase.month_label == month.upper())
     if year:
@@ -65,6 +66,7 @@ def create_purchase(data: PurchaseCreate, db: Session = Depends(get_db)):
         flag           = flag,
         month_label    = month_label,
         year           = year,
+        branch         = (data.branch or "luro"),
     )
     db.add(purchase)
     db.commit()
@@ -82,11 +84,11 @@ def delete_purchase(purchase_id: int, db: Session = Depends(get_db)):
 
 
 @router.get("/summary/{year}/{month}", response_model=list[PurchaseSummary])
-def provider_summary(year: int, month: str, db: Session = Depends(get_db)):
+def provider_summary(year: int, month: str, branch: str = "luro", db: Session = Depends(get_db)):
     rows = (
         db.query(Provider.name, func.sum(Purchase.total_amount), func.count(Purchase.id))
         .join(Purchase)
-        .filter(Purchase.year == year, Purchase.month_label == month.upper())
+        .filter(Purchase.year == year, Purchase.month_label == month.upper(), Purchase.branch == branch)
         .group_by(Provider.name)
         .order_by(func.sum(Purchase.total_amount).desc())
         .all()
@@ -109,10 +111,11 @@ def list_providers(db: Session = Depends(get_db)):
 
 
 @router.get("/pdf/{year}/{month}")
-def export_pdf(year: int, month: str, db: Session = Depends(get_db)):
+def export_pdf(year: int, month: str, branch: str = "luro", db: Session = Depends(get_db)):
     purchases = db.query(Purchase).filter(
         Purchase.year == year,
-        Purchase.month_label == month.upper()
+        Purchase.month_label == month.upper(),
+        Purchase.branch == branch
     ).order_by(Purchase.purchase_date).all()
     pdf_bytes = generate_purchases_pdf(purchases, month.upper(), year)
     return Response(
@@ -123,10 +126,11 @@ def export_pdf(year: int, month: str, db: Session = Depends(get_db)):
 
 
 @router.post("/close-month/{year}/{month}")
-def close_month(year: int, month: str, db: Session = Depends(get_db)):
+def close_month(year: int, month: str, branch: str = "luro", db: Session = Depends(get_db)):
     updated = db.query(Purchase).filter(
         Purchase.year == year,
         Purchase.month_label == month.upper(),
+        Purchase.branch == branch,
         Purchase.closed == False
     ).update({"closed": True})
     db.commit()
@@ -134,10 +138,10 @@ def close_month(year: int, month: str, db: Session = Depends(get_db)):
 
 
 @router.get("/history/{year}")
-def purchases_history(year: int, db: Session = Depends(get_db)):
+def purchases_history(year: int, branch: str = "luro", db: Session = Depends(get_db)):
     rows = (
         db.query(Purchase.month_label, func.sum(Purchase.total_amount), func.count(Purchase.id))
-        .filter(Purchase.year == year)
+        .filter(Purchase.year == year, Purchase.branch == branch)
         .group_by(Purchase.month_label)
         .all()
     )
@@ -151,15 +155,15 @@ def purchases_history(year: int, db: Session = Depends(get_db)):
 
 
 @router.get("/arca/{year}/{month}")
-def get_arca(year: int, month: str, db: Session = Depends(get_db)):
-    key    = f"arca_{year}_{month.upper()}"
+def get_arca(year: int, month: str, branch: str = "luro", db: Session = Depends(get_db)):
+    key    = f"arca_{year}_{month.upper()}_{branch}"
     config = db.query(AppConfig).filter(AppConfig.key == key).first()
     return {"amount": float(config.value) if config else 0.0}
 
 
 @router.post("/arca/{year}/{month}")
-def set_arca(year: int, month: str, data: ArcaIn, db: Session = Depends(get_db)):
-    key    = f"arca_{year}_{month.upper()}"
+def set_arca(year: int, month: str, data: ArcaIn, branch: str = "luro", db: Session = Depends(get_db)):
+    key    = f"arca_{year}_{month.upper()}_{branch}"
     config = db.query(AppConfig).filter(AppConfig.key == key).first()
     if config:
         config.value = str(data.amount)
@@ -180,5 +184,6 @@ def _enrich(p: Purchase) -> dict:
         "flag":           p.flag,
         "month_label":    p.month_label,
         "year":           p.year,
+        "branch":         p.branch or "luro",
         "closed":         p.closed,
     }

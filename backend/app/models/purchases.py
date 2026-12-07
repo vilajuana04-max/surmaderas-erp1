@@ -23,6 +23,7 @@ class Purchase(Base):
     flag            = Column(String(20))
     month_label     = Column(String(20))
     year            = Column(Integer)
+    branch          = Column(String(20), default="luro", index=True)  # 'luro' | 'independencia'
     closed          = Column(Boolean, default=False)
 
     provider = relationship("Provider", back_populates="purchases")

@@ -82,6 +82,11 @@ def _run_migrations():
         # Config de sueldo fija por empleado (×2/base y con/sin depósito)
         "ALTER TABLE employees ADD COLUMN IF NOT EXISTS es_base BOOLEAN DEFAULT FALSE;",
         "ALTER TABLE employees ADD COLUMN IF NOT EXISTS sin_dep BOOLEAN DEFAULT FALSE;",
+        # Separación por sucursal de compras y gastos propios (lo viejo queda en Luro)
+        "ALTER TABLE purchases ADD COLUMN IF NOT EXISTS branch VARCHAR(20) DEFAULT 'luro';",
+        "UPDATE purchases SET branch = 'luro' WHERE branch IS NULL;",
+        "ALTER TABLE luro_expenses ADD COLUMN IF NOT EXISTS branch VARCHAR(20) DEFAULT 'luro';",
+        "UPDATE luro_expenses SET branch = 'luro' WHERE branch IS NULL;",
     ]
     for sql in statements:
         db = SessionLocal()
