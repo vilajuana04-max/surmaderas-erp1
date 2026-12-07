@@ -79,6 +79,9 @@ def _run_migrations():
         "ALTER TABLE atril_solicitudes ADD COLUMN IF NOT EXISTS terms_version VARCHAR(40) DEFAULT '';",
         "ALTER TABLE atril_bloqueos ADD COLUMN IF NOT EXISTS cantidad INTEGER DEFAULT 1;",
         "ALTER TABLE atril_bloqueos ALTER COLUMN unidad_id DROP NOT NULL;",
+        # Config de sueldo fija por empleado (×2/base y con/sin depósito)
+        "ALTER TABLE employees ADD COLUMN IF NOT EXISTS es_base BOOLEAN DEFAULT FALSE;",
+        "ALTER TABLE employees ADD COLUMN IF NOT EXISTS sin_dep BOOLEAN DEFAULT FALSE;",
     ]
     for sql in statements:
         db = SessionLocal()

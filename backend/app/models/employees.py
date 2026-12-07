@@ -19,6 +19,9 @@ class Employee(Base):
     email_address    = Column(String(200), nullable=True)
     payroll_type     = Column(String(20),  nullable=True, default='standard')  # standard|manual|hourly
     default_plus_pct = Column(Integer,     nullable=True)
+    # Config de sueldo fija por empleado (antes se tildaba por período y se imprimía mal):
+    es_base          = Column(Boolean, default=False)  # True = bruto = depósito ×1 (base) · False = ×2 (estándar)
+    sin_dep          = Column(Boolean, default=False)  # True = sin depósito (no descuenta depósito del percibido)
     notes            = Column(String(500), nullable=True)
 
     branch          = relationship("Branch")

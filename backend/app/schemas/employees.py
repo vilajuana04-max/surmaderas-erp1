@@ -21,6 +21,8 @@ class EmployeeOut(BaseModel):
     email_address:    Optional[str] = None
     payroll_type:     Optional[str] = None
     default_plus_pct: Optional[int] = None
+    es_base:          bool = False
+    sin_dep:          bool = False
     notes:            Optional[str] = None
 
     model_config = {"from_attributes": True}
@@ -36,6 +38,8 @@ class EmployeeCreate(BaseModel):
     email_address:    Optional[str] = None
     payroll_type:     str = 'standard'
     default_plus_pct: Optional[int] = None
+    es_base:          bool = False
+    sin_dep:          bool = False
     notes:            Optional[str] = None
 
 
@@ -49,5 +53,7 @@ class EmployeeUpdate(BaseModel):
     email_address:    Optional[str] = None
     payroll_type:     str = 'standard'
     default_plus_pct: Optional[int] = None
+    es_base:          bool = False
+    sin_dep:          bool = False
     notes:            Optional[str] = None
     is_active:        bool = True

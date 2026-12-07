@@ -30,6 +30,8 @@ def _enrich_employee(emp: Employee) -> dict:
         "email_address":          emp.email_address,
         "payroll_type":           emp.payroll_type,
         "default_plus_pct":       emp.default_plus_pct,
+        "es_base":                bool(emp.es_base),
+        "sin_dep":                bool(emp.sin_dep),
         "notes":                  emp.notes,
     }
 

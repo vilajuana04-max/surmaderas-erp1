@@ -1455,30 +1455,21 @@ ${cards}
                           <NumInput disabled={isClosed} value={m.deposito_banco}
                             onChange={v => setField(item.id, 'deposito_banco', v)}
                             onBlur={_v => saveItem(item.id, item)} />
-                          <button
-                            type="button"
-                            disabled={isClosed}
-                            title={m.es_base ? 'Bruto = Dep. × 1 (base)' : 'Bruto = Dep. × 2 (estándar)'}
-                            onClick={() => { setField(item.id, 'es_base', !m.es_base); setTimeout(() => saveItem(item.id, item), 50) }}
-                            className="text-[10px] font-bold px-1 py-0.5 rounded border transition-colors shrink-0 disabled:opacity-40"
-                            style={m.es_base
-                              ? { background: CORAL, color: 'white', borderColor: CORAL }
-                              : { background: 'white', color: '#9ca3af', borderColor: '#e5e7eb' }}>
+                          {/* Modo fijo por empleado (se configura en Ajustes, no se cambia por mes) */}
+                          <span
+                            title={m.es_base ? 'Bruto = Depósito × 1 (base) — se configura en la ficha del empleado' : 'Bruto = Depósito × 2 (estándar) — se configura en la ficha del empleado'}
+                            className="text-[10px] font-bold px-1 py-0.5 rounded shrink-0"
+                            style={{ background: '#f3f4f6', color: '#9ca3af' }}>
                             ×{m.es_base ? '1' : '2'}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={isClosed}
-                            title={m.sin_dep
-                              ? 'Percibido NO descuenta el depósito (bruto − adelanto)'
-                              : 'Percibido descuenta el depósito (estándar)'}
-                            onClick={() => { setField(item.id, 'sin_dep', !m.sin_dep); setTimeout(() => saveItem(item.id, item), 50) }}
-                            className="text-[10px] font-bold px-1 py-0.5 rounded border transition-colors shrink-0 disabled:opacity-40"
-                            style={m.sin_dep
-                              ? { background: '#16a34a', color: 'white', borderColor: '#16a34a' }
-                              : { background: 'white', color: '#9ca3af', borderColor: '#e5e7eb' }}>
-                            {m.sin_dep ? 'S/D' : 'C/D'}
-                          </button>
+                          </span>
+                          {m.sin_dep && (
+                            <span
+                              title="Percibido NO descuenta el depósito — se configura en la ficha del empleado"
+                              className="text-[10px] font-bold px-1 py-0.5 rounded shrink-0"
+                              style={{ background: '#f3f4f6', color: '#9ca3af' }}>
+                              S/D
+                            </span>
+                          )}
                         </div>
                       </td>
                       {/* Horas */}
@@ -2484,7 +2475,7 @@ type EmployeeExtended = {
   hire_date: string; is_active: boolean
   months_of_service: number; years_of_service: number; vacation_days_entitled: number
   cuil?: string; position?: string; phone?: string; email_address?: string
-  payroll_type?: string; default_plus_pct?: number; notes?: string
+  payroll_type?: string; default_plus_pct?: number; es_base?: boolean; sin_dep?: boolean; notes?: string
 }
 
 const PAYROLL_TYPE_LABELS: Record<string, string> = {
@@ -2495,7 +2486,7 @@ const PAYROLL_TYPE_LABELS: Record<string, string> = {
 
 const emptyEmployee = {
   name: '', branch_id: 1, hire_date: '', cuil: '', position: '', phone: '',
-  email_address: '', payroll_type: 'standard', default_plus_pct: '', notes: '', is_active: true,
+  email_address: '', payroll_type: 'standard', default_plus_pct: '', es_base: false, sin_dep: false, notes: '', is_active: true,
 }
 
 function AjustesTab() {
@@ -2529,6 +2520,8 @@ function AjustesTab() {
       email_address:    emp.email_address ?? '',
       payroll_type:     emp.payroll_type ?? 'standard',
       default_plus_pct: emp.default_plus_pct != null ? String(emp.default_plus_pct) : '',
+      es_base:          !!emp.es_base,
+      sin_dep:          !!emp.sin_dep,
       notes:            emp.notes ?? '',
       is_active:        emp.is_active,
     } as any)
@@ -2551,6 +2544,8 @@ function AjustesTab() {
         email_address:    form.email_address || null,
         payroll_type:     form.payroll_type ?? 'standard',
         default_plus_pct: form.default_plus_pct !== '' ? Number(form.default_plus_pct) : null,
+        es_base:          !!(form as any).es_base,
+        sin_dep:          !!(form as any).sin_dep,
         notes:            form.notes    || null,
         is_active:        (form as any).is_active ?? true,
       }
@@ -2588,6 +2583,8 @@ function AjustesTab() {
         email_address:    emp.email_address || null,
         payroll_type:     emp.payroll_type ?? 'standard',
         default_plus_pct: emp.default_plus_pct ?? null,
+        es_base:          !!emp.es_base,
+        sin_dep:          !!emp.sin_dep,
         notes:            emp.notes || null,
         is_active:        true,
       })
@@ -2667,6 +2664,22 @@ function AjustesTab() {
               <label className={LabelCls}>Plus % por defecto (0-50)</label>
               <input type="number" min={0} max={50} className={InputCls} value={form.default_plus_pct}
                 onChange={e => setForm(f => ({ ...f, default_plus_pct: e.target.value as any }))} />
+            </div>
+            <div>
+              <label className={LabelCls}>Bruto = depósito ×</label>
+              <select className={InputCls} value={(form as any).es_base ? 'base' : 'std'}
+                onChange={e => setForm(f => ({ ...f, es_base: e.target.value === 'base' } as any))}>
+                <option value="std">× 2 (estándar)</option>
+                <option value="base">× 1 (base)</option>
+              </select>
+            </div>
+            <div>
+              <label className={LabelCls}>Percibido</label>
+              <select className={InputCls} value={(form as any).sin_dep ? 'sin' : 'con'}
+                onChange={e => setForm(f => ({ ...f, sin_dep: e.target.value === 'sin' } as any))}>
+                <option value="con">Descuenta depósito</option>
+                <option value="sin">No descuenta depósito</option>
+              </select>
             </div>
             <div className="col-span-2 md:col-span-3">
               <label className={LabelCls}>Notas internas</label>
@@ -2816,6 +2829,22 @@ function AjustesTab() {
                               <label className={LabelCls}>Plus % por defecto</label>
                               <input type="number" min={0} max={50} className={InputCls} value={form.default_plus_pct}
                                 onChange={e => setForm(f => ({ ...f, default_plus_pct: e.target.value as any }))} />
+                            </div>
+                            <div>
+                              <label className={LabelCls}>Bruto = depósito ×</label>
+                              <select className={InputCls} value={(form as any).es_base ? 'base' : 'std'}
+                                onChange={e => setForm(f => ({ ...f, es_base: e.target.value === 'base' } as any))}>
+                                <option value="std">× 2 (estándar)</option>
+                                <option value="base">× 1 (base)</option>
+                              </select>
+                            </div>
+                            <div>
+                              <label className={LabelCls}>Percibido</label>
+                              <select className={InputCls} value={(form as any).sin_dep ? 'sin' : 'con'}
+                                onChange={e => setForm(f => ({ ...f, sin_dep: e.target.value === 'sin' } as any))}>
+                                <option value="con">Descuenta depósito</option>
+                                <option value="sin">No descuenta depósito</option>
+                              </select>
                             </div>
                             <div>
                               <label className={LabelCls}>Estado</label>

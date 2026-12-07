@@ -69,9 +69,20 @@ def _get_or_create_period(month: str, year: int, branch_id: int, db):
                 Employee.is_active  == True,
                 ~Employee.id.in_(ya_tienen) if ya_tienen else True,
             ).all()
+            changed = False
             if faltan:
                 for emp in faltan:
-                    db.add(PayrollItem(period_id=existing.id, employee_id=emp.id))
+                    db.add(PayrollItem(period_id=existing.id, employee_id=emp.id,
+                                       es_base=bool(emp.es_base), sin_dep=bool(emp.sin_dep)))
+                changed = True
+            # ×2/base y con/sin depósito son FIJOS por empleado: sincronizar siempre
+            for it in existing.items:
+                emp = it.employee
+                if emp and (bool(it.es_base) != bool(emp.es_base) or bool(it.sin_dep) != bool(emp.sin_dep)):
+                    it.es_base = bool(emp.es_base)
+                    it.sin_dep = bool(emp.sin_dep)
+                    changed = True
+            if changed:
                 db.commit()
                 db.refresh(existing)
         return _enrich_period(existing)
@@ -85,7 +96,8 @@ def _get_or_create_period(month: str, year: int, branch_id: int, db):
         Employee.is_active  == True
     ).all()
     for emp in employees:
-        item = PayrollItem(period_id=period.id, employee_id=emp.id)
+        item = PayrollItem(period_id=period.id, employee_id=emp.id,
+                           es_base=bool(emp.es_base), sin_dep=bool(emp.sin_dep))
         db.add(item)
 
     db.commit()
@@ -125,8 +137,8 @@ def update_payroll_item(item_id: int, data: PayrollItemCreate, db: Session = Dep
     item.bruto_manual       = data.bruto_manual
     item.comision           = data.comision
     item.comision_desc      = data.comision_desc
-    item.es_base            = data.es_base
-    item.sin_dep            = data.sin_dep
+    # es_base / sin_dep ya NO se editan por período: son fijos por empleado
+    # (se setean en la ficha del empleado y se sincronizan al abrir el período).
 
     db.commit()
     db.refresh(item)
