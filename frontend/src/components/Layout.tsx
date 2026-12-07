@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, Users, Receipt, Menu, X, ChevronDown, Bell, Wallet, LogOut,
-  BookOpen, Ticket, Contact, CalendarRange, ImagePlay, ShoppingCart, UserCog, UserCircle, ClipboardList, Calculator, Megaphone, Clock, Presentation,
+  BookOpen, Ticket, Contact, CalendarRange, ImagePlay, ShoppingCart, UserCog, UserCircle, ClipboardList, Calculator, Megaphone, Clock, Presentation, Hammer,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useBranch, branchLabel } from '../context/BranchContext'
@@ -384,6 +384,16 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
               </div>
             )}
           </>
+        )}
+
+        {/* ── Taller ── */}
+        {show('taller') && (
+          <NavLink to="/taller" onClick={onClose} className={({ isActive }) => navLinkClass(isActive)}
+            style={({ isActive }) => ({ borderLeftColor: isActive ? CORAL : 'transparent' })}>
+            <span className="font-body text-[10px] font-bold tracking-[1.5px]" style={{ color: CORAL }}>▸</span>
+            <Hammer size={16} strokeWidth={2} />
+            <span className="tracking-[1px] uppercase text-[12px]">Taller</span>
+          </NavLink>
         )}
 
         {/* ── Marketing ── */}

@@ -1,0 +1,463 @@
+import { useEffect, useState } from 'react'
+import { api } from '../api'
+import { useBranch, branchLabel } from '../context/BranchContext'
+import {
+  Hammer, RefreshCw, Search, X, Plus, Trash2, Pencil, AlertTriangle, Image as ImageIcon,
+  CalendarDays, Settings, ChevronLeft, ChevronRight, PackageCheck, Upload, Check,
+} from 'lucide-react'
+
+const CORAL = '#C8603A'
+const NAVY = '#070614'
+const API = ((import.meta as any).env?.VITE_API_URL ?? '') as string
+const tok = () => localStorage.getItem('erp_token') || ''
+
+// ── Estados y alertas ──────────────────────────────────────────────
+const EST: Record<string, { l: string; c: string; bg: string }> = {
+  pendiente:         { l: 'Pendiente',       c: '#92700A', bg: '#FEF9C3' },
+  en_produccion:     { l: 'En producción',   c: '#1E40AF', bg: '#DBEAFE' },
+  entregado_parcial: { l: 'Entrega parcial', c: '#9A3412', bg: '#FFEDD5' },
+  entregado:         { l: 'Entregado',       c: '#166534', bg: '#DCFCE7' },
+  cancelado:         { l: 'Cancelado',       c: '#4B5563', bg: '#F3F4F6' },
+}
+const ALERTA: Record<string, { l: string; c: string; bg: string; dot: string }> = {
+  normal:    { l: 'En fecha',  c: '#4B5563', bg: '#F3F4F6', dot: '#9CA3AF' },
+  rojo:      { l: 'Por vencer', c: '#B91C1C', bg: '#FEE2E2', dot: '#DC2626' },
+  vencido:   { l: 'VENCIDO',   c: '#fff',    bg: '#991B1B', dot: '#7F1D1D' },
+  entregado: { l: 'Entregado', c: '#166534', bg: '#DCFCE7', dot: '#16A34A' },
+  cancelado: { l: 'Cancelado', c: '#4B5563', bg: '#F3F4F6', dot: '#9CA3AF' },
+}
+const DOW = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+const ESTADOS_FILTRO: [string, string][] = [
+  ['todos', 'Todos'], ['activos', 'Activos'], ['pendiente', 'Pendientes'], ['en_produccion', 'En producción'],
+  ['entregado_parcial', 'Parciales'], ['entregado', 'Entregados'], ['cancelado', 'Cancelados'],
+]
+
+interface Ped {
+  id: number; numero: string; branch: string; producto: string; es_personalizado: boolean
+  cantidad: number; cantidad_entregada: number; cantidad_pendiente: number
+  descripcion: string; aclaraciones: string; fecha_entrega: string; estado: string
+  created_at: string; alerta: string; dias_habiles: number | null; imagenes_count: number
+  imagenes?: { id: number; filename: string; content_type: string }[]
+}
+interface Dash { total: number; pendientes: number; en_rojo: number; vencidos: number; entregados: number }
+
+const badge = (m?: { l: string; c: string; bg: string }) => m
+  ? <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold" style={{ color: m.c, background: m.bg }}>{m.l}</span> : null
+const ddmm = (f: string) => !f ? '—' : f.split(' ')[0].split('-').reverse().slice(0, 2).join('/')
+const fmtDate = (f: string) => !f ? '—' : f.split(' ')[0].split('-').reverse().join('/')
+
+// ── Imagen con token (blob) ────────────────────────────────────────
+function AuthImg({ id, className, onClick }: { id: number; className?: string; onClick?: () => void }) {
+  const [url, setUrl] = useState('')
+  useEffect(() => {
+    let active = true; let obj = ''
+    fetch(`${API}/taller/imagenes/${id}`, { headers: { Authorization: `Bearer ${tok()}` } })
+      .then(r => r.ok ? r.blob() : Promise.reject()).then(b => { if (active) { obj = URL.createObjectURL(b); setUrl(obj) } })
+      .catch(() => {})
+    return () => { active = false; if (obj) URL.revokeObjectURL(obj) }
+  }, [id])
+  return url
+    ? <img src={url} className={className} onClick={onClick} alt="" />
+    : <div className={className} style={{ background: '#f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ImageIcon size={18} className="text-gray-300" /></div>
+}
+
+async function uploadImg(pid: number, file: File) {
+  const fd = new FormData(); fd.append('file', file)
+  const r = await fetch(`${API}/taller/pedidos/${pid}/imagenes`, { method: 'POST', headers: { Authorization: `Bearer ${tok()}` }, body: fd })
+  if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error((e as any).detail || 'No se pudo subir la imagen') }
+  return r.json()
+}
+
+export default function Taller() {
+  const [tab, setTab] = useState<'pedidos' | 'calendario' | 'config'>('pedidos')
+  const [dash, setDash] = useState<Dash | null>(null)
+  const [proximas, setProximas] = useState<Ped[]>([])
+  const [peds, setPeds] = useState<Ped[]>([])
+  const [filter, setFilter] = useState('activos')
+  const [q, setQ] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [sel, setSel] = useState<number | null>(null)
+  const [nuevo, setNuevo] = useState(false)
+  const [canEdit, setCanEdit] = useState(true)
+
+  const loadDash = () => { api.get<Dash>('/taller/dashboard').then(setDash).catch(() => {}); api.get<Ped[]>('/taller/proximas-entregas').then(setProximas).catch(() => {}) }
+  const loadPeds = () => {
+    setLoading(true)
+    const p = new URLSearchParams(); if (filter !== 'todos') p.set('estado', filter); if (q.trim()) p.set('q', q.trim())
+    api.get<Ped[]>(`/taller/pedidos?${p}`).then(setPeds).catch(() => setPeds([])).finally(() => setLoading(false))
+  }
+  useEffect(() => { loadDash(); api.get<{ can_edit: boolean }>('/taller/config').then(r => setCanEdit(r.can_edit)).catch(() => {}) }, [])
+  useEffect(() => { if (tab === 'pedidos') loadPeds() }, [tab, filter])
+  const refresh = () => { loadDash(); if (tab === 'pedidos') loadPeds() }
+
+  return (
+    <div className="p-4 sm:p-6 max-w-[1200px] mx-auto">
+      <div className="flex items-center gap-3 mb-1">
+        <Hammer size={24} style={{ color: CORAL }} />
+        <h1 className="text-xl sm:text-2xl font-bold" style={{ color: NAVY }}>Taller</h1>
+        <button onClick={refresh} className="ml-auto p-2 rounded-lg hover:bg-gray-100"><RefreshCw size={16} /></button>
+        {canEdit && <button onClick={() => setNuevo(true)} className="flex items-center gap-1.5 text-sm font-semibold px-3 py-2 rounded-lg text-white" style={{ background: CORAL }}><Plus size={16} /> Nuevo pedido</button>}
+      </div>
+      <p className="text-sm text-gray-500 mb-4">Pedidos de fabricación, fotos de referencia y calendario de entregas.</p>
+
+      {dash && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+          <Tile label="Pendientes" value={dash.pendientes} />
+          <Tile label="Por vencer (3 días)" value={dash.en_rojo} accent={dash.en_rojo ? '#B91C1C' : undefined} />
+          <Tile label="Vencidos" value={dash.vencidos} accent={dash.vencidos ? '#991B1B' : undefined} />
+          <Tile label="Entregados" value={dash.entregados} />
+        </div>
+      )}
+
+      {/* Próximas entregas */}
+      {proximas.length > 0 && (
+        <div className="mb-4 rounded-xl border overflow-hidden" style={{ borderColor: '#FDE68A' }}>
+          <div className="px-4 py-2 text-[12px] font-bold uppercase tracking-wide flex items-center gap-2" style={{ background: '#FFFBEB', color: '#92400E' }}>
+            <AlertTriangle size={14} /> Próximas entregas
+          </div>
+          <div className="divide-y">
+            {proximas.map(p => (
+              <button key={p.id} onClick={() => setSel(p.id)} className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-amber-50/40">
+                <span className="w-2 h-2 rounded-full" style={{ background: ALERTA[p.alerta]?.dot }} />
+                <span className="font-mono text-[12px] font-bold">{p.numero}</span>
+                <span className="text-sm flex-1 truncate">{p.producto || p.descripcion || '—'}</span>
+                <span className="text-[12px] text-gray-500 whitespace-nowrap">{fmtDate(p.fecha_entrega)}</span>
+                {badge(ALERTA[p.alerta])}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Tabs */}
+      <div className="flex gap-1 border-b mb-4">
+        {([['pedidos', 'Pedidos', PackageCheck], ['calendario', 'Calendario', CalendarDays], ['config', 'Configuración', Settings]] as const).map(([k, l, Icon]) => (
+          <button key={k} onClick={() => setTab(k as any)} className="px-3 py-2 text-sm font-semibold flex items-center gap-1.5 border-b-2 -mb-px"
+            style={{ borderColor: tab === k ? CORAL : 'transparent', color: tab === k ? CORAL : '#6B7280' }}><Icon size={15} /> {l}</button>
+        ))}
+      </div>
+
+      {tab === 'pedidos' && (
+        <>
+          <div className="flex flex-wrap gap-2 mb-3">
+            {ESTADOS_FILTRO.map(([k, l]) => (
+              <button key={k} onClick={() => setFilter(k)} className="px-3 py-1.5 rounded-full text-[12px] font-semibold border"
+                style={filter === k ? { background: CORAL, color: '#fff', borderColor: CORAL } : { background: '#fff', color: '#4B5563', borderColor: '#E5E7EB' }}>{l}</button>
+            ))}
+          </div>
+          <div className="relative mb-3 max-w-md">
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && loadPeds()}
+              placeholder="Buscar por N°, producto o descripción…" className="w-full pl-9 pr-3 py-2 border rounded-lg text-sm" />
+          </div>
+          {loading ? <div className="text-center text-gray-400 py-10">Cargando…</div> : (
+            peds.length === 0 ? <div className="text-center text-gray-400 py-10">No hay pedidos.</div> : (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {peds.map(p => <PedCard key={p.id} p={p} onClick={() => setSel(p.id)} />)}
+              </div>
+            )
+          )}
+        </>
+      )}
+
+      {tab === 'calendario' && <Calendario onOpen={setSel} />}
+      {tab === 'config' && <Config canEdit={canEdit} onSaved={refresh} />}
+
+      {sel != null && <DetalleModal id={sel} canEdit={canEdit} onClose={() => setSel(null)} onChanged={refresh} />}
+      {nuevo && <PedidoForm onClose={() => setNuevo(false)} onDone={id => { setNuevo(false); refresh(); setSel(id) }} />}
+    </div>
+  )
+}
+
+function Tile({ label, value, accent }: { label: string; value: number | string; accent?: string }) {
+  return (
+    <div className="border rounded-xl p-3 bg-white">
+      <div className="text-[11px] uppercase tracking-wide text-gray-400 font-semibold">{label}</div>
+      <div className="text-2xl font-bold mt-0.5" style={{ color: accent || NAVY }}>{value}</div>
+    </div>
+  )
+}
+
+function PedCard({ p, onClick }: { p: Ped; onClick: () => void }) {
+  const borderC = p.alerta === 'vencido' ? '#991B1B' : p.alerta === 'rojo' ? '#DC2626' : '#E5E7EB'
+  return (
+    <button onClick={onClick} className="text-left border rounded-xl bg-white overflow-hidden hover:shadow-md transition-shadow" style={{ borderColor: borderC, borderLeftWidth: 4 }}>
+      <div className="p-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-mono text-[12px] font-bold">{p.numero}</span>
+          {badge(EST[p.estado])}
+        </div>
+        <div className="font-semibold mt-1 truncate">{p.producto || 'Pedido'}</div>
+        <div className="text-[13px] text-gray-500 line-clamp-2">{p.descripcion || '—'}</div>
+        <div className="flex items-center gap-2 mt-2 text-[12px] text-gray-500">
+          <span>{p.cantidad} u.</span>
+          <span>· {branchLabel(p.branch as any)}</span>
+          {p.imagenes_count > 0 && <span className="flex items-center gap-0.5"><ImageIcon size={12} /> {p.imagenes_count}</span>}
+        </div>
+      </div>
+      <div className="px-3 py-2 flex items-center justify-between" style={{ background: ALERTA[p.alerta]?.bg }}>
+        <span className="text-[12px] font-semibold" style={{ color: ALERTA[p.alerta]?.c }}>
+          Entrega {fmtDate(p.fecha_entrega)}
+        </span>
+        <span className="text-[11px] font-bold" style={{ color: ALERTA[p.alerta]?.c }}>
+          {p.alerta === 'vencido' ? 'VENCIDO' : p.alerta === 'rojo' ? (p.dias_habiles === 0 ? 'Hoy' : `${p.dias_habiles} días háb.`) : ALERTA[p.alerta]?.l}
+        </span>
+      </div>
+    </button>
+  )
+}
+
+// ════════════════ FORM NUEVO/EDITAR ════════════════
+function PedidoForm({ ped, onClose, onDone }: { ped?: Ped; onClose: () => void; onDone: (id: number) => void }) {
+  const { branch } = useBranch()
+  const [f, setF] = useState({
+    branch: ped?.branch || branch,
+    producto: ped?.producto || '',
+    es_personalizado: ped ? ped.es_personalizado : true,
+    cantidad: ped?.cantidad || 1,
+    descripcion: ped?.descripcion || '',
+    aclaraciones: ped?.aclaraciones || '',
+    fecha_entrega: ped?.fecha_entrega ? ped.fecha_entrega.split(' ')[0] : '',
+  })
+  const [files, setFiles] = useState<File[]>([])
+  const [busy, setBusy] = useState(false)
+  const set = (k: string, v: any) => setF(p => ({ ...p, [k]: v }))
+  const go = async () => {
+    if (!f.producto.trim() && !f.descripcion.trim()) { alert('Indicá el producto o una descripción.'); return }
+    if (!f.fecha_entrega) { alert('Indicá la fecha de entrega.'); return }
+    setBusy(true)
+    try {
+      const saved: Ped = ped
+        ? await api.put(`/taller/pedidos/${ped.id}`, f)
+        : await api.post('/taller/pedidos', f)
+      for (const file of files) { try { await uploadImg(saved.id, file) } catch (e: any) { alert(e?.message) } }
+      onDone(saved.id)
+    } catch (e: any) { alert(e?.message || 'Error'); setBusy(false) }
+  }
+  return (
+    <Overlay onClose={onClose} narrow>
+      <div className="p-5">
+        <h3 className="font-bold text-lg mb-3">{ped ? `Editar ${ped.numero}` : 'Nuevo pedido'}</h3>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Producto" full><input value={f.producto} onChange={e => set('producto', e.target.value)} placeholder="Ej: Mesa ratona personalizada" className={INP} /></Field>
+          <Field label="Cantidad"><input type="number" min={1} value={f.cantidad} onChange={e => set('cantidad', Number(e.target.value))} className={INP} /></Field>
+          <Field label="Sucursal">
+            <select value={f.branch} onChange={e => set('branch', e.target.value)} className={INP}>
+              <option value="luro">Luro</option><option value="independencia">Independencia</option>
+            </select>
+          </Field>
+          <Field label="Fecha de entrega" full><input type="date" value={f.fecha_entrega} onChange={e => set('fecha_entrega', e.target.value)} className={INP} /></Field>
+          <Field label="Descripción del pedido" full><textarea value={f.descripcion} onChange={e => set('descripcion', e.target.value)} rows={3} placeholder="Medidas, materiales, detalles…" className={INP} /></Field>
+          <Field label="Aclaraciones" full><textarea value={f.aclaraciones} onChange={e => set('aclaraciones', e.target.value)} rows={2} placeholder="Terminación, confirmaciones, etc." className={INP} /></Field>
+          <label className="col-span-2 flex items-center gap-2 text-[13px]">
+            <input type="checkbox" checked={f.es_personalizado} onChange={e => set('es_personalizado', e.target.checked)} /> Producto personalizado
+          </label>
+          <div className="col-span-2">
+            <label className="text-[13px] font-semibold text-gray-700 block mb-1.5">Fotos de referencia</label>
+            <label className="inline-flex items-center gap-2 text-sm font-semibold px-3 py-2 rounded-lg border cursor-pointer hover:bg-gray-50">
+              <Upload size={15} /> Adjuntar foto
+              <input type="file" accept="image/*,application/pdf" multiple className="hidden"
+                onChange={e => setFiles(prev => [...prev, ...Array.from(e.target.files || [])])} />
+            </label>
+            {files.length > 0 && (
+              <div className="flex flex-wrap gap-2 mt-2">
+                {files.map((fl, i) => (
+                  <div key={i} className="relative">
+                    <img src={URL.createObjectURL(fl)} className="w-16 h-16 object-cover rounded-lg border" alt="" />
+                    <button onClick={() => setFiles(files.filter((_, j) => j !== i))} className="absolute -top-1.5 -right-1.5 bg-white border rounded-full p-0.5 shadow"><X size={12} /></button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="flex justify-end gap-2 mt-4">
+          <BtnGhost onClick={onClose}>Cancelar</BtnGhost>
+          <BtnPrimary disabled={busy} onClick={go}>{ped ? 'Guardar' : 'Crear pedido'}</BtnPrimary>
+        </div>
+      </div>
+    </Overlay>
+  )
+}
+
+// ════════════════ DETALLE ════════════════
+function DetalleModal({ id, canEdit, onClose, onChanged }: { id: number; canEdit: boolean; onClose: () => void; onChanged: () => void }) {
+  const [p, setP] = useState<Ped | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [viewImg, setViewImg] = useState<number | null>(null)
+  const [entrega, setEntrega] = useState('')
+  const load = () => api.get<Ped>(`/taller/pedidos/${id}`).then(p => { setP(p); setEntrega(String(p.cantidad_entregada)) }).catch(() => {})
+  useEffect(() => { load() }, [id])
+  if (!p) return <Overlay onClose={onClose}><div className="p-10 text-center text-gray-400">Cargando…</div></Overlay>
+  if (editing) return <PedidoForm ped={p} onClose={() => setEditing(false)} onDone={() => { setEditing(false); load(); onChanged() }} />
+
+  const act = async (fn: () => Promise<any>) => { setBusy(true); try { await fn(); await load(); onChanged() } catch (e: any) { alert(e?.message) } finally { setBusy(false) } }
+  const addFiles = async (fl: FileList | null) => { if (!fl) return; setBusy(true); try { for (const file of Array.from(fl)) await uploadImg(p.id, file); await load(); onChanged() } catch (e: any) { alert(e?.message) } finally { setBusy(false) } }
+
+  return (
+    <Overlay onClose={onClose}>
+      <div className="flex items-center justify-between px-5 py-3 border-b sticky top-0 bg-white z-10">
+        <div className="flex items-center gap-3"><span className="font-mono font-bold">{p.numero}</span>{badge(EST[p.estado])}{p.alerta === 'vencido' && badge(ALERTA.vencido)}{p.alerta === 'rojo' && badge(ALERTA.rojo)}</div>
+        <button onClick={onClose} className="p-1.5 rounded hover:bg-gray-100"><X size={18} /></button>
+      </div>
+      <div className="p-5 grid md:grid-cols-2 gap-5">
+        <div>
+          <div className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2">Pedido</div>
+          <Row k="Producto" v={p.producto} />
+          <Row k="Cantidad" v={`${p.cantidad} u.${p.cantidad_entregada ? ` · entregadas ${p.cantidad_entregada}` : ''}`} />
+          <Row k="Sucursal" v={branchLabel(p.branch as any)} />
+          <Row k="Personalizado" v={p.es_personalizado ? 'Sí' : 'No'} />
+          <Row k="Fecha de entrega" v={fmtDate(p.fecha_entrega)} />
+          <Row k="Creado" v={fmtDate(p.created_at)} />
+        </div>
+        <div>
+          <div className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2">Detalle</div>
+          <div className="text-[13px] whitespace-pre-wrap mb-3">{p.descripcion || '—'}</div>
+          {p.aclaraciones ? (<><div className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-1">Aclaraciones</div><div className="text-[13px] whitespace-pre-wrap">{p.aclaraciones}</div></>) : null}
+        </div>
+        <div className="md:col-span-2">
+          <div className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2">Fotos de referencia</div>
+          <div className="flex flex-wrap gap-2">
+            {(p.imagenes || []).map(im => (
+              <div key={im.id} className="relative">
+                <AuthImg id={im.id} className="w-20 h-20 object-cover rounded-lg border cursor-pointer" onClick={() => setViewImg(im.id)} />
+                {canEdit && <button onClick={() => act(() => api.delete(`/taller/imagenes/${im.id}`))} className="absolute -top-1.5 -right-1.5 bg-white border rounded-full p-0.5 shadow"><X size={12} /></button>}
+              </div>
+            ))}
+            {canEdit && (
+              <label className="w-20 h-20 rounded-lg border-2 border-dashed flex flex-col items-center justify-center cursor-pointer text-gray-400 hover:border-gray-400">
+                <Upload size={16} /><span className="text-[10px] mt-1">Agregar</span>
+                <input type="file" accept="image/*,application/pdf" multiple className="hidden" onChange={e => addFiles(e.target.files)} />
+              </label>
+            )}
+            {!(p.imagenes || []).length && !canEdit && <span className="text-[13px] text-gray-400">Sin fotos.</span>}
+          </div>
+        </div>
+      </div>
+      {canEdit && p.estado !== 'cancelado' && p.estado !== 'entregado' && (
+        <div className="px-5 py-3 border-t flex flex-wrap gap-2 items-center justify-end sticky bottom-0 bg-white">
+          <div className="flex items-center gap-1.5 mr-auto">
+            <span className="text-[12px] text-gray-500">Entregadas:</span>
+            <input type="number" min={0} max={p.cantidad} value={entrega} onChange={e => setEntrega(e.target.value)} className="w-20 border rounded-lg px-2 py-1.5 text-sm" />
+            <BtnGhost onClick={() => act(() => api.post(`/taller/pedidos/${p.id}/entrega`, { cantidad_entregada: Number(entrega) }))}><Check size={14} /> Registrar</BtnGhost>
+          </div>
+          <BtnGhost onClick={() => act(() => api.post(`/taller/pedidos/${p.id}/entrega`, { estado: 'cancelado' }))}>Cancelar pedido</BtnGhost>
+          <BtnGhost onClick={() => setEditing(true)}><Pencil size={14} /> Editar</BtnGhost>
+          <BtnPrimary disabled={busy} onClick={() => act(() => api.post(`/taller/pedidos/${p.id}/entrega`, { estado: 'entregado' }))}><PackageCheck size={14} /> Marcar entregado</BtnPrimary>
+        </div>
+      )}
+      {canEdit && (p.estado === 'cancelado' || p.estado === 'entregado') && (
+        <div className="px-5 py-3 border-t flex gap-2 justify-end sticky bottom-0 bg-white">
+          <BtnGhost onClick={() => setEditing(true)}><Pencil size={14} /> Editar</BtnGhost>
+          <BtnDanger onClick={() => { if (confirm('¿Borrar este pedido?')) act(() => api.delete(`/taller/pedidos/${p.id}`).then(onClose)) }}><Trash2 size={14} /> Borrar</BtnDanger>
+        </div>
+      )}
+      {viewImg != null && (
+        <div className="fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4" onClick={() => setViewImg(null)}>
+          <AuthImg id={viewImg} className="max-w-full max-h-full object-contain rounded-lg" />
+        </div>
+      )}
+    </Overlay>
+  )
+}
+
+// ════════════════ CALENDARIO ════════════════
+function Calendario({ onOpen }: { onOpen: (id: number) => void }) {
+  const [cursor, setCursor] = useState(() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() + 1 } })
+  const [peds, setPeds] = useState<Ped[]>([])
+  const monthStr = `${cursor.y}-${String(cursor.m).padStart(2, '0')}`
+  useEffect(() => { api.get<{ pedidos: Ped[] }>(`/taller/calendario?month=${monthStr}`).then(r => setPeds(r.pedidos)).catch(() => setPeds([])) }, [monthStr])
+
+  const byDay: Record<number, Ped[]> = {}
+  peds.forEach(p => { const day = Number((p.fecha_entrega.split(' ')[0] || '').split('-')[2]); if (day) (byDay[day] ||= []).push(p) })
+  const first = new Date(cursor.y, cursor.m - 1, 1)
+  const startDow = (first.getDay() + 6) % 7   // lunes=0
+  const days = new Date(cursor.y, cursor.m, 0).getDate()
+  const cells: (number | null)[] = [...Array(startDow).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)]
+  const monthName = first.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' })
+  const move = (d: number) => setCursor(c => { let m = c.m + d, y = c.y; if (m < 1) { m = 12; y-- } if (m > 12) { m = 1; y++ } return { y, m } })
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-3">
+        <button onClick={() => move(-1)} className="p-2 rounded-lg hover:bg-gray-100"><ChevronLeft size={18} /></button>
+        <h3 className="font-bold capitalize">{monthName}</h3>
+        <button onClick={() => move(1)} className="p-2 rounded-lg hover:bg-gray-100"><ChevronRight size={18} /></button>
+      </div>
+      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-gray-400 mb-1">
+        {DOW.map(d => <div key={d}>{d}</div>)}
+      </div>
+      <div className="grid grid-cols-7 gap-1">
+        {cells.map((day, i) => (
+          <div key={i} className="min-h-[76px] border rounded-lg p-1" style={{ background: day ? '#fff' : 'transparent', borderColor: day ? '#F0EEEA' : 'transparent' }}>
+            {day && <div className="text-[11px] text-gray-400 font-semibold mb-0.5">{day}</div>}
+            <div className="flex flex-col gap-0.5">
+              {(byDay[day || -1] || []).map(p => (
+                <button key={p.id} onClick={() => onOpen(p.id)} className="text-left rounded px-1 py-0.5 text-[10px] font-semibold truncate"
+                  style={{ background: ALERTA[p.alerta]?.bg, color: ALERTA[p.alerta]?.c }} title={`${p.numero} · ${p.producto}`}>
+                  {p.numero.replace('PED-', '#')} {p.producto || ''}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-3 mt-3 text-[11px] text-gray-500">
+        <Leg c={ALERTA.rojo.bg} t="Por vencer (≤3 días háb.)" /><Leg c={ALERTA.vencido.bg} t="Vencido" />
+        <Leg c={ALERTA.entregado.bg} t="Entregado" /><Leg c={ALERTA.normal.bg} t="En fecha" />
+      </div>
+    </div>
+  )
+}
+const Leg = ({ c, t }: { c: string; t: string }) => <span className="flex items-center gap-1"><span className="w-3 h-3 rounded" style={{ background: c }} /> {t}</span>
+
+// ════════════════ CONFIG ════════════════
+function Config({ canEdit, onSaved }: { canEdit: boolean; onSaved: () => void }) {
+  const [cfg, setCfg] = useState<any>(null)
+  const [feriado, setFeriado] = useState('')
+  const [saved, setSaved] = useState(false)
+  useEffect(() => { api.get<any>('/taller/config').then(r => setCfg(r.data)).catch(() => {}) }, [])
+  if (!cfg) return <div className="text-center text-gray-400 py-10">Cargando…</div>
+  const set = (k: string, v: any) => setCfg((c: any) => ({ ...c, [k]: v }))
+  const toggleDia = (d: number) => set('dias_laborales', cfg.dias_laborales.includes(d) ? cfg.dias_laborales.filter((x: number) => x !== d) : [...cfg.dias_laborales, d].sort())
+  const save = async () => { try { await api.put('/taller/config', { data: cfg }); setSaved(true); onSaved(); setTimeout(() => setSaved(false), 2000) } catch (e: any) { alert(e?.message) } }
+  return (
+    <div className="max-w-lg flex flex-col gap-4">
+      <Field label="Días hábiles de alerta (antes de la entrega)"><input type="number" min={1} max={10} value={cfg.dias_alerta} onChange={e => set('dias_alerta', Number(e.target.value))} disabled={!canEdit} className="w-24 border rounded-lg px-3 py-2 text-sm" /></Field>
+      <Field label="Días laborales (para contar los días hábiles)">
+        <div className="flex gap-1 flex-wrap">{DOW.map((d, i) => (
+          <button key={i} disabled={!canEdit} onClick={() => toggleDia(i)} className="px-3 py-1.5 rounded-lg border text-[13px] font-semibold"
+            style={cfg.dias_laborales.includes(i) ? { background: CORAL, color: '#fff', borderColor: CORAL } : { background: '#fff', borderColor: '#E5E7EB' }}>{d}</button>))}</div>
+      </Field>
+      <Field label="Feriados / días no laborables">
+        <div className="flex gap-2 mb-2">
+          <input type="date" value={feriado} onChange={e => setFeriado(e.target.value)} disabled={!canEdit} className="border rounded-lg px-3 py-2 text-sm" />
+          <BtnGhost onClick={() => { if (feriado && !cfg.feriados.includes(feriado)) { set('feriados', [...cfg.feriados, feriado].sort()); setFeriado('') } }}>Agregar</BtnGhost>
+        </div>
+        <div className="flex flex-wrap gap-1">{(cfg.feriados || []).map((f: string) => (
+          <span key={f} className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-gray-100 text-[12px]">{fmtDate(f)} {canEdit && <button onClick={() => set('feriados', cfg.feriados.filter((x: string) => x !== f))}><X size={12} /></button>}</span>))}</div>
+      </Field>
+      {canEdit && <div className="flex items-center gap-3"><BtnPrimary onClick={save}>Guardar</BtnPrimary>{saved && <span className="text-green-600 text-sm flex items-center gap-1"><Check size={15} /> Guardado</span>}</div>}
+    </div>
+  )
+}
+
+// ════════════════ UI helpers ════════════════
+const INP = 'w-full border rounded-lg px-3 py-2 text-sm'
+function Overlay({ children, onClose, narrow }: { children: React.ReactNode; onClose: () => void; narrow?: boolean }) {
+  return (
+    <div className="fixed inset-0 z-50 bg-black/40 flex items-start sm:items-center justify-center p-2 sm:p-6 overflow-y-auto" onClick={onClose}>
+      <div className={`bg-white rounded-2xl w-full ${narrow ? 'max-w-lg' : 'max-w-3xl'} my-4 shadow-xl`} onClick={e => e.stopPropagation()}>{children}</div>
+    </div>
+  )
+}
+function Field({ label, children, full }: { label: string; children: React.ReactNode; full?: boolean }) {
+  return <div className={full ? 'col-span-2' : ''}><label className="text-[13px] font-semibold text-gray-700 block mb-1.5">{label}</label>{children}</div>
+}
+function Row({ k, v }: { k: string; v: string }) {
+  return <div className="flex gap-2 text-[13px] py-0.5"><span className="text-gray-400 w-32 shrink-0">{k}</span><span className="font-medium break-words">{v || '—'}</span></div>
+}
+const BtnPrimary = ({ children, ...p }: any) => <button {...p} className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-lg text-white disabled:opacity-50" style={{ background: CORAL }}>{children}</button>
+const BtnGhost = ({ children, ...p }: any) => <button {...p} className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-lg border hover:bg-gray-50">{children}</button>
+const BtnDanger = ({ children, ...p }: any) => <button {...p} className="flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-lg text-white" style={{ background: '#DC2626' }}>{children}</button>

@@ -31,6 +31,7 @@ import Campanias        from './pages/Campanias'
 import CampaignForm     from './pages/CampaignForm'
 import ControlHorario   from './pages/ControlHorario'
 import AtrilesPrestamos from './pages/AtrilesPrestamos'
+import Taller from './pages/Taller'
 
 const page = (module: string | undefined, el: React.ReactNode) => (
   <ProtectedRoute module={module}>
@@ -68,6 +69,7 @@ export default function App() {
         <Route path="/campanias"         element={page('clientes', <Campanias />)} />
         <Route path="/clientes"          element={page('clientes', <Clientes />)} />
         <Route path="/atriles"           element={page('prestamos_atriles', <AtrilesPrestamos />)} />
+        <Route path="/taller"            element={page('taller', <Taller />)} />
         <Route path="/marketing"         element={page('marketing', <Marketing />)} />
         <Route path="/contenido"         element={page('contenido', <Contenido />)} />
         <Route path="/usuarios"          element={page('usuarios', <Usuarios />)} />
