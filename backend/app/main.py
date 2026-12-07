@@ -128,27 +128,19 @@ _seed_users()
 
 
 def _seed_employees():
-    """Alta de empleados puntuales si no existen. Se ejecuta al arrancar."""
-    from datetime import date
+    """Baja (desactivación) de empleados que ya no están en la planilla de Luro.
+    Se desactivan en vez de borrarse para conservar el historial de sueldos/vacaciones."""
     from app.database import SessionLocal
     from app.models.employees import Employee
-    from app.models.core import Branch
 
+    BAJAS = ["Matias", "Matías", "Valentina", "Guillermo Vila"]
     db = SessionLocal()
     try:
-        # Sucursal Luro: por nombre (case-insensitive), fallback a id=1
-        luro = db.query(Branch).filter(Branch.name.ilike("%luro%")).first()
-        luro_id = luro.id if luro else 1
-
-        NUEVOS = ["Matias", "Valentina"]
-        for name in NUEVOS:
-            existe = db.query(Employee).filter(Employee.name == name, Employee.branch_id == luro_id).first()
-            if not existe:
-                db.add(Employee(
-                    name=name, branch_id=luro_id, hire_date=date.today(),
-                    is_active=True, payroll_type="standard",
-                ))
-                print(f"[seed] Empleado '{name}' (Luro) creado.")
+        for name in BAJAS:
+            for e in db.query(Employee).filter(Employee.name.ilike(name)).all():
+                if e.is_active:
+                    e.is_active = False
+                    print(f"[seed] Empleado '{e.name}' desactivado (baja de planilla).")
         db.commit()
     except Exception as e:
         print(f"[seed] Error empleados: {e}")

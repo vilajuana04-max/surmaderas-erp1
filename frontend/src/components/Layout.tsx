@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard, Users, Receipt, Menu, X, ChevronDown, Bell, Wallet, LogOut,
@@ -43,6 +43,18 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
   const [ventaOnlineOpen, setVentaOnlineOpen] = useState(isVentaOnline)
   const [presupuestosOpen, setPresupuestosOpen] = useState(isPresupuestos)
   const [cotizadoresOpen, setCotizadoresOpen] = useState(isCotizadores)
+
+  // Al cambiar de sección, cerrar los sub-menús de las otras secciones:
+  // así no queda "colgada" la barra de Vacaciones/Puestos u otra cuando no estás ahí.
+  useEffect(() => {
+    setFinanzasOpen(isFinanzas)
+    setRrhhOpen(isRRHH)
+    setClientesOpen(isClientes)
+    setVentaOnlineOpen(isVentaOnline)
+    setPresupuestosOpen(isPresupuestos)
+    setCotizadoresOpen(isCotizadores)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p])
 
   const activeTab = new URLSearchParams(location.search).get('tab') ?? 'vacaciones'
   const voTab = new URLSearchParams(location.search).get('tab') ?? 'resumen'

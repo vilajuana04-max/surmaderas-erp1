@@ -363,7 +363,6 @@ SINGLE_PAYSLIP_TEMPLATE = """
 <div class="card">
   <div class="card-header">
     <div class="company">SUR MADERAS</div>
-    <div class="doc-title">RECIBO DE SUELDO</div>
     <div class="emp-name">{{ item.employee.name }}</div>
     <div class="period">{{ month }} {{ year }} · {{ branch_name }}</div>
   </div>
