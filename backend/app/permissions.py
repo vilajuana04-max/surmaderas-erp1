@@ -21,7 +21,7 @@ from app.models.users import User, UserPermission
 # ── Módulos canónicos del ERP ─────────────────────────────────────
 MODULES = [
     "dashboard", "caja_diaria", "finanzas", "rrhh", "control_horario", "vencimientos",
-    "gastos_personales", "clientes", "prestamos_atriles", "marketing", "contenido",
+    "gastos_personales", "clientes", "prestamos_atriles", "taller", "marketing", "contenido",
     "venta_online", "cotizadores", "presupuestos", "usuarios",
 ]
 MODULE_LABELS = {
@@ -34,6 +34,7 @@ MODULE_LABELS = {
     "gastos_personales": "Gastos Personales",
     "clientes": "Clientes",
     "prestamos_atriles": "Préstamos de Atriles",
+    "taller": "Taller",
     "marketing": "Marketing",
     "contenido": "Contenido",
     "venta_online": "Venta Online",
@@ -81,6 +82,7 @@ PATH_MODULE = [
     ("/gastos-personales", "gastos_personales"),
     ("/clientes", "clientes"), ("/cupones", "clientes"),
     ("/atriles", "prestamos_atriles"),
+    ("/taller", "taller"),
     ("/marketing", "marketing"),
     ("/contenido", "contenido"),
     ("/online", "venta_online"),

@@ -14,7 +14,7 @@ from app.routers import (
     caja_diaria_router, cupones_router, clientes_router, marketing_router, contenido_router,
     puestos_router, placas_router, online_sales_router, users_router,
     presupuestos_router, cotizadores_router, campaigns_router,
-    fichaje_router, atriles_router,
+    fichaje_router, atriles_router, taller_router,
 )
 
 Base.metadata.create_all(bind=engine)
@@ -408,6 +408,7 @@ app.include_router(cotizadores_router,      dependencies=_dep)
 app.include_router(campaigns_router,        dependencies=_dep)
 app.include_router(fichaje_router,          dependencies=_dep)
 app.include_router(atriles_router,          dependencies=_dep)
+app.include_router(taller_router,           dependencies=_dep)
 
 
 @app.get("/")
