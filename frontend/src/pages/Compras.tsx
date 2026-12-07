@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react'
+import { useBranch } from '../context/BranchContext'
 import {
   Plus, Trash2, FileDown, Search, Lock,
   ChevronDown, ChevronUp, Settings, History, X
@@ -122,21 +123,23 @@ export default function Compras() {
   const [histPurchases, setHistPurchases] = useState<Purchase[]>([])
   const [histLoading,   setHistLoading]   = useState(false)
 
+  const { branch } = useBranch()
+
   /* ── Carga de datos ─────────────────────────────────────────────── */
   const load = useCallback(() => {
-    api.get<Purchase[]>(`/purchases/?month=${month}&year=${year}`)
+    api.get<Purchase[]>(`/purchases/?month=${month}&year=${year}&branch=${branch}`)
       .then(setPurchases).catch(() => setPurchases([]))
-    api.get<any[]>(`/purchases/summary/${year}/${month}`)
+    api.get<any[]>(`/purchases/summary/${year}/${month}?branch=${branch}`)
       .then(setSummary).catch(() => setSummary([]))
-    api.get<{ amount: number }>(`/purchases/arca/${year}/${month}`)
+    api.get<{ amount: number }>(`/purchases/arca/${year}/${month}?branch=${branch}`)
       .then(r => { setArcaAmount(r.amount); setArcaInput(r.amount > 0 ? String(r.amount) : '') })
       .catch(() => setArcaAmount(0))
-  }, [month, year])
+  }, [month, year, branch])
 
   const loadHistory = useCallback(() => {
-    api.get<HistoryRow[]>(`/purchases/history/${year}`)
+    api.get<HistoryRow[]>(`/purchases/history/${year}?branch=${branch}`)
       .then(setHistory).catch(() => setHistory([]))
-  }, [year])
+  }, [year, branch])
 
   useEffect(() => { load() },        [load])
   useEffect(() => { loadHistory() }, [loadHistory])
@@ -144,10 +147,10 @@ export default function Compras() {
   useEffect(() => {
     if (!showHistorial) return
     setHistLoading(true)
-    api.get<Purchase[]>(`/purchases/?month=${histMonth}&year=${histYear}`)
+    api.get<Purchase[]>(`/purchases/?month=${histMonth}&year=${histYear}&branch=${branch}`)
       .then(setHistPurchases).catch(() => setHistPurchases([]))
       .finally(() => setHistLoading(false))
-  }, [showHistorial, histYear, histMonth])
+  }, [showHistorial, histYear, histMonth, branch])
 
   /* ── Filtrado + orden ───────────────────────────────────────────── */
   const filtered = useMemo(() => {
@@ -188,7 +191,7 @@ export default function Compras() {
         invoice_number: form.invoice_number || null,
         provider_name:  provName.toUpperCase(),
         total_amount:   parseFloat(form.total_amount),
-        month_label: month, year,
+        month_label: month, year, branch,
       })
       setForm(emptyForm); setAdding(false); load()
     } finally { setSaving(false) }
@@ -201,7 +204,7 @@ export default function Compras() {
 
   const handleCloseMonth = async () => {
     if (!confirm(`¿Cerrar ${month} ${year}? Las facturas quedarán bloqueadas.`)) return
-    await api.post(`/purchases/close-month/${year}/${month}`, {}); load()
+    await api.post(`/purchases/close-month/${year}/${month}?branch=${branch}`, {}); load()
   }
 
   const handleSaveArca = async () => {
@@ -209,7 +212,7 @@ export default function Compras() {
     if (isNaN(amt)) return
     setArcaSaving(true)
     try {
-      await api.post(`/purchases/arca/${year}/${month}`, { amount: amt })
+      await api.post(`/purchases/arca/${year}/${month}?branch=${branch}`, { amount: amt })
       setArcaAmount(amt)   // update local state immediately
     } catch (err: any) {
       alert(`Error al guardar ARCA: ${err.message}`)
@@ -282,7 +285,7 @@ export default function Compras() {
             {MONTHS.map(m => <option key={m} className="text-black">{m}</option>)}
           </select>
           <button
-            onClick={() => handlePdf(`/purchases/pdf/${year}/${month}`, `compras_${month}_${year}.pdf`)}
+            onClick={() => handlePdf(`/purchases/pdf/${year}/${month}?branch=${branch}`, `compras_${month}_${year}.pdf`)}
             className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3 py-2 rounded-lg text-sm">
             <FileDown size={15} /> PDF
           </button>
@@ -792,7 +795,7 @@ export default function Compras() {
                 {MONTHS.map(m => <option key={m}>{m}</option>)}
               </select>
               <button
-                onClick={() => handlePdf(`/purchases/pdf/${histYear}/${histMonth}`, `compras_${histMonth}_${histYear}.pdf`)}
+                onClick={() => handlePdf(`/purchases/pdf/${histYear}/${histMonth}?branch=${branch}`, `compras_${histMonth}_${histYear}.pdf`)}
                 className="flex items-center gap-2 border border-gray-200 text-gray-600 hover:bg-gray-50 px-3 py-2 rounded-lg text-sm">
                 <FileDown size={14} /> PDF
               </button>

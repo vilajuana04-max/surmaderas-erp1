@@ -5,6 +5,7 @@ import {
   BookOpen, Ticket, Contact, CalendarRange, ImagePlay, ShoppingCart, UserCog, UserCircle, ClipboardList, Calculator, Megaphone, Clock, Presentation,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { useBranch, branchLabel } from '../context/BranchContext'
 import { can } from '../permissions'
 
 const NAVY  = '#070614'
@@ -25,6 +26,7 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
   const location   = useLocation()
   const navigate   = useNavigate()
   const { user, logout } = useAuth()
+  const { branch, setBranch, canSwitch } = useBranch()
   const perms = user?.permissions
   const show = (m: string) => can(perms, m, 'view')
 
@@ -126,6 +128,29 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
         )}
       </div>
 
+      {/* Sucursal activa */}
+      <div className="px-4 pt-3">
+        <p className="text-white/30 text-[9px] tracking-[1.5px] uppercase mb-1.5">Sucursal</p>
+        {canSwitch ? (
+          <div className="flex gap-1 bg-white/5 rounded-lg p-1">
+            {(['luro', 'independencia'] as const).map(b => (
+              <button key={b} onClick={() => setBranch(b)}
+                className="flex-1 py-1.5 rounded-md text-[11px] font-semibold transition-colors"
+                style={branch === b
+                  ? { background: CORAL, color: 'white' }
+                  : { color: 'rgba(255,255,255,0.55)' }}>
+                {branchLabel(b)}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 bg-white/5 rounded-lg px-3 py-2">
+            <span className="w-1.5 h-1.5 rounded-full" style={{ background: CORAL }} />
+            <span className="text-white text-[12px] font-semibold">{branchLabel(branch)}</span>
+          </div>
+        )}
+      </div>
+
       {/* Nav */}
       <nav className="flex-1 py-6 overflow-y-auto">
         {/* ── Dashboard ── */}
@@ -168,12 +193,14 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
                 <NavLink to="/compras" onClick={onClose} className={subLinkClass(p === '/compras')}
                   style={{ borderLeftColor: p === '/compras' ? CORAL : 'transparent' }}><span>Compras</span></NavLink>
                 <>
-                  <NavLink to="/gastos?tab=compartidos" onClick={onClose}
-                    className={subLinkClass(p.startsWith('/gastos') && activeGastosTab === 'compartidos')}
-                    style={{ borderLeftColor: p.startsWith('/gastos') && activeGastosTab === 'compartidos' ? CORAL : 'transparent' }}><span>Gastos Compartidos</span></NavLink>
+                  {branch !== 'independencia' && (
+                    <NavLink to="/gastos?tab=compartidos" onClick={onClose}
+                      className={subLinkClass(p.startsWith('/gastos') && activeGastosTab === 'compartidos')}
+                      style={{ borderLeftColor: p.startsWith('/gastos') && activeGastosTab === 'compartidos' ? CORAL : 'transparent' }}><span>Gastos Compartidos</span></NavLink>
+                  )}
                   <NavLink to="/gastos?tab=luro" onClick={onClose}
                     className={subLinkClass(p.startsWith('/gastos') && activeGastosTab === 'luro')}
-                    style={{ borderLeftColor: p.startsWith('/gastos') && activeGastosTab === 'luro' ? CORAL : 'transparent' }}><span>Gastos Luro</span></NavLink>
+                    style={{ borderLeftColor: p.startsWith('/gastos') && activeGastosTab === 'luro' ? CORAL : 'transparent' }}><span>Gastos {branchLabel(branch)}</span></NavLink>
                   <NavLink to="/flujocaja" onClick={onClose} className={subLinkClass(p.startsWith('/flujocaja'))}
                     style={{ borderLeftColor: p.startsWith('/flujocaja') ? CORAL : 'transparent' }}><span>Flujo de Caja</span></NavLink>
                   <NavLink to="/punto-equilibrio" onClick={onClose} className={subLinkClass(p.startsWith('/punto-equilibrio'))}

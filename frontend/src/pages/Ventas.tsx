@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react'
 import { FileDown, Lock, ChevronDown, History, X, Unlock, TrendingUp, TrendingDown } from 'lucide-react'
 import { api, fmt$, MONTHS, CURRENT_YEAR, CURRENT_MONTH_IDX } from '../api'
+import { useBranch, branchLabel } from '../context/BranchContext'
 
 // ── Componente KPI con variación mensual ──────────────────────────────────
 function KpiCard({ label, value, pct, sub, accent }: {
@@ -89,7 +90,8 @@ export default function Ventas() {
   const [saving, setSaving]   = useState<string | null>(null)
   const [edits, setEdits]     = useState<Record<string, Partial<Sale>>>({})
   const [showPdf, setShowPdf] = useState(false)
-  const [branchFilter, setBranchFilter] = useState('AMBAS')
+  const [branchFilter] = useState('AMBAS')
+  const { branch: activeBranch, branchId } = useBranch()
 
   // Historial
   const [compare, setCompare] = useState<any>(null)
@@ -136,8 +138,7 @@ export default function Ventas() {
   const allDays = getDaysInMonth(month, year)
   const weeks   = getWeeks(allDays)
 
-  const visibleBranches = branchFilter === 'AMBAS'
-    ? BRANCHES : BRANCHES.filter(b => b.name === branchFilter)
+  const visibleBranches = BRANCHES.filter(b => b.id === branchId)
 
   const k    = (d: string, b: number) => `${d}_${b}`
   const find = (d: string, b: number) => sales.find(s => s.sale_date === d && s.branch_id === b)
@@ -217,6 +218,11 @@ export default function Ventas() {
   const indepCards = sumField(2, 'card_payments')
   const luroTicks  = sumField(1, 'ticket_count')
   const indepTicks = sumField(2, 'ticket_count')
+  const isIndep   = branchId === 2
+  const actTotal  = isIndep ? indepTotal : luroTotal
+  const actCards  = isIndep ? indepCards : luroCards
+  const actTicks  = isIndep ? indepTicks : luroTicks
+  const actPct    = isIndep ? compare?.indep_pct : compare?.luro_pct
 
   const weekSummary = (days: string[]) => {
     const withData = days.filter(d => BRANCHES.some(b => eff(d, b.id, 'total_amount') > 0)).length
@@ -256,13 +262,6 @@ export default function Ventas() {
             {availableMonths.map(m => <option key={m} className="text-black">{m}</option>)}
           </select>
 
-          {/* SUCURSAL */}
-          <select value={branchFilter} onChange={e => setBranchFilter(e.target.value)}
-            className="bg-white/10 text-white border border-white/20 rounded-lg px-3 py-2 text-sm">
-            {['AMBAS', 'INDEPENDENCIA', 'LURO'].map(b =>
-              <option key={b} className="text-black">{b}</option>)}
-          </select>
-
           {/* HISTORIAL */}
           <button onClick={() => setShowHistory(true)}
             className="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/20 px-3 py-2 rounded-lg text-sm transition-colors">
@@ -278,17 +277,9 @@ export default function Ventas() {
             </button>
             {showPdf && (
               <div className="absolute right-0 top-full mt-1 bg-white border border-gray-200 rounded-xl shadow-xl z-30 min-w-52">
-                <button onClick={() => exportPdf('all')}
-                  className="block w-full text-left px-4 py-3 text-sm hover:bg-gray-50 rounded-t-xl font-medium border-b">
-                  📊 Ambas Sucursales
-                </button>
-                <button onClick={() => exportPdf('independencia')}
-                  className="block w-full text-left px-4 py-3 text-sm hover:bg-gray-50 border-b">
-                  🔵 Solo INDEPENDENCIA
-                </button>
-                <button onClick={() => exportPdf('luro')}
-                  className="block w-full text-left px-4 py-3 text-sm hover:bg-gray-50 rounded-b-xl">
-                  🟠 Solo LURO
+                <button onClick={() => exportPdf(activeBranch)}
+                  className="block w-full text-left px-4 py-3 text-sm hover:bg-gray-50 rounded-xl font-medium">
+                  Exportar {branchLabel(activeBranch)}
                 </button>
               </div>
             )}
@@ -328,36 +319,16 @@ export default function Ventas() {
 
       {/* ── KPI CARDS ── */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {/* Total Mes */}
         <KpiCard
-          label="Total Mes"
-          value={fmt$(luroTotal + indepTotal)}
-          pct={compare?.combined_pct}
+          label={`Total ${branchLabel(activeBranch)}`}
+          value={fmt$(actTotal)}
+          pct={actPct}
           sub={compare ? `vs ${compare.prev_month}` : undefined}
-          accent={NAVY}
+          accent={isIndep ? NAVY : CORAL}
         />
-        {/* Independencia */}
-        <KpiCard
-          label="Independencia"
-          value={fmt$(indepTotal)}
-          pct={compare?.indep_pct}
-          sub={compare ? `vs ${compare.prev_month}` : undefined}
-          accent={NAVY}
-        />
-        {/* Luro */}
-        <KpiCard
-          label="Luro"
-          value={fmt$(luroTotal)}
-          pct={compare?.luro_pct}
-          sub={compare ? `vs ${compare.prev_month}` : undefined}
-          accent={CORAL}
-        />
-        {/* T.Prom */}
-        <KpiCard
-          label="T.Prom Indep."
-          value={indepTicks ? fmt$(indepTotal / indepTicks) : '—'}
-          accent="#464545"
-        />
+        <KpiCard label="Tarjetas"  value={fmt$(actCards)} accent={NAVY} />
+        <KpiCard label="Tickets"   value={actTicks ? String(actTicks) : '—'} accent="#464545" />
+        <KpiCard label="T. Promedio" value={actTicks ? fmt$(actTotal / actTicks) : '—'} accent="#464545" />
       </div>
 
       {/* ── TABLA PRINCIPAL ── */}

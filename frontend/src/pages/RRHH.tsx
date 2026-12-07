@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { api, fmt$, MONTHS, CURRENT_YEAR, CURRENT_MONTH_IDX } from '../api'
 import { reqWithRetry } from '../api/client'
+import { useBranch, branchLabel } from '../context/BranchContext'
 
 const NAVY  = '#070614'
 const CORAL = '#C8603A'
@@ -900,12 +901,15 @@ function CalendarioTab() {
 type SueldosVista = 'luro' | 'independencia' | 'ambas' | 'historial'
 
 function SueldosTab() {
+  const { branch: activeBranch } = useBranch()
   const [month,          setMonth]          = useState(MONTHS[CURRENT_MONTH_IDX])
   const [year]                              = useState(CURRENT_YEAR)
   const [periods,        setPeriods]        = useState<any[]>([])
   const [historyPeriods, setHistoryPeriods] = useState<any[]>([])
   const [creating,       setCreating]       = useState(false)
-  const [vista,          setVista]          = useState<SueldosVista>('luro')
+  const [vista,          setVista]          = useState<SueldosVista>(activeBranch)
+  // Separación total: la vista sigue a la sucursal activa (salvo cuando mirás el historial)
+  useEffect(() => { setVista(v => (v === 'historial' ? v : activeBranch)) }, [activeBranch])
   const [histExpanded,   setHistExpanded]   = useState<number | null>(null)
   // Estado de edición local — actualiza los cálculos sin esperar al servidor
   const [localEdits, setLocalEdits] = useState<Record<number, Record<string, any>>>({})
@@ -1260,9 +1264,7 @@ ${cards}
   }
 
   const VISTA_BTNS: { id: SueldosVista; label: string }[] = [
-    { id: 'luro',          label: 'Luro'          },
-    { id: 'independencia', label: 'Independencia' },
-    { id: 'ambas',         label: 'Ambas'         },
+    { id: activeBranch,    label: branchLabel(activeBranch) },
     { id: 'historial',     label: 'Historial'     },
   ]
 
@@ -1978,6 +1980,7 @@ ${cards}
    TAB 3: RECIBOS DE SUELDO
 ───────────────────────────────────────────────────────────── */
 function RecibosTab() {
+  const { branch: activeBranch } = useBranch()
   const [year,      setYear]      = useState(CURRENT_YEAR)
   const [month,     setMonth]     = useState(MONTHS[CURRENT_MONTH_IDX])
   const [employees, setEmployees] = useState<Employee[]>([])
@@ -2041,8 +2044,8 @@ function RecibosTab() {
   const getReceipt = (empId: number) =>
     receipts.find(r => r.employee_id === empId)
 
-  const luro  = employees.filter(e => e.branch_name === 'LURO')
-  const indep = employees.filter(e => e.branch_name === 'INDEPENDENCIA')
+  const luro  = activeBranch === 'luro'          ? employees.filter(e => e.branch_name === 'LURO')          : []
+  const indep = activeBranch === 'independencia' ? employees.filter(e => e.branch_name === 'INDEPENDENCIA') : []
 
   const EmployeeRow = ({ emp }: { emp: Employee }) => {
     const receipt = getReceipt(emp.id)

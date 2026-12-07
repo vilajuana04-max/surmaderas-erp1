@@ -1,7 +1,8 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { Plus, Trash2, FileDown, Pencil, Check, X, Settings, Lock, Unlock, History } from 'lucide-react'
 import { api, fmt$, MONTHS, CURRENT_YEAR } from '../api'
+import { useBranch, branchLabel } from '../context/BranchContext'
 
 type Tab = 'compartidos' | 'luro'
 
@@ -38,27 +39,31 @@ const FIXED_ITEMS: { key: string; name: string; category: string; split: SplitTy
 // ── Page ─────────────────────────────────────────────────────────────────────
 export default function Gastos() {
   const location  = useLocation()
-  const navigate  = useNavigate()
+  const { branch } = useBranch()
   const tabParam  = (new URLSearchParams(location.search).get('tab') ?? 'compartidos') as Tab
+  // Los "compartidos" quedan solo en Luro: en Independencia siempre vamos a gastos propios.
+  const tab: Tab = branch === 'independencia' ? 'luro' : tabParam
 
   const [month, setMonth] = useState('MAYO')
   const year = CURRENT_YEAR
-
-  const setTab = (t: Tab) => navigate(`/gastos?tab=${t}`, { replace: true })
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Gastos</h1>
-          <p className="text-brand-muted text-sm">Compartidos entre sucursales · Gastos Luro</p>
+          <h1 className="text-2xl font-bold">Gastos · {branchLabel(branch)}</h1>
+          <p className="text-brand-muted text-sm">
+            {branch === 'independencia'
+              ? 'Gastos propios de Independencia'
+              : 'Compartidos entre sucursales · Gastos Luro'}
+          </p>
         </div>
         <select value={month} onChange={e => setMonth(e.target.value)} className="input w-36 text-sm">
           {MONTHS.map(m => <option key={m}>{m}</option>)}
         </select>
       </div>
 
-      {tabParam === 'compartidos'
+      {tab === 'compartidos'
         ? <GastosCompartidos month={month} year={year} onMonthChange={setMonth} />
         : <GastosLuro        month={month} year={year} onMonthChange={setMonth} />}
     </div>
@@ -843,6 +848,7 @@ function CatBadge({ name, color }: { name: string; color: string }) {
 type LuroView = 'registro' | 'reporte' | 'historial'
 
 function GastosLuro({ month, year, onMonthChange }: { month: string; year: number; onMonthChange: (m: string) => void }) {
+  const { branch } = useBranch()
   const [view, setView]             = useState<LuroView>('registro')
   const [showSettings, setShowSettings] = useState(false)
   const [showCloseModal, setShowCloseModal]   = useState(false)
@@ -1099,6 +1105,7 @@ function LuroCatSettings({
 
 // ── LuroRegistro ──────────────────────────────────────────────────────────────
 function LuroRegistro({ month, year, cats, colors, isClosed }: { month: string; year: number; cats: Record<string, string[]>; colors: Record<string, string>; isClosed: boolean }) {
+  const { branch } = useBranch()
   const [expenses, setExpenses] = useState<any[]>([])
   const [adding, setAdding]     = useState(false)
   const [saving, setSaving]     = useState(false)
@@ -1109,8 +1116,8 @@ function LuroRegistro({ month, year, cats, colors, isClosed }: { month: string; 
   const subCats = form.categoria ? (cats[form.categoria] ?? []) : []
 
   const load = useCallback(() => {
-    api.get<any[]>(`/expenses/luro?month=${month}&year=${year}`).then(setExpenses)
-  }, [month, year])
+    api.get<any[]>(`/expenses/luro?month=${month}&year=${year}&branch=${branch}`).then(setExpenses)
+  }, [month, year, branch])
 
   useEffect(() => { load() }, [load])
 
@@ -1128,7 +1135,7 @@ function LuroRegistro({ month, year, cats, colors, isClosed }: { month: string; 
         payment_method: form.payment_method || null,
         pagado:         form.pagado,
         tipo_costo:     form.tipo_costo,
-        month, year,
+        month, year, branch,
       })
       setAdding(false)
       setForm(EMPTY_FORM)
@@ -1360,17 +1367,18 @@ function LuroRegistro({ month, year, cats, colors, isClosed }: { month: string; 
 
 // ── LuroReporte (anual) ───────────────────────────────────────────────────────
 function LuroReporte({ year, cats: _cats, colors }: { year: number; cats: Record<string, string[]>; colors: Record<string, string> }) {
+  const { branch } = useBranch()
   const [rows, setRows] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const MESES = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE']
 
   useEffect(() => {
     setLoading(true)
-    api.get<any[]>(`/expenses/luro/reporte/${year}`).then(data => {
+    api.get<any[]>(`/expenses/luro/reporte/${year}?branch=${branch}`).then(data => {
       setRows(data)
       setLoading(false)
     })
-  }, [year])
+  }, [year, branch])
 
   // Agrupa por categoría para mostrar subtotales
   const byCategoria: Record<string, any[]> = {}

@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
+import { BranchProvider } from './context/BranchContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import Layout from './components/Layout'
 import Login from './pages/Login'
@@ -40,6 +41,7 @@ const page = (module: string | undefined, el: React.ReactNode) => (
 export default function App() {
   return (
     <AuthProvider>
+      <BranchProvider>
       <Routes>
         <Route path="/login" element={<Login />} />
         {/* Formulario público de campañas (QR) — sin login ni layout */}
@@ -77,6 +79,7 @@ export default function App() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </BranchProvider>
     </AuthProvider>
   )
 }
