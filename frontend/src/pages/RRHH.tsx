@@ -2487,6 +2487,24 @@ const PAYROLL_TYPE_LABELS: Record<string, string> = {
   hourly:   'Por horas',
 }
 
+// Un solo control "Tipo de sueldo" que combina payroll_type + es_base (×2/×1)
+function nominaValue(e: { payroll_type?: string; es_base?: boolean }): string {
+  if ((e.payroll_type ?? 'standard') === 'standard') return e.es_base ? 'dep1' : 'dep2'
+  return e.payroll_type as string
+}
+function nominaPatch(v: string): { payroll_type: string; es_base: boolean } {
+  if (v === 'dep1') return { payroll_type: 'standard', es_base: true }
+  if (v === 'dep2') return { payroll_type: 'standard', es_base: false }
+  return { payroll_type: v, es_base: false }   // manual | hourly
+}
+function nominaLabel(e: { payroll_type?: string; es_base?: boolean }): string {
+  const v = nominaValue(e)
+  return v === 'dep1' ? 'Depósito banco × 1 (base)'
+       : v === 'dep2' ? 'Depósito banco × 2'
+       : v === 'manual' ? 'Sueldo base fijo'
+       : v === 'hourly' ? 'Por horas' : (e.payroll_type ?? '—')
+}
+
 const emptyEmployee = {
   name: '', branch_id: 1, hire_date: '', cuil: '', position: '', phone: '',
   email_address: '', payroll_type: 'standard', default_plus_pct: '', es_base: false, sin_dep: false, notes: '', is_active: true,
@@ -2655,10 +2673,11 @@ function AjustesTab() {
                 onChange={e => setForm(f => ({ ...f, email_address: e.target.value }))} />
             </div>
             <div>
-              <label className={LabelCls}>Tipo de nomina</label>
-              <select className={InputCls} value={form.payroll_type}
-                onChange={e => setForm(f => ({ ...f, payroll_type: e.target.value }))}>
-                <option value="standard">Deposito banco x2</option>
+              <label className={LabelCls}>Tipo de sueldo</label>
+              <select className={InputCls} value={nominaValue(form)}
+                onChange={e => setForm(f => ({ ...f, ...nominaPatch(e.target.value) }))}>
+                <option value="dep2">Depósito banco × 2 (estándar)</option>
+                <option value="dep1">Depósito banco × 1 (base)</option>
                 <option value="manual">Sueldo base fijo</option>
                 <option value="hourly">Por horas</option>
               </select>
@@ -2667,14 +2686,6 @@ function AjustesTab() {
               <label className={LabelCls}>Plus % por defecto (0-50)</label>
               <input type="number" min={0} max={50} className={InputCls} value={form.default_plus_pct}
                 onChange={e => setForm(f => ({ ...f, default_plus_pct: e.target.value as any }))} />
-            </div>
-            <div>
-              <label className={LabelCls}>Bruto = depósito ×</label>
-              <select className={InputCls} value={(form as any).es_base ? 'base' : 'std'}
-                onChange={e => setForm(f => ({ ...f, es_base: e.target.value === 'base' } as any))}>
-                <option value="std">× 2 (estándar)</option>
-                <option value="base">× 1 (base)</option>
-              </select>
             </div>
             <div>
               <label className={LabelCls}>Percibido</label>
@@ -2742,7 +2753,7 @@ function AjustesTab() {
                       </td>
                       <td className="px-4 py-2.5 text-xs text-gray-600 font-body">{emp.position ?? '—'}</td>
                       <td className="px-4 py-2.5 text-xs text-gray-600 font-body">
-                        {PAYROLL_TYPE_LABELS[emp.payroll_type ?? 'standard'] ?? emp.payroll_type ?? '—'}
+                        {nominaLabel(emp)}
                       </td>
                       <td className="px-4 py-2.5 text-xs text-gray-600 font-body">
                         {anos > 0 ? `${anos} año${anos !== 1 ? 's' : ''}` : `${meses} meses`}
@@ -2820,10 +2831,11 @@ function AjustesTab() {
                                 onChange={e => setForm(f => ({ ...f, email_address: e.target.value }))} />
                             </div>
                             <div>
-                              <label className={LabelCls}>Tipo de nomina</label>
-                              <select className={InputCls} value={form.payroll_type}
-                                onChange={e => setForm(f => ({ ...f, payroll_type: e.target.value }))}>
-                                <option value="standard">Deposito banco x2</option>
+                              <label className={LabelCls}>Tipo de sueldo</label>
+                              <select className={InputCls} value={nominaValue(form)}
+                                onChange={e => setForm(f => ({ ...f, ...nominaPatch(e.target.value) }))}>
+                                <option value="dep2">Depósito banco × 2 (estándar)</option>
+                                <option value="dep1">Depósito banco × 1 (base)</option>
                                 <option value="manual">Sueldo base fijo</option>
                                 <option value="hourly">Por horas</option>
                               </select>
@@ -2832,14 +2844,6 @@ function AjustesTab() {
                               <label className={LabelCls}>Plus % por defecto</label>
                               <input type="number" min={0} max={50} className={InputCls} value={form.default_plus_pct}
                                 onChange={e => setForm(f => ({ ...f, default_plus_pct: e.target.value as any }))} />
-                            </div>
-                            <div>
-                              <label className={LabelCls}>Bruto = depósito ×</label>
-                              <select className={InputCls} value={(form as any).es_base ? 'base' : 'std'}
-                                onChange={e => setForm(f => ({ ...f, es_base: e.target.value === 'base' } as any))}>
-                                <option value="std">× 2 (estándar)</option>
-                                <option value="base">× 1 (base)</option>
-                              </select>
                             </div>
                             <div>
                               <label className={LabelCls}>Percibido</label>
