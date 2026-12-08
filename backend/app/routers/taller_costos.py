@@ -357,21 +357,18 @@ class ParamsIn(BaseModel):
     recargo_pct: Optional[float] = None
     desperdicio_pct: Optional[float] = None
     valor_hora: Optional[float] = None
-    iva_pct: Optional[float] = None
     dias_produccion: Optional[int] = None
 
 
 def _params_out(c: dict) -> dict:
     margen = float(c.get("margen_default", 2.0) or 0)
     desp = float(c.get("desperdicio", 0.0) or 0)
-    iva = float(c.get("iva", 0.21) or 0)
     return {
         "recargo_pct": round(margen * 100, 2),
         "desperdicio_pct": round(desp * 100, 2),
-        "iva_pct": round(iva * 100, 2),
         "valor_hora": c.get("valor_hora", 10000.0),
         "dias_produccion": c.get("dias_produccion", 15),
-        "margen_default": margen, "desperdicio": desp, "iva": iva,
+        "margen_default": margen, "desperdicio": desp,
     }
 
 
@@ -389,7 +386,6 @@ def set_parametros(body: ParamsIn, user: User = Depends(get_current_user), db: S
     patch = {}
     if body.recargo_pct is not None:     patch["margen_default"] = body.recargo_pct / 100.0
     if body.desperdicio_pct is not None: patch["desperdicio"] = body.desperdicio_pct / 100.0
-    if body.iva_pct is not None:         patch["iva"] = body.iva_pct / 100.0
     if body.valor_hora is not None:      patch["valor_hora"] = body.valor_hora
     if body.dias_produccion is not None: patch["dias_produccion"] = int(body.dias_produccion)
     c = _set_config_dict(db, patch)
@@ -555,7 +551,7 @@ def lista_precios_pdf_endpoint(rubro: str = "", solo_con_precio: bool = False,
             continue
         items.append(d)
     from app.services.taller_pdf import lista_precios_pdf
-    pdf = lista_precios_pdf(items, rubro=rubro, con_iva=True)
+    pdf = lista_precios_pdf(items, rubro=rubro)
     fname = f"lista-precios{('-' + rubro.lower().replace(' ', '-')) if rubro else ''}.pdf"
     return Response(content=pdf, media_type="application/pdf",
                     headers={"Content-Disposition": f"inline; filename={fname}"})

@@ -4,8 +4,8 @@ Receta relacional (TallerRecetaItem): cantidad ilimitada de componentes.
 - material: cantidad en m² → m² × (1 + desperdicio) × costo_m2(material)
 - herraje/insumo: cantidad × costo_unitario
 
-Precio sin IVA = costo_total × (1 + recargo)        (recargo propio o el de Parámetros)
-Precio con IVA = precio sin IVA × (1 + iva)
+Precio = costo_total × (1 + recargo)        (recargo propio o el de Parámetros)
+(Los productos del taller NO llevan IVA.)
 """
 
 
@@ -22,7 +22,6 @@ def calc_producto(p, mats: dict, herr: dict, params: dict, items=None) -> dict:
     """
     desp = float(params.get("desperdicio", 0) or 0)
     vh   = float(params.get("valor_hora", 0) or 0)
-    iva  = float(params.get("iva", 0.21) or 0)
 
     if items is None:
         items = list(getattr(p, "receta", []) or [])
@@ -60,13 +59,12 @@ def calc_producto(p, mats: dict, herr: dict, params: dict, items=None) -> dict:
     costo_total = costo_mat + costo_her + costo_mo + otros
     recargo = float(p.margen_propio) if p.margen_propio is not None else float(params.get("margen_default", 2) or 2)
     precio = costo_total * (1 + recargo)
-    precio_iva = precio * (1 + iva)
     return {
         "costo_material": round(costo_mat, 2), "costo_herrajes": round(costo_her, 2),
         "costo_mano_obra": round(costo_mo, 2), "otros_costos": round(otros, 2),
         "costo_total": round(costo_total, 2), "margen_aplicado": recargo,
-        "recargo_pct": round(recargo * 100, 2), "iva_pct": round(iva * 100, 2),
-        "precio_sugerido": round(precio, 2), "precio_sugerido_iva": round(precio_iva, 2),
+        "recargo_pct": round(recargo * 100, 2),
+        "precio_sugerido": round(precio, 2),
         "estado_costo": "Con costo" if costo_total > 0 else "Pendiente",
         "costo_completo": bool(costo_total > 0 and not faltan_costos),
         "faltan_costos": faltan_costos,

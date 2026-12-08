@@ -67,7 +67,7 @@ export function ProductosTab({ canEdit }: { canEdit: boolean }) {
         <div className="overflow-x-auto border rounded-xl">
           <table className="w-full text-sm">
             <thead className="bg-gray-50 text-gray-500 text-[11px] uppercase">
-              <tr>{['Código', 'Producto', 'Rubro', 'Costo', 'Precio sug.', 'Lista 1', 'Estado'].map(h =>
+              <tr>{['Código', 'Producto', 'Rubro', 'Costo', 'Precio sug.', 'Estado'].map(h =>
                 <th key={h} className="text-left px-3 py-2 font-semibold whitespace-nowrap">{h}</th>)}</tr>
             </thead>
             <tbody>
@@ -78,7 +78,6 @@ export function ProductosTab({ canEdit }: { canEdit: boolean }) {
                   <td className="px-3 py-2 text-[12px] text-gray-500">{p.rubro}</td>
                   <td className="px-3 py-2 whitespace-nowrap font-semibold">{$(p.costo_total)}</td>
                   <td className="px-3 py-2 whitespace-nowrap" style={{ color: CORAL }}>{$(p.precio_sugerido)}</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-gray-400 text-[12px]">{$(p.precio_lista1)}</td>
                   <td className="px-3 py-2">
                     <span className="px-2 py-0.5 rounded-full text-[11px] font-bold" style={p.estado_costo === 'Con costo'
                       ? { background: '#DCFCE7', color: '#166534' } : { background: '#FEF9C3', color: '#92700A' }}>{p.estado_costo}</span>
@@ -118,7 +117,6 @@ function ProductoForm({ p, mats, herr, params, onClose, onDone, onMatsChanged }:
   const herById = useMemo(() => Object.fromEntries(herr.map(h => [h.id, h])), [herr])
   const desp = params ? (params.desperdicio || 0) : 0
   const vh = params ? (params.valor_hora || 0) : 0
-  const iva = params ? (params.iva || 0.21) : 0.21
   const recargoDef = params ? (params.margen_default || 0) : 0
 
   // ── cálculo en vivo (espejo del backend) ──
@@ -141,7 +139,6 @@ function ProductoForm({ p, mats, herr, params, onClose, onDone, onMatsChanged }:
   const costoTotal = costoMat + costoHer + costoMo + otros
   const recargo = f.recargo_propio !== '' ? Number(f.recargo_propio) / 100 : recargoDef
   const precio = costoTotal * (1 + recargo)
-  const precioIva = precio * (1 + iva)
   const hayIncompletos = comps.some(faltaCosto) || costoTotal <= 0
 
   const addComp = () => setComps(cs => [...cs, { tipo: 'material', material_id: null, herraje_id: null, cantidad: null }])
@@ -287,9 +284,7 @@ function ProductoForm({ p, mats, herr, params, onClose, onDone, onMatsChanged }:
           <Row k="Costo de fabricación" v={$(costoTotal)} bold />
           <Row k={`Recargo (${(recargo * 100).toFixed(0)}%)`} v={$(precio - costoTotal)} />
           <div className="col-span-2 border-t my-1" />
-          <Row k="Precio sugerido (sin IVA)" v={$(precio)} bold coral />
-          <Row k={`Precio con IVA (${(iva * 100).toFixed(0)}%)`} v={$(precioIva)} bold coral />
-          {p.precio_lista1 != null && <Row k="Precio actual Lista 1 (ref.)" v={$(p.precio_lista1)} muted />}
+          <Row k="Precio sugerido" v={$(precio)} bold coral />
         </div>
         {hayIncompletos && <div className="mt-2 text-[12px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">⚠ Costeo incompleto: hay componentes sin costo o sin cantidad. Podés guardarlo como borrador, pero no aprobarlo.</div>}
 
@@ -479,7 +474,7 @@ export function CostosPanel({ canEdit, onChange }: { canEdit: boolean; onChange:
   const load = () => { api.get<any>('/taller/parametros').then(setP).catch(() => {}); api.get<any>('/taller/resumen').then(setRes).catch(() => {}) }
   useEffect(() => { load() }, [])
   const set = (k: string, v: any) => setP((o: any) => ({ ...o, [k]: v === '' ? '' : Number(v) }))
-  const save = async () => { try { await api.put('/taller/parametros', { recargo_pct: p.recargo_pct, desperdicio_pct: p.desperdicio_pct, iva_pct: p.iva_pct, valor_hora: p.valor_hora, dias_produccion: p.dias_produccion }); setSaved(true); onChange(); setTimeout(() => setSaved(false), 2000) } catch (e: any) { alert(e?.message) } }
+  const save = async () => { try { await api.put('/taller/parametros', { recargo_pct: p.recargo_pct, desperdicio_pct: p.desperdicio_pct, valor_hora: p.valor_hora, dias_produccion: p.dias_produccion }); setSaved(true); onChange(); setTimeout(() => setSaved(false), 2000) } catch (e: any) { alert(e?.message) } }
   const doImport = async (file: File) => {
     setImporting(true)
     try {
@@ -501,10 +496,9 @@ export function CostosPanel({ canEdit, onChange }: { canEdit: boolean; onChange:
       )}
       <div className="border rounded-xl p-4">
         <h3 className="font-semibold mb-1">Parámetros de costo</h3>
-        <p className="text-[12px] text-gray-500 mb-3">El recargo es sobre el costo: 65% ⇒ precio = costo × 1,65. El IVA se suma al precio sugerido.</p>
+        <p className="text-[12px] text-gray-500 mb-3">El recargo es sobre el costo: 65% ⇒ precio = costo × 1,65. Los productos del taller no llevan IVA.</p>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Recargo sobre costo (%)"><input type="number" step="1" value={p.recargo_pct} onChange={e => set('recargo_pct', e.target.value)} disabled={!canEdit} className={INP} /></Field>
-          <Field label="IVA (%)"><input type="number" step="1" value={p.iva_pct} onChange={e => set('iva_pct', e.target.value)} disabled={!canEdit} className={INP} /></Field>
           <Field label="Desperdicio de placa (%)"><input type="number" step="1" value={p.desperdicio_pct} onChange={e => set('desperdicio_pct', e.target.value)} disabled={!canEdit} className={INP} /></Field>
           <Field label="Valor hora mano de obra $"><input type="number" value={p.valor_hora} onChange={e => set('valor_hora', e.target.value)} disabled={!canEdit} className={INP} /></Field>
           <Field label="Plazo estándar (días hábiles)"><input type="number" value={p.dias_produccion} onChange={e => set('dias_produccion', e.target.value)} disabled={!canEdit} className={INP} /></Field>

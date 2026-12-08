@@ -78,33 +78,33 @@ def _head(pdf: "_PDF", title: str, numero: str):
     top = pdf.get_y()
     # Marca (izquierda)
     pdf.set_xy(11, top)
-    pdf.set_font("Helvetica", "B", 15)
+    pdf.set_font("Helvetica", "B", 13)
     pdf.set_text_color(*BRAND)
-    pdf.cell(70, 7, _lat("SUR MADERAS"))
-    pdf.set_xy(11, top + 7)
-    pdf.set_font("Helvetica", "", 7)
+    pdf.cell(70, 6, _lat("SUR MADERAS"))
+    pdf.set_xy(11, top + 6)
+    pdf.set_font("Helvetica", "", 6.5)
     pdf.set_text_color(*GREY_T)
-    pdf.cell(70, 4, _lat("Taller - Mar del Plata"))
+    pdf.cell(70, 3.5, _lat("Taller - Mar del Plata"))
     # Documento (derecha)
     rx = pdf.w - 11 - 60
     pdf.set_xy(rx, top)
-    pdf.set_font("Helvetica", "B", 12)
+    pdf.set_font("Helvetica", "B", 11)
     pdf.set_text_color(*BRAND)
-    pdf.cell(60, 6, _lat(title), align="R")
-    pdf.set_xy(rx, top + 6)
-    pdf.set_font("Helvetica", "", 10)
+    pdf.cell(60, 5.5, _lat(title), align="R")
+    pdf.set_xy(rx, top + 5.5)
+    pdf.set_font("Helvetica", "", 9)
     pdf.set_text_color(68, 68, 68)
-    pdf.cell(60, 5, _lat(numero or ""), align="R")
-    pdf.set_xy(rx, top + 11)
-    pdf.set_font("Helvetica", "", 7.5)
+    pdf.cell(60, 4.5, _lat(numero or ""), align="R")
+    pdf.set_xy(rx, top + 10)
+    pdf.set_font("Helvetica", "", 7)
     pdf.set_text_color(*GREY_T)
-    pdf.cell(60, 4, _lat("Emitido: " + _hoy()), align="R")
+    pdf.cell(60, 3.5, _lat("Emitido: " + _hoy()), align="R")
     # Línea divisoria
-    y = top + 16
+    y = top + 13.5
     pdf.set_draw_color(*ACCENT)
-    pdf.set_line_width(0.5)
+    pdf.set_line_width(0.4)
     pdf.line(11, y, pdf.w - 11, y)
-    pdf.set_xy(11, y + 3)
+    pdf.set_xy(11, y + 2.5)
     pdf.set_text_color(34, 34, 34)
 
 
@@ -303,8 +303,9 @@ def lista_precios_pdf(productos: list, rubro: str = "", con_iva: bool = True) ->
         pdf.ln(1)
         pdf.set_text_color(34, 34, 34)
 
-    precio_key = "precio_sugerido_iva" if con_iva else "precio_sugerido"
-    encab = "Precio c/IVA" if con_iva else "Precio s/IVA"
+    # Los productos del taller no llevan IVA.
+    precio_key = "precio_sugerido"
+    encab = "Precio"
 
     grupos: dict = {}
     for p in productos:
