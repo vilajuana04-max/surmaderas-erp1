@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react'
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   FileDown, RefreshCw, Plus, Lock, Trash2, Pencil,
@@ -118,15 +118,29 @@ function VacacionesTab() {
   const [logForm, setLogForm] = useState(emptyLog)
   const [editLogId, setEditLogId] = useState<number | null>(null)
 
+  // Solo la sucursal activa (el usuario de Independencia ve solo Independencia, y viceversa).
+  const esDeLaSucursal = useCallback(
+    (bn: string | null | undefined) => branchId === 2
+      ? (bn || '').toUpperCase() === 'INDEPENDENCIA'
+      : (bn || '').toUpperCase() !== 'INDEPENDENCIA',
+    [branchId])
+
   const load = useCallback(() => {
-    api.get<VacRecord[]>(`/vacations/?year=${year}`).then(setRecords).catch(() => setRecords([]))
+    api.get<VacRecord[]>(`/vacations/?year=${year}`)
+      .then(d => setRecords(d.filter(r => esDeLaSucursal(r.branch_name)))).catch(() => setRecords([]))
     api.get<VacLog[]>(`/vacations/log?year=${year}`).then(setLogs).catch(() => setLogs([]))
-  }, [year])
+  }, [year, esDeLaSucursal])
 
   useEffect(() => { load() }, [load])
   useEffect(() => {
     api.get<Employee[]>('/employees/').then(es => setEmployees(es.filter(e => e.branch_id === branchId))).catch(() => setEmployees([]))
   }, [branchId])
+
+  // Logs solo de los empleados de la sucursal activa
+  const empIds = useMemo(() => new Set(employees.map(e => e.id)), [employees])
+  const visibleLogs = useMemo(
+    () => (empIds.size ? logs.filter(l => empIds.has(l.employee_id)) : logs),
+    [logs, empIds])
 
   const initYear = async () => {
     await api.post(`/vacations/init-year/${year}`, {})
@@ -580,7 +594,7 @@ function VacacionesTab() {
                   </tr>
                 </thead>
                 <tbody>
-                  {logs.map((l, i) => (
+                  {visibleLogs.map((l, i) => (
                     <tr key={l.id} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50/40'}>
                       <td className="px-3 py-2 text-[10px] font-bold text-center text-brand-muted font-body">{i + 1}</td>
                       <td className="px-4 py-2 text-xs text-brand-muted font-body">
@@ -621,9 +635,9 @@ function VacacionesTab() {
                     </tr>
                   ))}
                   {/* Empty rows to always show at least 8 rows */}
-                  {Array.from({ length: Math.max(0, 8 - logs.length) }).map((_, i) => (
-                    <tr key={`empty-${i}`} className={(logs.length + i) % 2 === 0 ? 'bg-white' : 'bg-gray-50/40'}>
-                      <td className="px-3 py-2.5 text-[10px] text-center text-gray-200 font-body">{logs.length + i + 1}</td>
+                  {Array.from({ length: Math.max(0, 8 - visibleLogs.length) }).map((_, i) => (
+                    <tr key={`empty-${i}`} className={(visibleLogs.length + i) % 2 === 0 ? 'bg-white' : 'bg-gray-50/40'}>
+                      <td className="px-3 py-2.5 text-[10px] text-center text-gray-200 font-body">{visibleLogs.length + i + 1}</td>
                       <td colSpan={9} className="px-4 py-2.5 border-b border-gray-50" />
                     </tr>
                   ))}
@@ -1768,12 +1782,13 @@ ${cards}
 
   /* ── Resumen de Pagos (banco + efectivo) ── */
   function renderResumenPagos() {
-    // Unir items de ambas sucursales para el mes seleccionado
+    // Scope por sucursal activa: cada usuario ve solo lo de su sucursal.
+    // (En vista 'ambas' —solo admin— se combinan las dos.)
     const luroPeriod  = getPeriod(1)
     const indepPeriod = getPeriod(2)
     const allItems: any[] = [
-      ...(luroPeriod?.items  ?? []),
-      ...(indepPeriod?.items ?? []),
+      ...(vista !== 'independencia' ? (luroPeriod?.items  ?? []) : []),
+      ...(vista !== 'luro'          ? (indepPeriod?.items ?? []) : []),
     ]
     if (allItems.length === 0) return null
 
@@ -1811,7 +1826,8 @@ ${cards}
       n.includes('lalli') ||
       n.includes('scatizzi') ||
       n.includes('zicavo') ||
-      n.includes('rojo')
+      n.includes('rojo') ||
+      n.includes('vivas')
 
     const cashItems = allItems.filter(item => isCashEmployee(empName(item)))
 
@@ -2228,6 +2244,7 @@ function RecibosTab() {
 ───────────────────────────────────────────────────────────── */
 function DashboardTab() {
   const fmtARS = (n: number) => '$ ' + Math.round(n).toLocaleString('es-AR')
+  const { branchId, canSwitch } = useBranch()
 
   const [allPeriods,   setAllPeriods]   = useState<any[]>([])
   const [allEmployees, setAllEmployees] = useState<any[]>([])
@@ -2267,8 +2284,10 @@ function DashboardTab() {
   const prevMonthName    = MONTHS[prevMonthIdx]
   const prevYear         = CURRENT_MONTH_IDX === 0 ? CURRENT_YEAR - 1 : CURRENT_YEAR
 
-  const currentPeriods = allPeriods.filter(p => p.month === currentMonthName && p.year === CURRENT_YEAR)
-  const prevPeriods    = allPeriods.filter(p => p.month === prevMonthName    && p.year === prevYear)
+  // Un usuario no-admin ve solo su sucursal; el admin (canSwitch) ve ambas.
+  const inBranch = (p: any) => canSwitch || p.branch_id === branchId
+  const currentPeriods = allPeriods.filter(p => inBranch(p) && p.month === currentMonthName && p.year === CURRENT_YEAR)
+  const prevPeriods    = allPeriods.filter(p => inBranch(p) && p.month === prevMonthName    && p.year === prevYear)
 
   const currentItems: any[] = currentPeriods.flatMap(p => (p.items ?? []).map((i: any) => ({ ...i, _branch: p.branch_name })))
   const prevItems:    any[] = prevPeriods.flatMap(p    => (p.items ?? []).map((i: any) => ({ ...i, _branch: p.branch_name })))
@@ -2325,7 +2344,7 @@ function DashboardTab() {
       perc:  indepItems.reduce((s, i) => s + calcPerc(i),  0),
       count: indepItems.length,
     },
-  ]
+  ].filter(b => canSwitch || b.count > 0)
 
   const Card = ({ label, value, sub, color }: { label: string; value: string; sub?: string; color?: string }) => (
     <div className="bg-white rounded-xl shadow-sm p-5 border border-gray-100">
