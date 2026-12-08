@@ -25,3 +25,4 @@ from .campaigns import router as campaigns_router
 from .fichaje import router as fichaje_router
 from .atriles import router as atriles_router
 from .taller import router as taller_router
+from .taller_costos import router as taller_costos_router

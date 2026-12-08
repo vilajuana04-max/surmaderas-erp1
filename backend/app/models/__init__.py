@@ -25,6 +25,7 @@ from .atriles import (
     AtrilSolicitud, AtrilBloqueo, AtrilConfig, AtrilAudit,
 )
 from .taller import TallerPedido, TallerImagen, TallerConfig
+from .taller_costos import TallerMaterial, TallerHerraje, TallerProducto
 
 __all__ = [
     "User", "UserPermission", "UserAudit",
@@ -52,4 +53,5 @@ __all__ = [
     "FichajeEmpleado", "Fichaje", "FichajeFeriado",
     "AtrilSolicitud", "AtrilBloqueo", "AtrilConfig", "AtrilAudit",
     "TallerPedido", "TallerImagen", "TallerConfig",
+    "TallerMaterial", "TallerHerraje", "TallerProducto",
 ]

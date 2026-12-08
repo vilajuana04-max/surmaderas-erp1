@@ -28,6 +28,11 @@ DEFAULT_CONFIG = {
     "dias_alerta":    3,                    # días hábiles para la alerta roja
     "dias_laborales": [0, 1, 2, 3, 4],      # 0=Lun ... 6=Dom
     "feriados":       [],                   # ["YYYY-MM-DD", ...]
+    # Parámetros de costos (hoja Parámetros del Excel)
+    "margen_default": 2.0,                  # precio = costo × (1 + margen)
+    "desperdicio":    0.0,                  # merma de corte (fracción, 0.05 = 5%)
+    "valor_hora":     10000.0,              # $/h de mano de obra
+    "dias_produccion": 15,                  # plazo estándar (días hábiles)
 }
 
 
@@ -76,6 +81,19 @@ def _get_config(db: Session) -> dict:
     if not cfg.get("dias_laborales"):
         cfg["dias_laborales"] = [0, 1, 2, 3, 4]
     return cfg
+
+
+def _set_config_dict(db: Session, patch: dict) -> dict:
+    """Mezcla `patch` en la config del taller y la guarda. Devuelve la config final."""
+    row = db.query(TallerConfig).filter(TallerConfig.id == 1).first()
+    cur = _get_config(db)
+    cur.update(patch or {})
+    if not row:
+        row = TallerConfig(id=1, data=json.dumps(cur)); db.add(row)
+    else:
+        row.data = json.dumps(cur)
+    db.commit()
+    return cur
 
 
 def _bd_until(hoy: date, entrega: date, laborales: set, feriados: set) -> int:
