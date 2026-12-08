@@ -66,6 +66,7 @@ export default function ListaPrecios() {
   const [vista, setVista]     = useState<Vista>('tabla')
 
   const [showActualizador, setShowActualizador] = useState(false)
+  const [showNuevo, setShowNuevo]         = useState(false)
   const [showConfig, setShowConfig]       = useState(false)
   const [showClientes, setShowClientes]   = useState(false)
   const [histPlaca, setHistPlaca]         = useState<Placa | null>(null)
@@ -95,13 +96,16 @@ export default function ListaPrecios() {
       {/* ── Header ── */}
       <div className="rounded-2xl p-6 mb-5" style={{ background: NAVY }}>
         <p className="text-[11px] font-bold tracking-[3px] uppercase mb-1" style={{ color: CORAL }}>Sur Maderas · ERP</p>
-        <h1 className="text-3xl font-bold text-white">Lista de Precios</h1>
-        <p className="text-white/50 text-sm mb-4">Placas de madera — un precio centralizado, sin errores</p>
+        <h1 className="text-3xl font-bold text-white mb-4">Lista de Precios</h1>
 
         <div className="flex flex-wrap gap-2">
           <button onClick={() => setShowActualizador(true)}
             className="flex items-center gap-2 text-sm font-bold text-white px-4 py-2 rounded-xl" style={{ background: CORAL }}>
             <TrendingUp size={16} /> Actualizar precios
+          </button>
+          <button onClick={() => setShowNuevo(true)}
+            className="flex items-center gap-2 text-sm font-semibold text-white/90 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20">
+            <Plus size={16} /> Agregar material
           </button>
           <button onClick={() => exportarPDF('difusion', placas, pctMedia, [])}
             className="flex items-center gap-2 text-sm font-semibold text-white/90 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20">
@@ -147,6 +151,9 @@ export default function ListaPrecios() {
       {/* ── Modales ── */}
       {showActualizador && (
         <Actualizador placas={placas} usuario={usuario} onClose={() => setShowActualizador(false)} onDone={() => { setShowActualizador(false); load() }} />
+      )}
+      {showNuevo && (
+        <NuevoMaterial placas={placas} onClose={() => setShowNuevo(false)} onDone={() => { setShowNuevo(false); load() }} />
       )}
       {showConfig && (
         <ConfigModal pct={pctMedia} onClose={() => setShowConfig(false)} onSaved={p => { setPctMedia(p); setShowConfig(false); load() }} />
@@ -391,6 +398,91 @@ function Actualizador({ placas, usuario, onClose, onDone }: {
           </button>
         </div>
       )}
+    </Overlay>
+  )
+}
+
+/* ── Nuevo material ─────────────────────────────────────────────── */
+function NuevoMaterial({ placas, onClose, onDone }: {
+  placas: Placa[]; onClose: () => void; onDone: () => void
+}) {
+  const categorias = useMemo(() => Array.from(new Set(placas.map(p => p.categoria))), [placas])
+  const [catMode, setCatMode] = useState<'existente' | 'nueva'>(categorias.length ? 'existente' : 'nueva')
+  const [cat, setCat]       = useState(categorias[0] || '')
+  const [catNueva, setCatNueva] = useState('')
+  const [nombre, setNombre] = useState('')
+  const [medida, setMedida] = useState('')
+  const [espesor, setEspesor] = useState('')
+  const [precio, setPrecio] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  const inp = "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-gray-400"
+  const categoria = catMode === 'nueva' ? catNueva.trim() : cat
+
+  const guardar = async () => {
+    if (!categoria)      { alert('Elegí o escribí una categoría.'); return }
+    if (!nombre.trim())  { alert('Ingresá el nombre del material.'); return }
+    const precioN = parseFloat(precio)
+    if (isNaN(precioN) || precioN <= 0) { alert('Ingresá un precio de placa entera válido.'); return }
+    setSaving(true)
+    try {
+      await api.post('/placas', {
+        categoria, nombre: nombre.trim(), medida: medida.trim(), espesor: espesor.trim(),
+        precio_placa_entera: Math.round(precioN * 100) / 100, orden: placas.length,
+      })
+      onDone()
+    } catch (e) { alert('Error: ' + (e instanceof Error ? e.message : e)); setSaving(false) }
+  }
+
+  return (
+    <Overlay onClose={onClose}>
+      <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+        <h3 className="font-bold text-lg" style={{ color: NAVY }}>Agregar material</h3>
+        <button onClick={onClose} className="text-gray-300 hover:text-gray-600"><X size={20} /></button>
+      </div>
+      <div className="p-5 space-y-3">
+        <div>
+          <label className="text-[11px] font-semibold text-gray-500 uppercase">Categoría</label>
+          {categorias.length > 0 && (
+            <div className="flex gap-1 mb-2">
+              {([['existente', 'Existente'], ['nueva', 'Nueva']] as const).map(([m, l]) => (
+                <button key={m} onClick={() => setCatMode(m)}
+                  className={`text-xs font-semibold px-3 py-1.5 rounded-lg ${catMode === m ? 'text-white' : 'text-gray-400 bg-gray-50'}`}
+                  style={catMode === m ? { background: CORAL } : {}}>{l}</button>
+              ))}
+            </div>
+          )}
+          {catMode === 'existente' && categorias.length > 0 ? (
+            <select className={inp} value={cat} onChange={e => setCat(e.target.value)}>
+              {categorias.map(c => <option key={c} value={c}>{c}</option>)}
+            </select>
+          ) : (
+            <input className={inp} value={catNueva} onChange={e => setCatNueva(e.target.value)} placeholder="Ej: Melamina" />
+          )}
+        </div>
+        <div>
+          <label className="text-[11px] font-semibold text-gray-500 uppercase">Material</label>
+          <input className={inp} value={nombre} onChange={e => setNombre(e.target.value)} placeholder="Ej: MEL Blanco" />
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="text-[11px] font-semibold text-gray-500 uppercase">Medida</label>
+            <input className={inp} value={medida} onChange={e => setMedida(e.target.value)} placeholder="Ej: 1,83 x 2,75" />
+          </div>
+          <div>
+            <label className="text-[11px] font-semibold text-gray-500 uppercase">Espesor</label>
+            <input className={inp} value={espesor} onChange={e => setEspesor(e.target.value)} placeholder="Ej: 18mm" />
+          </div>
+        </div>
+        <div>
+          <label className="text-[11px] font-semibold text-gray-500 uppercase">Precio placa entera $</label>
+          <input className={inp} type="number" step="0.01" value={precio} onChange={e => setPrecio(e.target.value)} placeholder="Ej: 106209.40" />
+        </div>
+        <button onClick={guardar} disabled={saving}
+          className="w-full text-white py-3 rounded-xl font-bold disabled:opacity-50" style={{ background: NAVY }}>
+          {saving ? 'Guardando…' : 'Agregar material'}
+        </button>
+      </div>
     </Overlay>
   )
 }
@@ -655,7 +747,10 @@ function Overlay({ children, onClose, narrow }: { children: React.ReactNode; onC
 ═══════════════════════════════════════════════════════════════ */
 function exportarPDF(tipo: 'difusion' | 'caja', placas: Placa[], pct: number, clientes: ClienteDesc[]) {
   const hoy = new Date()
-  const fechaVig = hoy.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }).replace('.', '')
+  // "Vigente" = fecha de la última modificación de cualquier material (no la fecha de hoy)
+  const tsMods = placas.map(p => p.updated_at).filter(Boolean).map(s => new Date(s as string).getTime())
+  const ultimaMod = tsMods.length ? new Date(Math.max(...tsMods)) : hoy
+  const fechaVig = ultimaMod.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }).replace('.', '')
   const fechaFile = `${String(hoy.getDate()).padStart(2, '0')}_${String(hoy.getMonth() + 1).padStart(2, '0')}_${String(hoy.getFullYear()).slice(2)}`
   const money = (n: number) => `$ ${Number(n).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
@@ -687,14 +782,6 @@ function exportarPDF(tipo: 'difusion' | 'caja', placas: Placa[], pct: number, cl
         ${clientes.map(c => `<div class="dcard"><span class="dnom">${c.nombre}</span><span class="ddesc">${c.porcentaje_descuento > 0 ? c.porcentaje_descuento + '%' : ''}${c.notas ? ' · ' + c.notas : ''}</span></div>`).join('')}
       </div>
     </div>` : ''
-
-  // Logo SVG on-brand: planchas apiladas (placas) en navy + coral
-  const logoSvg = `<svg viewBox="0 0 48 48" width="46" height="46" xmlns="http://www.w3.org/2000/svg">
-    <rect width="48" height="48" rx="13" fill="${NAVY}"/>
-    <rect x="11" y="13" width="26" height="6" rx="3" fill="${CORAL}"/>
-    <rect x="11" y="21.5" width="26" height="6" rx="3" fill="${CORAL}" opacity="0.72"/>
-    <rect x="11" y="30" width="26" height="6" rx="3" fill="${CORAL}" opacity="0.45"/>
-  </svg>`
 
   const waSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="#25D366"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.847-1.007z"/></svg>`
   const webSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="${CORAL}" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg>`
@@ -758,7 +845,6 @@ function exportarPDF(tipo: 'difusion' | 'caja', placas: Placa[], pct: number, cl
 </style></head><body>
   <div class="hdr">
     <div class="brand">
-      ${logoSvg}
       <div>
         <div class="wm1">SUR MADERAS</div>
         <div class="wm2">Mar del Plata · Placas a medida</div>
