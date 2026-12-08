@@ -91,6 +91,11 @@ def _run_migrations():
         "ALTER TABLE taller_pedidos ADD COLUMN IF NOT EXISTS producto_id INTEGER;",
         "ALTER TABLE puestos ADD COLUMN IF NOT EXISTS branch VARCHAR(20) DEFAULT 'luro';",
         "UPDATE puestos SET branch = 'luro' WHERE branch IS NULL;",
+        # Taller productos: receta relacional + costeo/duplicado
+        "ALTER TABLE taller_productos ADD COLUMN IF NOT EXISTS descripcion VARCHAR(400) DEFAULT '';",
+        "ALTER TABLE taller_productos ADD COLUMN IF NOT EXISTS costeo_aprobado BOOLEAN DEFAULT FALSE;",
+        "ALTER TABLE taller_productos ADD COLUMN IF NOT EXISTS es_personalizado BOOLEAN DEFAULT FALSE;",
+        "ALTER TABLE taller_productos ADD COLUMN IF NOT EXISTS origen_id INTEGER;",
     ]
     for sql in statements:
         db = SessionLocal()
@@ -160,6 +165,24 @@ def _seed_employees():
         db.close()
 
 _seed_employees()
+
+
+def _seed_taller():
+    """Carga el catálogo del Taller (materiales, herrajes, productos con receta)
+    desde el seed del Excel la primera vez (si la tabla de productos está vacía).
+    Idempotente: no duplica ni pisa datos cargados."""
+    from app.database import SessionLocal
+    from app.routers.taller_costos import seed_taller_if_empty
+    db = SessionLocal()
+    try:
+        res = seed_taller_if_empty(db)
+        print(f"[seed] Taller: {res}")
+    except Exception as e:
+        print(f"[seed] Error taller: {e}")
+    finally:
+        db.close()
+
+_seed_taller()
 
 
 def _seed_user_admin():

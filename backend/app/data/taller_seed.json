@@ -1,0 +1,4960 @@
+{
+ "materiales": [
+  {
+   "nombre": "Tablero 15mm",
+   "codigo_sistema": "014297",
+   "ancho_cm": 120.0,
+   "alto_cm": 300.0,
+   "costo_placa": 52240.0,
+   "m2_placa": 3.6,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Tablero 18mm",
+   "codigo_sistema": "014299",
+   "ancho_cm": 120.0,
+   "alto_cm": 300.0,
+   "costo_placa": 58160.0,
+   "m2_placa": 3.6,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Tablero 21mm",
+   "codigo_sistema": "014301",
+   "ancho_cm": 120.0,
+   "alto_cm": 300.0,
+   "costo_placa": 61360.0,
+   "m2_placa": 3.6,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Tablero 30mm",
+   "codigo_sistema": "014303",
+   "ancho_cm": 120.0,
+   "alto_cm": 300.0,
+   "costo_placa": null,
+   "m2_placa": 3.6,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Fibro fácil 3mm",
+   "codigo_sistema": "014305",
+   "ancho_cm": 183.0,
+   "alto_cm": 260.0,
+   "costo_placa": 22640.0,
+   "m2_placa": 4.758,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Fibro fácil 5.5mm",
+   "codigo_sistema": "014307",
+   "ancho_cm": 183.0,
+   "alto_cm": 260.0,
+   "costo_placa": 29680.0,
+   "m2_placa": 4.758,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Fibro fácil 9mm",
+   "codigo_sistema": "014309",
+   "ancho_cm": 183.0,
+   "alto_cm": 275.0,
+   "costo_placa": 42160.0,
+   "m2_placa": 5.0325,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Fibro fácil 12mm",
+   "codigo_sistema": "014311",
+   "ancho_cm": 183.0,
+   "alto_cm": 275.0,
+   "costo_placa": 54320.0,
+   "m2_placa": 5.0325,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Fibro fácil 15mm",
+   "codigo_sistema": "014313",
+   "ancho_cm": 183.0,
+   "alto_cm": 275.0,
+   "costo_placa": 66720.0,
+   "m2_placa": 5.0325,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Fibro fácil 18mm",
+   "codigo_sistema": "014315",
+   "ancho_cm": 183.0,
+   "alto_cm": 275.0,
+   "costo_placa": 80160.0,
+   "m2_placa": 5.0325,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Melamina blanca 18mm",
+   "codigo_sistema": "014317",
+   "ancho_cm": 183.0,
+   "alto_cm": 275.0,
+   "costo_placa": 85440.0,
+   "m2_placa": 5.0325,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Melamina negra 18mm",
+   "codigo_sistema": "014319",
+   "ancho_cm": 183.0,
+   "alto_cm": 275.0,
+   "costo_placa": null,
+   "m2_placa": 5.0325,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Chapadur Pizarron Negro",
+   "codigo_sistema": "015436",
+   "ancho_cm": null,
+   "alto_cm": null,
+   "costo_placa": null,
+   "m2_placa": null,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Chapadur Pizarron Verde",
+   "codigo_sistema": "015438",
+   "ancho_cm": null,
+   "alto_cm": null,
+   "costo_placa": null,
+   "m2_placa": null,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Chapadur perforado 3mm",
+   "codigo_sistema": "014323",
+   "ancho_cm": 122.0,
+   "alto_cm": 275.0,
+   "costo_placa": null,
+   "m2_placa": 3.355,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Terciado pino 3mm",
+   "codigo_sistema": "014325",
+   "ancho_cm": 160.0,
+   "alto_cm": 122.0,
+   "costo_placa": 21040.0,
+   "m2_placa": 1.952,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Fenolico 12mm",
+   "codigo_sistema": "014327",
+   "ancho_cm": 122.0,
+   "alto_cm": 244.0,
+   "costo_placa": 45500.0,
+   "m2_placa": 2.9768,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Fenolico 6mm",
+   "codigo_sistema": "",
+   "ancho_cm": 122.0,
+   "alto_cm": 244.0,
+   "costo_placa": 38000.0,
+   "m2_placa": 2.9768,
+   "actualizado": "02/11/2027"
+  },
+  {
+   "nombre": "Fenolico 8mm",
+   "codigo_sistema": "014329",
+   "ancho_cm": 122.0,
+   "alto_cm": 244.0,
+   "costo_placa": 40000.0,
+   "m2_placa": 2.9768,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Fenolico 18mm",
+   "codigo_sistema": "014331",
+   "ancho_cm": 122.0,
+   "alto_cm": 244.0,
+   "costo_placa": 46000.0,
+   "m2_placa": 2.9768,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "OSB 9.5mm",
+   "codigo_sistema": "014333",
+   "ancho_cm": 122.0,
+   "alto_cm": 244.0,
+   "costo_placa": 26480.0,
+   "m2_placa": 2.9768,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Fibro plus blanco 3mm",
+   "codigo_sistema": "014335",
+   "ancho_cm": 183.0,
+   "alto_cm": 260.0,
+   "costo_placa": 35360.0,
+   "m2_placa": 4.758,
+   "actualizado": "02/11/2026"
+  },
+  {
+   "nombre": "Fibro plus negro 3mm",
+   "codigo_sistema": "014337",
+   "ancho_cm": 183.0,
+   "alto_cm": 260.0,
+   "costo_placa": 38880.0,
+   "m2_placa": 4.758,
+   "actualizado": "02/11/2026"
+  }
+ ],
+ "herrajes": [
+  {
+   "nombre": "Cola vinílica 250cc - IN.CA.MAR",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Cola vinílica 500cc - IN.CA.MAR",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Cemento de contacto 200cc - IN.CA.MAR",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Cemento de contacto 400cc - IN.CA.MAR",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Tapa canto blanco",
+   "unidad": "Unidad",
+   "costo_unitario": 1000.0,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Tira de flexipuntas (166)",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Grampas 7mm (142)",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Grampas 10mm (142)",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Clavos",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Blister tarugos",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Caja grampas 7mm",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Caja grampas 10mm",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Ganchitos para marcos",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Caja flexipuntas",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Ruedas con base",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Adhesivo multipropósito 200cc",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Masilla in.ca.mar. - x250gr",
+   "unidad": "Unidad",
+   "costo_unitario": 3550.0,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Cola vinílica 125cc - IN.CA.MAR",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Cemento de contacto 100cc - IN.CA.MAR",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Adhesivo multiproposito 100cc",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Adhesivo multiproposito 40cc",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Cola vinílica 4000cc - IN.CA.MAR",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Cola vinílica 1000cc - IN.CA.MAR",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Tapa canto negro - Precio x m²",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Tornillo Fix Phillips 2.5 x 10mm",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Tornillo Fix Phillips 2.5 x 12mm",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Tornillo Fix Phillips 4.0 x 12mm",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Tornillo Fix Phillips 4.0 x 16mm",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Tornillo Fix Phillips 4.0 x 20mm",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Tornillo Fix Phillips 4.0 x 25mm",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Tornillo Fix Phillips 4.0 x 30mm",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Tornillo Fix Phillips 4.0 x 35mm",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Tornillo Fix Phillips 4.0 x 40mm",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Tornillo Fix Phillips 4.0 x 45mm",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Tornillo Fix Phillips 4.0 x 50mm",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Tornillo Fix Phillips 4.0 x 60mm",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Tornillo Fix Phillips 5.0 x 60mm",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Clavo cabeza perdida 8/20 (x kg)",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Clavo cabeza perdida 8/25 (x kg)",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Clavo cabeza perdida 8/35 (x kg)",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Bisagra 19mm",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Bisagra 25mm",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Bisagra 50mm",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Bisagra cazoleta 35mm codo 8º",
+   "unidad": "Unidad",
+   "costo_unitario": null,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Liston 1/2 x 1",
+   "unidad": "Unidad",
+   "costo_unitario": 367.0,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Liston 1/2 x 1 1/2",
+   "unidad": "Unidad",
+   "costo_unitario": 527.0,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Liston 1/2 x 2",
+   "unidad": "Unidad",
+   "costo_unitario": 703.0,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Liston 1/2 x 3",
+   "unidad": "Unidad",
+   "costo_unitario": 1055.0,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Liston 1/2 x 4",
+   "unidad": "Unidad",
+   "costo_unitario": 1407.0,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Liston 1/2 x 5",
+   "unidad": "Unidad",
+   "costo_unitario": 1758.0,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Liston 1 x 1",
+   "unidad": "Unidad",
+   "costo_unitario": 627.0,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Liston 1 x 2",
+   "unidad": "Unidad",
+   "costo_unitario": 850.0,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Liston 1 x 2 Finger",
+   "unidad": "Unidad",
+   "costo_unitario": 1253.0,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Liston 1 x 3",
+   "unidad": "Unidad",
+   "costo_unitario": 1880.0,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Liston 1 x 4",
+   "unidad": "Unidad",
+   "costo_unitario": 2507.0,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Bisagra 38 mm",
+   "unidad": "Unidad",
+   "costo_unitario": 500.0,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Bulon y Mariposa",
+   "unidad": "Unidad",
+   "costo_unitario": 350.0,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Palito de Perchero",
+   "unidad": "Unidad",
+   "costo_unitario": 100.0,
+   "actualizado": ""
+  },
+  {
+   "nombre": "Fibrofacil 18mm",
+   "unidad": "Unidad",
+   "costo_unitario": 15928.46,
+   "actualizado": ""
+  }
+ ],
+ "productos": [
+  {
+   "codigo": "000222",
+   "nombre": "Atril de pie grande - 60cm x 40cm x 190cm (h)",
+   "rubro": "Artística",
+   "subrubro": "Atriles",
+   "medidas": "60cm x 40cm x 190cm (h)",
+   "horas_mo": 0.14,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 50916.66,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 8.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 1.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bulon y Mariposa",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "000223",
+   "nombre": "Atril de pie mediano - 60cm x 35cm x 140cm (h)",
+   "rubro": "Artística",
+   "subrubro": "Atriles",
+   "medidas": "60cm x 35cm x 140cm (h)",
+   "horas_mo": 0.14,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 44344.47,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 6.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 1.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bulon y Mariposa",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "000225",
+   "nombre": "Atril triangular de mesa chico",
+   "rubro": "Artística",
+   "subrubro": "Atriles",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 16290.49,
+   "componentes": []
+  },
+  {
+   "codigo": "000226",
+   "nombre": "Atril triangular de mesa grande",
+   "rubro": "Artística",
+   "subrubro": "Atriles",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 20365.97,
+   "componentes": []
+  },
+  {
+   "codigo": "001214",
+   "nombre": "Atril de mesa profesional",
+   "rubro": "Artística",
+   "subrubro": "Atriles",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 35937.65,
+   "componentes": []
+  },
+  {
+   "codigo": "014023",
+   "nombre": "Atril triangular de pino souvenirs",
+   "rubro": "Artística",
+   "subrubro": "Atriles",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 3172.36,
+   "componentes": []
+  },
+  {
+   "codigo": "013709",
+   "nombre": "Bandeja bastidor - FF3 - 20cm x 20cm",
+   "rubro": "Hogar",
+   "subrubro": "Bandejas y tablas",
+   "medidas": "20cm x 20cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 3289.83,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013710",
+   "nombre": "Bandeja bastidor -  FF3 - 20cm x 30cm",
+   "rubro": "Hogar",
+   "subrubro": "Bandejas y tablas",
+   "medidas": "20cm x 30cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 3947.79,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013711",
+   "nombre": "Bandeja bastidor - FF3 -  25cm x 35cm",
+   "rubro": "Hogar",
+   "subrubro": "Bandejas y tablas",
+   "medidas": "25cm x 35cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 4936.39,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013712",
+   "nombre": "Bandeja bastidor - FF3 - 30cm x 40cm",
+   "rubro": "Hogar",
+   "subrubro": "Bandejas y tablas",
+   "medidas": "30cm x 40cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 6235.49,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "000876",
+   "nombre": "Bandeja pino 20cm x 30cm",
+   "rubro": "Hogar",
+   "subrubro": "Bandejas y tablas",
+   "medidas": "20cm x 30cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 18998.79,
+   "componentes": []
+  },
+  {
+   "codigo": "013806",
+   "nombre": "Bandeja pino 25cm x 35cm",
+   "rubro": "Hogar",
+   "subrubro": "Bandejas y tablas",
+   "medidas": "25cm x 35cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 5835.25,
+   "componentes": []
+  },
+  {
+   "codigo": "014143",
+   "nombre": "Bandeja pino 30cm x 40cm",
+   "rubro": "Hogar",
+   "subrubro": "Bandejas y tablas",
+   "medidas": "30cm x 40cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 23069.96,
+   "componentes": []
+  },
+  {
+   "codigo": "014221",
+   "nombre": "Bandeja vintage",
+   "rubro": "Hogar",
+   "subrubro": "Bandejas y tablas",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 15373.05,
+   "componentes": []
+  },
+  {
+   "codigo": "013445",
+   "nombre": "Banquito vintage Pino - 28cm (⌀) x 40cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Banquetas y bancos",
+   "medidas": "28cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 37998.67,
+   "componentes": []
+  },
+  {
+   "codigo": "013484",
+   "nombre": "Burrito - 40cm x 30cm x 62cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Banquetas y bancos",
+   "medidas": "40cm x 30cm x 62cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 66252.0,
+   "componentes": []
+  },
+  {
+   "codigo": "001028",
+   "nombre": "Banqueta alta recta - Pino - 30cm x 30cm x 45cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Banquetas y bancos",
+   "medidas": "30cm x 30cm x 45cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 55476.25,
+   "componentes": []
+  },
+  {
+   "codigo": "001537",
+   "nombre": "Banqueta baja - Pino - 20cm x 30cm x 40cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Banquetas y bancos",
+   "medidas": "20cm x 30cm x 40cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 38879.8,
+   "componentes": []
+  },
+  {
+   "codigo": "014072",
+   "nombre": "Banco recibidor - Pino - 30cm x 80cm x 50cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Banquetas y bancos",
+   "medidas": "30cm x 80cm x 50cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 83364.94,
+   "componentes": []
+  },
+  {
+   "codigo": "014101",
+   "nombre": "Banco varillado - Pino - 45cm x 30cm x 50cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Banquetas y bancos",
+   "medidas": "45cm x 30cm x 50cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 29999.95,
+   "componentes": []
+  },
+  {
+   "codigo": "015500",
+   "nombre": "Banco varillado - Pino - 150cm x 30cm x 50cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Banquetas y bancos",
+   "medidas": "150cm x 30cm x 50cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 70000.0,
+   "componentes": []
+  },
+  {
+   "codigo": "014119",
+   "nombre": "Banco varillado - Pino - 100cm x 30cm x 50cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Banquetas y bancos",
+   "medidas": "100cm x 30cm x 50cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 50000.0,
+   "componentes": []
+  },
+  {
+   "codigo": "012944",
+   "nombre": "Bastidor plegado FF5 20cm x 20cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "20cm x 20cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 3242.27,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.09
+    }
+   ]
+  },
+  {
+   "codigo": "012945",
+   "nombre": "Bastidor plegado FF5 25cm x 25cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "25cm x 25cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 4487.71,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.1225
+    }
+   ]
+  },
+  {
+   "codigo": "012946",
+   "nombre": "Bastidor plegado FF5 30cm x 30cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "30cm x 30cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 5983.89,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.16
+    }
+   ]
+  },
+  {
+   "codigo": "012947",
+   "nombre": "Bastidor plegado FF5 20cm x 50cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "20cm x 50cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 6648.31,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.18
+    }
+   ]
+  },
+  {
+   "codigo": "012948",
+   "nombre": "Bastidor plegado FF5 30cm x 40cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "30cm x 40cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 7479.47,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.2
+    }
+   ]
+  },
+  {
+   "codigo": "012949",
+   "nombre": "Bastidor plegado FF5 30cm x 50cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "30cm x 50cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 9141.79,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.24
+    }
+   ]
+  },
+  {
+   "codigo": "012950",
+   "nombre": "Bastidor plegado FF5 30cm x 70cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "30cm x 70cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 12131.74,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.32
+    }
+   ]
+  },
+  {
+   "codigo": "012951",
+   "nombre": "Bastidor plegado FF5 40cm x 40cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "40cm x 40cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 9474.37,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.25
+    }
+   ]
+  },
+  {
+   "codigo": "012952",
+   "nombre": "Bastidor plegado FF5 40cm x 50cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "40cm x 50cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 11467.68,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.3
+    }
+   ]
+  },
+  {
+   "codigo": "012953",
+   "nombre": "Bastidor plegado FF5 40cm x 70cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "40cm x 70cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 15290.5,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.4
+    }
+   ]
+  },
+  {
+   "codigo": "012954",
+   "nombre": "Bastidor plegado FF5 50cm x 50cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "50cm x 50cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 13729.88,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.36
+    }
+   ]
+  },
+  {
+   "codigo": "012955",
+   "nombre": "Bastidor plegado FF5 50cm x 60cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "50cm x 60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 16122.3,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.42
+    }
+   ]
+  },
+  {
+   "codigo": "012956",
+   "nombre": "Bastidor plegado FF5 50cm x 70cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "50cm x 70cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 18449.55,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.48
+    }
+   ]
+  },
+  {
+   "codigo": "012957",
+   "nombre": "Bastidor plegado FF5 50cm x 80cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "50cm x 80cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 20777.65,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.54
+    }
+   ]
+  },
+  {
+   "codigo": "012958",
+   "nombre": "Bastidor plegado FF5 50cm x 100cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "50cm x 100cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 25762.74,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.66
+    }
+   ]
+  },
+  {
+   "codigo": "012959",
+   "nombre": "Bastidor plegado FF5 60cm x 80cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "60cm x 80cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 24433.18,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.63
+    }
+   ]
+  },
+  {
+   "codigo": "012986",
+   "nombre": "Bastidor plegado FF5 30cm x 60cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "30cm x 60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 10554.04,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.28
+    }
+   ]
+  },
+  {
+   "codigo": "012999",
+   "nombre": "Bastidor plegado FF5 20cm x 30cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "20cm x 30cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 4405.01,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.12
+    }
+   ]
+  },
+  {
+   "codigo": "013031",
+   "nombre": "Bastidor plegado FF5 40cm x 60cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "40cm x 60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 13297.7,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.35
+    }
+   ]
+  },
+  {
+   "codigo": "013212",
+   "nombre": "Bastidor plegado FF5 20cm x 60cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "20cm x 60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 7811.81,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.21
+    }
+   ]
+  },
+  {
+   "codigo": "013300",
+   "nombre": "Bastidor plegado FF5 20cm x 40cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "20cm x 40cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 5486.05,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.15
+    }
+   ]
+  },
+  {
+   "codigo": "013306",
+   "nombre": "Bastidor plegado FF5 25cm x 30cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "25cm x 30cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 5151.75,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.14
+    }
+   ]
+  },
+  {
+   "codigo": "013313",
+   "nombre": "Bastidor plegado FF5 20cm x 70cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "20cm x 70cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 9474.37,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.24
+    }
+   ]
+  },
+  {
+   "codigo": "013340",
+   "nombre": "Bastidor plegado FF5 30cm x 90cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "30cm x 90cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 15290.5,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.4
+    }
+   ]
+  },
+  {
+   "codigo": "013345",
+   "nombre": "Bastidor plegado FF5 60cm x 90cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "60cm x 90cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 27092.9,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.7
+    }
+   ]
+  },
+  {
+   "codigo": "013346",
+   "nombre": "Bastidor plegado FF5 20cm x 25cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "20cm x 25cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 3822.11,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.105
+    }
+   ]
+  },
+  {
+   "codigo": "013419",
+   "nombre": "Bastidor plegado FF5 15cm x 15cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "15cm x 15cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 2160.3,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.0625
+    }
+   ]
+  },
+  {
+   "codigo": "013420",
+   "nombre": "Bastidor plegado FF5 15cm x 30cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "15cm x 30cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 3573.41,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.1
+    }
+   ]
+  },
+  {
+   "codigo": "013434",
+   "nombre": "Bastidor plegado FF5 30cm x 80cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "30cm x 80cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 13714.18,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.36
+    }
+   ]
+  },
+  {
+   "codigo": "013444",
+   "nombre": "Bastidor plegado FF5 80cm x 100cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "80cm x 100cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 38726.06,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.99
+    }
+   ]
+  },
+  {
+   "codigo": "013301",
+   "nombre": "Bastidor plegado FF3 20cm x 20cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "20cm x 20cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 2326.44,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": 0.09
+    }
+   ]
+  },
+  {
+   "codigo": "013343",
+   "nombre": "Bastidor plegado FF3 15cm x 15cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "15cm x 15cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 2243.08,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": 0.0625
+    }
+   ]
+  },
+  {
+   "codigo": "013303",
+   "nombre": "Bastidor plegado FF3 30cm x 30cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "30cm x 30cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 4320.79,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": 0.16
+    }
+   ]
+  },
+  {
+   "codigo": "013302",
+   "nombre": "Bastidor plegado FF3 20cm x 30cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "20cm x 30cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 3242.27,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": 0.12
+    }
+   ]
+  },
+  {
+   "codigo": "013305",
+   "nombre": "Bastidor plegado FF3 25cm x 25cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "25cm x 25cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 3242.27,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": 0.1225
+    }
+   ]
+  },
+  {
+   "codigo": "013482",
+   "nombre": "Bastidor plegado FF3 30cm x 40cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "30cm x 40cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 5650.23,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": 0.2
+    }
+   ]
+  },
+  {
+   "codigo": "013483",
+   "nombre": "Bastidor plegado FF3 15cm x 30cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "15cm x 30cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 2710.67,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": 0.1
+    }
+   ]
+  },
+  {
+   "codigo": "013610",
+   "nombre": "Bastidor plegado FF3 25cm x 30cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "25cm x 30cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 3820.03,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": 0.14
+    }
+   ]
+  },
+  {
+   "codigo": "013623",
+   "nombre": "Bastidor plegado FF3 20cm x 25cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "20cm x 25cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 2864.76,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": 0.105
+    }
+   ]
+  },
+  {
+   "codigo": "013696",
+   "nombre": "Bastidor plegado FF3 25cm x 35cm",
+   "rubro": "Artística",
+   "subrubro": "Bastidores",
+   "medidas": "25cm x 35cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 4073.57,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": 0.1575
+    }
+   ]
+  },
+  {
+   "codigo": "000324",
+   "nombre": "Baúl - 60cm x 40cm x 40cm (h) - FF",
+   "rubro": "Infantil",
+   "subrubro": "Baules",
+   "medidas": "60cm x 40cm x 40cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 69213.87,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "000325",
+   "nombre": "Baúl - 80cm x 40cm x 40cm (h) - FF",
+   "rubro": "Infantil",
+   "subrubro": "Baules",
+   "medidas": "80cm x 40cm x 40cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 92285.18,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "000326",
+   "nombre": "Baúl - 100cm x 40cm x 40cm (h)  - FF",
+   "rubro": "Infantil",
+   "subrubro": "Baules",
+   "medidas": "100cm x 40cm x 40cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 109362.5,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013851",
+   "nombre": "Caballetes de pino 2cm x 1cm",
+   "rubro": "Hogar",
+   "subrubro": "Caballetes",
+   "medidas": "2cm x 1cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 31402.91,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 6.1
+    }
+   ]
+  },
+  {
+   "codigo": "013679",
+   "nombre": "Parrilla para caballete (de pino)",
+   "rubro": "Hogar",
+   "subrubro": "Caballetes",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 11663.94,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fenolico 6mm",
+     "cantidad": null
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 1",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "000168",
+   "nombre": "Caja estándar - 7cm x 12cm",
+   "rubro": "Cajas",
+   "subrubro": "Cajas estandar",
+   "medidas": "7cm x 12cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 3377.97,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.1
+    }
+   ]
+  },
+  {
+   "codigo": "000169",
+   "nombre": "Caja estándar - 13cm x 18cm",
+   "rubro": "Cajas",
+   "subrubro": "Cajas estandar",
+   "medidas": "13cm x 18cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 4315.84,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.12
+    }
+   ]
+  },
+  {
+   "codigo": "000170",
+   "nombre": "Caja estándar -  18cm x 23cm",
+   "rubro": "Cajas",
+   "subrubro": "Cajas estandar",
+   "medidas": "18cm x 23cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 5210.51,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.15
+    }
+   ]
+  },
+  {
+   "codigo": "013209",
+   "nombre": "Caja estandar 6cm x 6cm",
+   "rubro": "Cajas",
+   "subrubro": "Cajas estandar",
+   "medidas": "6cm x 6cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 2865.52,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.06
+    }
+   ]
+  },
+  {
+   "codigo": "000175",
+   "nombre": "Caja libro 3 20cm x 25cm x 6cm",
+   "rubro": "Cajas",
+   "subrubro": "Cajas libro",
+   "medidas": "20cm x 25cm x 6cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 5721.47,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": 0.154
+    }
+   ]
+  },
+  {
+   "codigo": "000873",
+   "nombre": "Caja libro 4 25cm x 30cm x 8cm",
+   "rubro": "Cajas",
+   "subrubro": "Cajas libro",
+   "medidas": "25cm x 30cm x 8cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 7282.51,
+   "componentes": []
+  },
+  {
+   "codigo": "000179",
+   "nombre": "Caja de té - Pino C/vidrio - x4",
+   "rubro": "Cajas",
+   "subrubro": "Cajas de te",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 21301.68,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Tablero 15mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "000182",
+   "nombre": "Caja de té - Pino C/vidrio - x6",
+   "rubro": "Cajas",
+   "subrubro": "Cajas de te",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 25866.32,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Tablero 15mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "000180",
+   "nombre": "Caja de té - Pino C/vidrio - x12",
+   "rubro": "Cajas",
+   "subrubro": "Cajas de te",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 31952.51,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Tablero 15mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "000189",
+   "nombre": "Caja de té - FF9 ciega - x4",
+   "rubro": "Cajas",
+   "subrubro": "Cajas de te",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 9446.05,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "000190",
+   "nombre": "Caja de té - FF9 ciega - x6",
+   "rubro": "Cajas",
+   "subrubro": "Cajas de te",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 10143.77,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "000835",
+   "nombre": "Caja de té - FF9 ciega - x9",
+   "rubro": "Cajas",
+   "subrubro": "Cajas de te",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 12839.6,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "000895",
+   "nombre": "Caja de té - FF9 ciega - x2",
+   "rubro": "Cajas",
+   "subrubro": "Cajas de te",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 8060.33,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013003",
+   "nombre": "Caja de te x 4 fibro con vidrio",
+   "rubro": "Cajas",
+   "subrubro": "Cajas de te",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 19780.12,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013004",
+   "nombre": "Caja de te x 6 fibro con vidrio",
+   "rubro": "Cajas",
+   "subrubro": "Cajas de te",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 21712.9,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013030",
+   "nombre": "Caja de te x 2 fibro con vidrio",
+   "rubro": "Cajas",
+   "subrubro": "Cajas de te",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 12786.19,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013719",
+   "nombre": "Caja de te x 12 fibro con vidrio",
+   "rubro": "Cajas",
+   "subrubro": "Cajas de te",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 30430.95,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013720",
+   "nombre": "Caja de te x 9 fibro con vidrio",
+   "rubro": "Cajas",
+   "subrubro": "Cajas de te",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 21810.85,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "000245",
+   "nombre": "Cocina - Portarrollo octogonal - Pino",
+   "rubro": "Hogar",
+   "subrubro": "Cocina",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 5081.99,
+   "componentes": []
+  },
+  {
+   "codigo": "014084",
+   "nombre": "Cocina -  Porta platos",
+   "rubro": "Hogar",
+   "subrubro": "Cocina",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 7368.12,
+   "componentes": []
+  },
+  {
+   "codigo": "013774",
+   "nombre": "Mini palets (decoración)",
+   "rubro": "Hogar",
+   "subrubro": "Decoración/bricolaje",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 1973.9,
+   "componentes": []
+  },
+  {
+   "codigo": "001040",
+   "nombre": "Escalera FF - x2 Escalones - 30cm x 31cm x 31cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Escaleras y auxiliares",
+   "medidas": "30cm x 31cm x 31cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 29878.33,
+   "componentes": []
+  },
+  {
+   "codigo": "013485",
+   "nombre": "Escalera banco - Rebatible - 30cm x 30cm x 30cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Escaleras y auxiliares",
+   "medidas": "30cm x 30cm x 30cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 105223.8,
+   "componentes": []
+  },
+  {
+   "codigo": "013658",
+   "nombre": "Escalera Pino - x2 Escalones - 30cm x 31cm x 31cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Escaleras y auxiliares",
+   "medidas": "30cm x 31cm x 31cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 30053.25,
+   "componentes": []
+  },
+  {
+   "codigo": "013914",
+   "nombre": "Escritorio -  melamina caballetes - 140cm x 60cm x 82cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Escritorios",
+   "medidas": "140cm x 60cm x 82cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 155991.9,
+   "componentes": []
+  },
+  {
+   "codigo": "013673",
+   "nombre": "Pie para marcos 40cm x 120cm pino o fibro (espejo de pie)",
+   "rubro": "Hogar",
+   "subrubro": "Espejos de pie",
+   "medidas": "40cm x 120cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 14938.85,
+   "componentes": []
+  },
+  {
+   "codigo": "015511",
+   "nombre": "Espejo de pie C/alhajero - 60cm x 170cm (h)",
+   "rubro": "Hogar",
+   "subrubro": "Espejos de pie",
+   "medidas": "60cm x 170cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 165000.0,
+   "componentes": []
+  },
+  {
+   "codigo": "015512",
+   "nombre": "Espejo de pie movible - 47cm x 175cm (h)",
+   "rubro": "Hogar",
+   "subrubro": "Espejos de pie",
+   "medidas": "47cm x 175cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 1.0,
+   "componentes": []
+  },
+  {
+   "codigo": "013790",
+   "nombre": "Espejo estandar 40cm x 120cm box movil con pie",
+   "rubro": "Hogar",
+   "subrubro": "Espejos de pie",
+   "medidas": "40cm x 120cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 105999.8,
+   "componentes": []
+  },
+  {
+   "codigo": "013883",
+   "nombre": "Cajón para espejo hollywood",
+   "rubro": "Hogar",
+   "subrubro": "Espejos de pie",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 41853.13,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013885",
+   "nombre": "Espejo hollywood sin cajón",
+   "rubro": "Hogar",
+   "subrubro": "Espejos de pie",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 45100.42,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013938",
+   "nombre": "Espejo hollywood flotante - Cajón + Espejo",
+   "rubro": "Hogar",
+   "subrubro": "Espejos de pie",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 80041.45,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "015478",
+   "nombre": "Espejo Hollywood de pie - Cajón + Espejo + Estructura de pie - 60cm x 30cm x 130cm (h)",
+   "rubro": "Hogar",
+   "subrubro": "Espejos de pie",
+   "medidas": "60cm x 30cm x 130cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": null,
+   "componentes": []
+  },
+  {
+   "codigo": "014116",
+   "nombre": "Espejo varillado 80cm x 180cm final (de pino)",
+   "rubro": "Hogar",
+   "subrubro": "Espejos de pie",
+   "medidas": "80cm x 180cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": 3.0,
+   "precio_lista1": 381620.0,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 0.72
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 6.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1/2 x 1",
+     "cantidad": 21.0
+    }
+   ]
+  },
+  {
+   "codigo": "014117",
+   "nombre": "Espejo varillado 1.20cm x 1.80cm final (de pino)",
+   "rubro": "Hogar",
+   "subrubro": "Espejos de pie",
+   "medidas": "1.20cm x 1.80cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": 3.0,
+   "precio_lista1": 457379.3,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 0.72
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 5.2
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1/2 x 1",
+     "cantidad": 18.0
+    }
+   ]
+  },
+  {
+   "codigo": "015479",
+   "nombre": "Espejo con marco - Pino - 40cm x 120cm",
+   "rubro": "Hogar",
+   "subrubro": "Espejos de pie",
+   "medidas": "40cm x 120cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 56724.96,
+   "componentes": []
+  },
+  {
+   "codigo": "014123",
+   "nombre": "Espejo con marco - FF -  40cm x 120cm",
+   "rubro": "Hogar",
+   "subrubro": "Espejos de pie",
+   "medidas": "40cm x 120cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 56724.96,
+   "componentes": []
+  },
+  {
+   "codigo": "013771",
+   "nombre": "Estantería - Rejilla  40cm x 40cm x 120cm - Pino",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "40cm x 40cm x 120cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": 1.5,
+   "precio_lista1": 81614.67,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 7.2
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1/2 x 2",
+     "cantidad": 13.6
+    }
+   ]
+  },
+  {
+   "codigo": "013772",
+   "nombre": "Estantería - Rejilla 60cm x 60cm x 120cm - Pino",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "60cm x 60cm x 120cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": 1.5,
+   "precio_lista1": 96899.45,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 7.2
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1/2 x 2",
+     "cantidad": 21.6
+    }
+   ]
+  },
+  {
+   "codigo": "013773",
+   "nombre": "Estantería - Rejilla 80cm x 80cm x 120cm - Pino",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "80cm x 80cm x 120cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": 1.5,
+   "precio_lista1": 113337.7,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 7.2
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1/2 x 2",
+     "cantidad": 29.6
+    }
+   ]
+  },
+  {
+   "codigo": "013822",
+   "nombre": "Estantería Rejilla Pino -  Brazos - 90cm x 30cm x 120cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "90cm x 30cm x 120cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 96899.45,
+   "componentes": []
+  },
+  {
+   "codigo": "015507",
+   "nombre": "Estantería - Fenolico x6 - 80cm x 30cm x 180cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "80cm x 30cm x 180cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 230699.5,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fenolico 18mm",
+     "cantidad": 1.44
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 8.8
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 1",
+     "cantidad": 14.4
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1/2 x 1",
+     "cantidad": 10.0
+    }
+   ]
+  },
+  {
+   "codigo": "015508",
+   "nombre": "Estantería - Fenolico - 60cm x 30cm x 180cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "60cm x 30cm x 180cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 189987.8,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fenolico 18mm",
+     "cantidad": 1.08
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 8.4
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 1",
+     "cantidad": 14.4
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1/2 x 1",
+     "cantidad": 7.2
+    }
+   ]
+  },
+  {
+   "codigo": "015509",
+   "nombre": "Estantería - Fenolico - 60cm x 30cm x 120cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "60cm x 30cm x 120cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 122131.4,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fenolico 18mm",
+     "cantidad": 0.72
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 6.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 1",
+     "cantidad": 9.6
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1/2 x 1",
+     "cantidad": 2.4
+    }
+   ]
+  },
+  {
+   "codigo": "000293",
+   "nombre": "Biblioteca 30cm x 30cm x 183cm",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "30cm x 30cm x 183cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 101662.0,
+   "componentes": []
+  },
+  {
+   "codigo": "000294",
+   "nombre": "Biblioteca 40cm x 30cm x 183cm",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "40cm x 30cm x 183cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 116271.0,
+   "componentes": []
+  },
+  {
+   "codigo": "000295",
+   "nombre": "Biblioteca 50cm x 30cm x 183cm",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "50cm x 30cm x 183cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 131068.2,
+   "componentes": []
+  },
+  {
+   "codigo": "000296",
+   "nombre": "Biblioteca 60cm x 30cm x 183cm",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "60cm x 30cm x 183cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 145888.6,
+   "componentes": []
+  },
+  {
+   "codigo": "001038",
+   "nombre": "Biblioteca 70cm x 30cm x 183cm",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "70cm x 30cm x 183cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 160685.9,
+   "componentes": []
+  },
+  {
+   "codigo": "001039",
+   "nombre": "Biblioteca 80cm x 30cm x 183cm",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "80cm x 30cm x 183cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 175999.3,
+   "componentes": []
+  },
+  {
+   "codigo": "001538",
+   "nombre": "Biblioteca baja 30cm",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "30cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 55067.12,
+   "componentes": []
+  },
+  {
+   "codigo": "001479",
+   "nombre": "Biblioteca baja 40cm",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "40cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 64055.89,
+   "componentes": []
+  },
+  {
+   "codigo": "001480",
+   "nombre": "Biblioteca baja 50cm",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "50cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 73018.43,
+   "componentes": []
+  },
+  {
+   "codigo": "001483",
+   "nombre": "Biblioteca baja 60cm",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 82004.16,
+   "componentes": []
+  },
+  {
+   "codigo": "001539",
+   "nombre": "Biblioteca baja 70cm",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "70cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 90983.03,
+   "componentes": []
+  },
+  {
+   "codigo": "001540",
+   "nombre": "Biblioteca baja 80cm",
+   "rubro": "Muebles",
+   "subrubro": "Estanterías",
+   "medidas": "80cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 113746.8,
+   "componentes": []
+  },
+  {
+   "codigo": "013631",
+   "nombre": "Repisa exhibidora FF - 32cm (ancho) x 22cm x 40cm (h)",
+   "rubro": "Negocios, ferias y vidriera",
+   "subrubro": "Feriantes",
+   "medidas": "32cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": 3.0,
+   "precio_lista1": 14804.24,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": 0.24
+    },
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 0.1
+    }
+   ]
+  },
+  {
+   "codigo": "013630",
+   "nombre": "Repisa exhibidora Fenolico/Pino - 32cm (ancho) x 22cm x 40cm (h)",
+   "rubro": "Negocios, ferias y vidriera",
+   "subrubro": "Feriantes",
+   "medidas": "32cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 14804.24,
+   "componentes": []
+  },
+  {
+   "codigo": "013994",
+   "nombre": "Estantería Maruca - 5 estantes - 40cm x 40cm x 150cm (h)",
+   "rubro": "Negocios, ferias y vidriera",
+   "subrubro": "Feriantes",
+   "medidas": "40cm x 40cm x 150cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 81423.36,
+   "componentes": []
+  },
+  {
+   "codigo": "014241",
+   "nombre": "Estantería Maruca - 4 estantes - 40cm x 40cm x 120cm (h)",
+   "rubro": "Negocios, ferias y vidriera",
+   "subrubro": "Feriantes",
+   "medidas": "40cm x 40cm x 120cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 49410.98,
+   "componentes": []
+  },
+  {
+   "codigo": "013743",
+   "nombre": "Pizarra doble porta tiza y rollo",
+   "rubro": "Negocios, ferias y vidriera",
+   "subrubro": "Feriantes",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 82046.03,
+   "componentes": []
+  },
+  {
+   "codigo": "013992",
+   "nombre": "Montessori - Combo cubo (40cm x 40cm x 40cm) + rampa (120 x 36 cm.)",
+   "rubro": "Infantil",
+   "subrubro": "Juegos didácticos y Montessori",
+   "medidas": "40cm x 40cm x 40cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 123116.1,
+   "componentes": []
+  },
+  {
+   "codigo": "013993",
+   "nombre": "Montessori - Torre de aprendizaje - 45cm x 50cm x 93cm (h)",
+   "rubro": "Infantil",
+   "subrubro": "Juegos didácticos y Montessori",
+   "medidas": "45cm x 50cm x 93cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 181034.7,
+   "componentes": []
+  },
+  {
+   "codigo": "014040",
+   "nombre": "Biblioteca Montessori chica - 50cm x 25cm x 40cm (h)",
+   "rubro": "Infantil",
+   "subrubro": "Juegos didácticos y Montessori",
+   "medidas": "50cm x 25cm x 40cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": 3.0,
+   "precio_lista1": 25334.05,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": 0.95
+    }
+   ]
+  },
+  {
+   "codigo": "014090",
+   "nombre": "Montessori - Tabla de balance",
+   "rubro": "Infantil",
+   "subrubro": "Juegos didácticos y Montessori",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 16841.4,
+   "componentes": []
+  },
+  {
+   "codigo": "013756",
+   "nombre": "Juego - Martillo pino",
+   "rubro": "Infantil",
+   "subrubro": "Juegos didácticos y Montessori",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 894.52,
+   "componentes": []
+  },
+  {
+   "codigo": "013137",
+   "nombre": "Mesa plegable quincho - 180cm x 80cm x 75cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Mesas comedor",
+   "medidas": "180cm x 80cm x 75cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 300082.9,
+   "componentes": []
+  },
+  {
+   "codigo": "013603",
+   "nombre": "Mesa quincho -  80cm x 180cm",
+   "rubro": "Muebles",
+   "subrubro": "Mesas comedor",
+   "medidas": "80cm x 180cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 246737.1,
+   "componentes": []
+  },
+  {
+   "codigo": "014163",
+   "nombre": "Mesa para pared rebatible 45cm x 100cm",
+   "rubro": "Muebles",
+   "subrubro": "Mesas comedor",
+   "medidas": "45cm x 100cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 88819.31,
+   "componentes": []
+  },
+  {
+   "codigo": "014120",
+   "nombre": "Mesa varillada - c/ vidrio - 120cm x 70cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Mesas comedor",
+   "medidas": "120cm x 70cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 345431.9,
+   "componentes": []
+  },
+  {
+   "codigo": "001239",
+   "nombre": "Mesa de luz Clásica - Pino - C/Cajón - 40cm x 30cm x 75cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Mesas de luz",
+   "medidas": "40cm x 30cm x 75cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 81532.49,
+   "componentes": []
+  },
+  {
+   "codigo": "013726",
+   "nombre": "Mesa de luz Nórdica - Pino - C/Cajón - 40cm x 30cm x 60cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Mesas de luz",
+   "medidas": "40cm x 30cm x 60cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 85964.57,
+   "componentes": []
+  },
+  {
+   "codigo": "015495",
+   "nombre": "Mesa ratona 60cm ⌀ - Triangular - Pino MB",
+   "rubro": "Muebles",
+   "subrubro": "Mesas ratonas",
+   "medidas": "60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 84638.31,
+   "componentes": []
+  },
+  {
+   "codigo": "015496",
+   "nombre": "Mesa ratona 60cm ⌀ - Triangular - Pino Mn",
+   "rubro": "Muebles",
+   "subrubro": "Mesas ratonas",
+   "medidas": "60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 84638.31,
+   "componentes": []
+  },
+  {
+   "codigo": "015497",
+   "nombre": "Mesa ratona 60cm ⌀ - Redonda - Pino MB",
+   "rubro": "Muebles",
+   "subrubro": "Mesas ratonas",
+   "medidas": "60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 84638.31,
+   "componentes": []
+  },
+  {
+   "codigo": "015498",
+   "nombre": "Mesa ratona 60cm ⌀ - Redonda - Pino MN",
+   "rubro": "Muebles",
+   "subrubro": "Mesas ratonas",
+   "medidas": "60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 84638.31,
+   "componentes": []
+  },
+  {
+   "codigo": "013846",
+   "nombre": "Mesa ratona ovalada -  90cm x 60cm x 45cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Mesas ratonas",
+   "medidas": "90cm x 60cm x 45cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 96985.89,
+   "componentes": []
+  },
+  {
+   "codigo": "014085",
+   "nombre": "Mesa varillada - 30cm (⌀) x 60cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Mesas ratonas",
+   "medidas": "30cm",
+   "horas_mo": 0.2,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 63265.86,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fenolico 18mm",
+     "cantidad": 0.09
+    },
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 0.27
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1/2 x 1",
+     "cantidad": 13.8
+    }
+   ]
+  },
+  {
+   "codigo": "014086",
+   "nombre": "Mesa varillada - 30cm (⌀) x 80cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Mesas ratonas",
+   "medidas": "30cm",
+   "horas_mo": 0.2,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 69470.77,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fenolico 18mm",
+     "cantidad": 0.09
+    },
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 0.27
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1/2 x 1",
+     "cantidad": 18.4
+    }
+   ]
+  },
+  {
+   "codigo": "001564",
+   "nombre": "Mesa ratona 60cm ⌀ - Triangular/Redonda - Pino MB",
+   "rubro": "Muebles",
+   "subrubro": "Mesas ratonas",
+   "medidas": "60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 84638.31,
+   "componentes": []
+  },
+  {
+   "codigo": "013204",
+   "nombre": "Mesa recibidora - Pino/x2 Cajones - Estante rejilla - 100cm x 30cm x 75cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Mesas recibidoras y barras",
+   "medidas": "100cm x 30cm x 75cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 165154.7,
+   "componentes": []
+  },
+  {
+   "codigo": "015491",
+   "nombre": "Mesa recibidora - Estante rejilla en el medio - Pino/x2 Cajones - 84cm x 35cm x 87cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Mesas recibidoras y barras",
+   "medidas": "84cm x 35cm x 87cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 200000.0,
+   "componentes": []
+  },
+  {
+   "codigo": "013418",
+   "nombre": "Mesa recibidora -  FF /x2 Cajones - Estante rejilla - 100cm x 30cm x 75cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Mesas recibidoras y barras",
+   "medidas": "100cm x 30cm x 75cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 125039.8,
+   "componentes": []
+  },
+  {
+   "codigo": "014073",
+   "nombre": "Mesa recibidora - Pino -  30cm x 100cm x 78cm alto",
+   "rubro": "Muebles",
+   "subrubro": "Mesas recibidoras y barras",
+   "medidas": "30cm x 100cm x 78cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 101890.4,
+   "componentes": []
+  },
+  {
+   "codigo": "013669",
+   "nombre": "Mesa barra - Pino - 40cm x 100cm",
+   "rubro": "Muebles",
+   "subrubro": "Mesas recibidoras y barras",
+   "medidas": "40cm x 100cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 218819.6,
+   "componentes": []
+  },
+  {
+   "codigo": "013660",
+   "nombre": "Mesa Candy bar - Chica - 60cm x 40cm x 50cm (h)",
+   "rubro": "Candy & Fiestas",
+   "subrubro": "Muebles candy bar",
+   "medidas": "60cm x 40cm x 50cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 37766.87,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 12mm",
+     "cantidad": 0.63
+    },
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 0.46
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Fibrofacil 18mm",
+     "cantidad": 0.06
+    }
+   ]
+  },
+  {
+   "codigo": "013661",
+   "nombre": "Mesa Candy bar - Mediana - 85cm x 40cm x 64cm (h)",
+   "rubro": "Candy & Fiestas",
+   "subrubro": "Muebles candy bar",
+   "medidas": "85cm x 40cm x 64cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 49261.14,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 12mm",
+     "cantidad": 0.51
+    },
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 0.34
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Fibrofacil 18mm",
+     "cantidad": 0.06
+    }
+   ]
+  },
+  {
+   "codigo": "013662",
+   "nombre": "Mesa Candy bar - Grande - 105cm x 40cm x 80cm (h)",
+   "rubro": "Candy & Fiestas",
+   "subrubro": "Muebles candy bar",
+   "medidas": "105cm x 40cm x 80cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 60755.41,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 12mm",
+     "cantidad": 0.4
+    },
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 0.24
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Fibrofacil 18mm",
+     "cantidad": 0.06
+    }
+   ]
+  },
+  {
+   "codigo": "000335",
+   "nombre": "Mesita cuadrada - 60cm x 60cm x 45cm",
+   "rubro": "Infantil",
+   "subrubro": "Muebles infantiles",
+   "medidas": "60cm x 60cm x 45cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 28642.82,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "000336",
+   "nombre": "Mesita redonda - 60cm (Ø) x 45cm (h)",
+   "rubro": "Infantil",
+   "subrubro": "Muebles infantiles",
+   "medidas": "60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 28642.82,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "000338",
+   "nombre": "Sillita infantil - 30cm x 30cm x 50cm (h)",
+   "rubro": "Infantil",
+   "subrubro": "Muebles infantiles",
+   "medidas": "30cm x 30cm x 50cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 19186.17,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fenolico 8mm",
+     "cantidad": 0.2
+    },
+    {
+     "tipo": "material",
+     "nombre": "Tablero 15mm",
+     "cantidad": 0.06
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 1.5
+    }
+   ]
+  },
+  {
+   "codigo": "000339",
+   "nombre": "Sillón infantil - 40cm x 33cm x 55cm (h)",
+   "rubro": "Infantil",
+   "subrubro": "Muebles infantiles",
+   "medidas": "40cm x 33cm x 55cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 24668.12,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "001338",
+   "nombre": "Banquito pino infantil - 30cm x 30cm x 30cm (h)",
+   "rubro": "Infantil",
+   "subrubro": "Muebles infantiles",
+   "medidas": "30cm x 30cm x 30cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 31492.29,
+   "componentes": []
+  },
+  {
+   "codigo": "012788",
+   "nombre": "Sillón infantil mecedor - 30cm x 60cm x 50cm (h)",
+   "rubro": "Infantil",
+   "subrubro": "Muebles infantiles",
+   "medidas": "30cm x 60cm x 50cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 25409.84,
+   "componentes": []
+  },
+  {
+   "codigo": "013012",
+   "nombre": "Mesita -  C/cajón y pizarron - 60cm x 60cm x 45cm (h)",
+   "rubro": "Infantil",
+   "subrubro": "Muebles infantiles",
+   "medidas": "60cm x 60cm x 45cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 45517.31,
+   "componentes": []
+  },
+  {
+   "codigo": "013310",
+   "nombre": "Banco de plaza - 80cm x 35cm x 52cm (h)",
+   "rubro": "Infantil",
+   "subrubro": "Muebles infantiles",
+   "medidas": "80cm x 35cm x 52cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 54285.86,
+   "componentes": []
+  },
+  {
+   "codigo": "013740",
+   "nombre": "Banco FF infantil - Cuadrado - 30cm x 30cm x 40cm (h)",
+   "rubro": "Infantil",
+   "subrubro": "Muebles infantiles",
+   "medidas": "30cm x 30cm x 40cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 18094.03,
+   "componentes": []
+  },
+  {
+   "codigo": "015410",
+   "nombre": "Banco FF infantil - Redondo - 30cm x 30cm x 40cm (h)",
+   "rubro": "Infantil",
+   "subrubro": "Muebles infantiles",
+   "medidas": "30cm x 30cm x 40cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 18094.03,
+   "componentes": []
+  },
+  {
+   "codigo": "001208",
+   "nombre": "Cubo FF - 20cm x 20cm x 20cm",
+   "rubro": "Muebles",
+   "subrubro": "Módulos y cubos",
+   "medidas": "20cm x 20cm x 20cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 8568.45,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 0.16
+    }
+   ]
+  },
+  {
+   "codigo": "001112",
+   "nombre": "Cubo FF - 30cm x 30cm x 20cm",
+   "rubro": "Muebles",
+   "subrubro": "Módulos y cubos",
+   "medidas": "30cm x 30cm x 20cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 12881.18,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 0.24
+    }
+   ]
+  },
+  {
+   "codigo": "001113",
+   "nombre": "Cubo FF - 30cm x 40cm x 20cm",
+   "rubro": "Muebles",
+   "subrubro": "Módulos y cubos",
+   "medidas": "30cm x 40cm x 20cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 14968.63,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 0.28
+    }
+   ]
+  },
+  {
+   "codigo": "001114",
+   "nombre": "Cubo FF - 40cm x 40cm x 20cm",
+   "rubro": "Muebles",
+   "subrubro": "Módulos y cubos",
+   "medidas": "40cm x 40cm x 20cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 17113.61,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 0.32
+    }
+   ]
+  },
+  {
+   "codigo": "013363",
+   "nombre": "Cubo FF - 25cm x 25cm x 20cm",
+   "rubro": "Muebles",
+   "subrubro": "Módulos y cubos",
+   "medidas": "25cm x 25cm x 20cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 10722.92,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 0.2
+    }
+   ]
+  },
+  {
+   "codigo": "013127",
+   "nombre": "Cubo FF - 20cm x 30cm x 20cm",
+   "rubro": "Muebles",
+   "subrubro": "Módulos y cubos",
+   "medidas": "20cm x 30cm x 20cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 10722.92,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 0.2
+    }
+   ]
+  },
+  {
+   "codigo": "012983",
+   "nombre": "Cubo FF -  30cm x 60cm x 20cm",
+   "rubro": "Muebles",
+   "subrubro": "Módulos y cubos",
+   "medidas": "30cm x 60cm x 20cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 14450.6,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 0.36
+    }
+   ]
+  },
+  {
+   "codigo": "014035",
+   "nombre": "Cubo MB 30cm x 30cm x 20cm",
+   "rubro": "Muebles",
+   "subrubro": "Módulos y cubos",
+   "medidas": "30cm x 30cm x 20cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 31106.17,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Melamina blanca 18mm",
+     "cantidad": 0.255
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Tapa canto blanco",
+     "cantidad": 1.2
+    }
+   ]
+  },
+  {
+   "codigo": "014034",
+   "nombre": "Cubo MB - 30cm x 40cm x 20cm",
+   "rubro": "Muebles",
+   "subrubro": "Módulos y cubos",
+   "medidas": "30cm x 40cm x 20cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 34661.56,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Melamina blanca 18mm",
+     "cantidad": 0.3
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Tapa canto blanco",
+     "cantidad": 1.4
+    }
+   ]
+  },
+  {
+   "codigo": "014033",
+   "nombre": "Cubo MB - 40cm x 40cm x 20cm",
+   "rubro": "Muebles",
+   "subrubro": "Módulos y cubos",
+   "medidas": "40cm x 40cm x 20cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 38202.59,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Melamina blanca 18mm",
+     "cantidad": 0.34
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Tapa canto blanco",
+     "cantidad": 1.6
+    }
+   ]
+  },
+  {
+   "codigo": "013965",
+   "nombre": "Cubo pino 20cm x 20cm x 20cm",
+   "rubro": "Muebles",
+   "subrubro": "Módulos y cubos",
+   "medidas": "20cm x 20cm x 20cm",
+   "horas_mo": 0.04,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 18422.23,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Tablero 18mm",
+     "cantidad": 0.17
+    }
+   ]
+  },
+  {
+   "codigo": "014126",
+   "nombre": "Cubo pino 20cm x 30cm x 20cm",
+   "rubro": "Muebles",
+   "subrubro": "Módulos y cubos",
+   "medidas": "20cm x 30cm x 20cm",
+   "horas_mo": 0.04,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 23082.63,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Tablero 18mm",
+     "cantidad": 0.215
+    }
+   ]
+  },
+  {
+   "codigo": "013966",
+   "nombre": "Cubo pino 30cm x 30cm x 20cm",
+   "rubro": "Muebles",
+   "subrubro": "Módulos y cubos",
+   "medidas": "30cm x 30cm x 20cm",
+   "horas_mo": 0.04,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 27823.92,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Tablero 18mm",
+     "cantidad": 0.255
+    }
+   ]
+  },
+  {
+   "codigo": "014098",
+   "nombre": "Cubo pino 30cm x 40cm x 20cm",
+   "rubro": "Muebles",
+   "subrubro": "Módulos y cubos",
+   "medidas": "30cm x 40cm x 20cm",
+   "horas_mo": 0.04,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 32341.06,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Tablero 18mm",
+     "cantidad": 0.3
+    }
+   ]
+  },
+  {
+   "codigo": "013967",
+   "nombre": "Cubo pino 40cm x 40cm x 20cm",
+   "rubro": "Muebles",
+   "subrubro": "Módulos y cubos",
+   "medidas": "40cm x 40cm x 20cm",
+   "horas_mo": 0.04,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 36463.3,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Tablero 18mm",
+     "cantidad": 0.34
+    }
+   ]
+  },
+  {
+   "codigo": "013193",
+   "nombre": "Cajón fruta mediano - 20cm x 15cm (h)",
+   "rubro": "Hogar",
+   "subrubro": "Organizadores",
+   "medidas": "20cm x 15cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 3214.38,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013282",
+   "nombre": "Cajón fruta FF - 30cm x 40cm",
+   "rubro": "Hogar",
+   "subrubro": "Organizadores",
+   "medidas": "30cm x 40cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 11779.24,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013314",
+   "nombre": "Cajón fruta mini - 10cm x 7cm (h)",
+   "rubro": "Hogar",
+   "subrubro": "Organizadores",
+   "medidas": "10cm x 7cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 3610.15,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013441",
+   "nombre": "Cajón fruta FF - 10cm x 15cm",
+   "rubro": "Hogar",
+   "subrubro": "Organizadores",
+   "medidas": "10cm x 15cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 4466.1,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013578",
+   "nombre": "Cajón fruta FF - 25cm x 35cm",
+   "rubro": "Hogar",
+   "subrubro": "Organizadores",
+   "medidas": "25cm x 35cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 9803.36,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 5.5mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "014255",
+   "nombre": "Porta collar pino 13cm x 30cm",
+   "rubro": "Hogar",
+   "subrubro": "Organizadores",
+   "medidas": "13cm x 30cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 6987.75,
+   "componentes": []
+  },
+  {
+   "codigo": "013681",
+   "nombre": "Perchero nórdico 2 perchas",
+   "rubro": "Hogar",
+   "subrubro": "Percheros",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 5889.61,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Tablero 15mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013683",
+   "nombre": "Perchero nórdico 3 perchas",
+   "rubro": "Hogar",
+   "subrubro": "Percheros",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 8913.85,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Tablero 15mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013685",
+   "nombre": "Perchero nórdico 4 perchas",
+   "rubro": "Hogar",
+   "subrubro": "Percheros",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 11891.39,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Tablero 15mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013682",
+   "nombre": "Perchero nórdico 5 perchas",
+   "rubro": "Hogar",
+   "subrubro": "Percheros",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 14819.04,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Tablero 15mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013684",
+   "nombre": "Perchero nórdico 6 perchas",
+   "rubro": "Hogar",
+   "subrubro": "Percheros",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 17858.83,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Tablero 15mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013718",
+   "nombre": "Perchero nórdico 10 perchas",
+   "rubro": "Hogar",
+   "subrubro": "Percheros",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 48065.25,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 6.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1/2 x 1",
+     "cantidad": 2.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Palito de Perchero",
+     "cantidad": 10.0
+    }
+   ]
+  },
+  {
+   "codigo": "013717",
+   "nombre": "Perchero nórdico 15 perchas",
+   "rubro": "Hogar",
+   "subrubro": "Percheros",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 57938.05,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 7.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1/2 x 1",
+     "cantidad": 4.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Palito de Perchero",
+     "cantidad": 15.0
+    }
+   ]
+  },
+  {
+   "codigo": "015477",
+   "nombre": "Perchero recibidor PINO - 2 estantes y 5 perchas - 80cm x 25cm x 180cm (h)",
+   "rubro": "Hogar",
+   "subrubro": "Percheros",
+   "medidas": "80cm x 25cm x 180cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": null,
+   "componentes": []
+  },
+  {
+   "codigo": "014006",
+   "nombre": "Perchero j con estante 4 ganchos (de pino)",
+   "rubro": "Hogar",
+   "subrubro": "Percheros",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 16702.15,
+   "componentes": []
+  },
+  {
+   "codigo": "014067",
+   "nombre": "Perchero pino con estantes 3 ganchos",
+   "rubro": "Hogar",
+   "subrubro": "Percheros",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 12526.64,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Tablero 15mm",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013635",
+   "nombre": "Porta maceta 30cm - Pino",
+   "rubro": "Hogar",
+   "subrubro": "Porta macetas",
+   "medidas": "30cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 9575.41,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "013636",
+   "nombre": "Porta maceta 40cm - Pino",
+   "rubro": "Hogar",
+   "subrubro": "Porta macetas",
+   "medidas": "40cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 11703.24,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 2.5
+    }
+   ]
+  },
+  {
+   "codigo": "013637",
+   "nombre": "Porta maceta 50cm - Pino",
+   "rubro": "Hogar",
+   "subrubro": "Porta macetas",
+   "medidas": "50cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 13831.1,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 3.0
+    }
+   ]
+  },
+  {
+   "codigo": "013677",
+   "nombre": "Porta maceta 60cm - Pino",
+   "rubro": "Hogar",
+   "subrubro": "Porta macetas",
+   "medidas": "60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 15958.96,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 3.5
+    }
+   ]
+  },
+  {
+   "codigo": "013676",
+   "nombre": "Porta maceta 70cm - Pino",
+   "rubro": "Hogar",
+   "subrubro": "Porta macetas",
+   "medidas": "70cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 18048.83,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 4.0
+    }
+   ]
+  },
+  {
+   "codigo": "014239",
+   "nombre": "Macetero mediano - 44cm x 22cm",
+   "rubro": "Hogar",
+   "subrubro": "Porta macetas",
+   "medidas": "44cm x 22cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 30864.69,
+   "componentes": []
+  },
+  {
+   "codigo": "013230",
+   "nombre": "Cajón juguetes - 40cm x 60cm x 41cm (h) - S/ ruedas",
+   "rubro": "Infantil",
+   "subrubro": "Productos de guardado",
+   "medidas": "40cm x 60cm x 41cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 45597.03,
+   "componentes": []
+  },
+  {
+   "codigo": "013416",
+   "nombre": "Juguetero apilable",
+   "rubro": "Infantil",
+   "subrubro": "Productos de guardado",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 33202.63,
+   "componentes": []
+  },
+  {
+   "codigo": "013758",
+   "nombre": "Porta cuentos simple con tablitas separadas (guardado infantil de fibro fácil)",
+   "rubro": "Infantil",
+   "subrubro": "Productos de guardado",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 6171.49,
+   "componentes": []
+  },
+  {
+   "codigo": "013892",
+   "nombre": "Biblioteca Triple- Montessori - 50cm x 37cm x 60cm (h)",
+   "rubro": "Infantil",
+   "subrubro": "Productos de guardado",
+   "medidas": "50cm x 37cm x 60cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 50087.62,
+   "componentes": []
+  },
+  {
+   "codigo": "000237",
+   "nombre": "Ménsula nórdica 10cm",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "10cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 5097.94,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 0.4
+    }
+   ]
+  },
+  {
+   "codigo": "000238",
+   "nombre": "Ménsula nórdica 15cm",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "15cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 6752.19,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 0.5
+    }
+   ]
+  },
+  {
+   "codigo": "000239",
+   "nombre": "Ménsula nórdica 20cm",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "20cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 7612.83,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 0.7
+    }
+   ]
+  },
+  {
+   "codigo": "000240",
+   "nombre": "Ménsula nórdica 25cm",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "25cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 9516.05,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 0.9
+    }
+   ]
+  },
+  {
+   "codigo": "000241",
+   "nombre": "Ménsula nórdica 30cm",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "30cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 11432.77,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2",
+     "cantidad": 1.1
+    }
+   ]
+  },
+  {
+   "codigo": "014355",
+   "nombre": "Ménsula clásica 10cm",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "10cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 5097.94,
+   "componentes": []
+  },
+  {
+   "codigo": "014356",
+   "nombre": "Ménsula clásica 15cm",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "15cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 6752.19,
+   "componentes": []
+  },
+  {
+   "codigo": "014357",
+   "nombre": "Ménsula clásica 20cm",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "20cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 7612.83,
+   "componentes": []
+  },
+  {
+   "codigo": "014358",
+   "nombre": "Ménsula clásica 25cm",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "25cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 9516.05,
+   "componentes": []
+  },
+  {
+   "codigo": "014359",
+   "nombre": "Ménsula clásica 30cm",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "30cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 11432.77,
+   "componentes": []
+  },
+  {
+   "codigo": "001509",
+   "nombre": "Repisa flotante a medida - Precio m²",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 197651.1,
+   "componentes": []
+  },
+  {
+   "codigo": "013472",
+   "nombre": "Repisa FF 60cm x 15cm x 15cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "60cm x 15cm x 15cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 10174.44,
+   "componentes": []
+  },
+  {
+   "codigo": "013473",
+   "nombre": "Repisa FF 80cm x 15cm x 15cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "80cm x 15cm x 15cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 12536.52,
+   "componentes": []
+  },
+  {
+   "codigo": "013471",
+   "nombre": "Repisa FF  40cm x 15cm x 15cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "40cm x 15cm x 15cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 7964.35,
+   "componentes": []
+  },
+  {
+   "codigo": "013221",
+   "nombre": "Repisa especiero  - Pino MB -  40cm x 11cm x 10cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "40cm x 11cm x 10cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 16313.19,
+   "componentes": []
+  },
+  {
+   "codigo": "013920",
+   "nombre": "Repisa especiero - Pino MB - 60cm x 11cm x 10cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "60cm x 11cm x 10cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 19030.85,
+   "componentes": []
+  },
+  {
+   "codigo": "014205",
+   "nombre": "Repisa especiero - Pino MB - 80cm x 11cm x 10cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "80cm x 11cm x 10cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 21712.9,
+   "componentes": []
+  },
+  {
+   "codigo": "014206",
+   "nombre": "Repisa especiero - Pino MB 100cm x 11cm x 10cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "100cm x 11cm x 10cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 24427.02,
+   "componentes": []
+  },
+  {
+   "codigo": "013828",
+   "nombre": "Repisa  J - 40cm x 10cm x 7cm (h) - FF",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "40cm x 10cm x 7cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 4729.59,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 0.1
+    }
+   ]
+  },
+  {
+   "codigo": "013829",
+   "nombre": "Repisa  J - 60cm x 10cm x 7cm (h) - FF",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "60cm x 10cm x 7cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 7094.45,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 0.15
+    }
+   ]
+  },
+  {
+   "codigo": "013827",
+   "nombre": "Repisa J - 80cm 10cm x 7cm (h)  - FF",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "80cm x 10cm x 7cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 9459.25,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 0.2
+    }
+   ]
+  },
+  {
+   "codigo": "014029",
+   "nombre": "Repisa  J - 40cm x 10cm x 7cm (h) - Pino",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "40cm x 10cm x 7cm (h)",
+   "horas_mo": 0.03,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 9442.71,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Tablero 15mm",
+     "cantidad": 0.1
+    }
+   ]
+  },
+  {
+   "codigo": "014030",
+   "nombre": "Repisa  J - 60cm x 10cm x 7cm (h) - Pino",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "60cm x 10cm x 7cm (h)",
+   "horas_mo": 0.03,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 14164.09,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Tablero 15mm",
+     "cantidad": 0.15
+    }
+   ]
+  },
+  {
+   "codigo": "014031",
+   "nombre": "Repisa J - 80cm x 10cm x 7cm (h) - Pino",
+   "rubro": "Muebles",
+   "subrubro": "Repisas (flotantes)",
+   "medidas": "80cm x 10cm x 7cm (h)",
+   "horas_mo": 0.03,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 18883.46,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Tablero 15mm",
+     "cantidad": 0.2
+    }
+   ]
+  },
+  {
+   "codigo": "013032",
+   "nombre": "Hojas biombo ciega + estructura - 60cm x 180cm (h)",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "60cm x 180cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 51866.62,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 3mm",
+     "cantidad": 1.08
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 5.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "013599",
+   "nombre": "Hojas biombo calado + estructura - Modelo 01: Hojas - 60cm x 180cm (h)",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "60cm x 180cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 73145.21,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 5.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015449",
+   "nombre": "Hojas biombo calado + estructura - Modelo 02: Clásico - 60cm x 180cm (h)",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "60cm x 180cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 73145.21,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 5.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015450",
+   "nombre": "Hojas biombo calado + estructura - Modelo 03: Asímetrico - 60cm x 180cm (h)",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "60cm x 180cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 73145.21,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 5.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015451",
+   "nombre": "Hojas biombo calado + estructura - Modelo 04: Andaluz - 60cm x 180cm (h)",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "60cm x 180cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 73145.21,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 5.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015452",
+   "nombre": "Hojas biombo calado + estructura - Modelo 05: Bosque - 60cm x 180cm (h)",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "60cm x 180cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 73145.21,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 5.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015453",
+   "nombre": "Hojas biombo calado + estructura - Modelo 06: Simetría - 60cm x 180cm (h)",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "60cm x 180cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 73145.21,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 5.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015454",
+   "nombre": "Hojas biombo calado + estructura - Modelo 07: Verano - 60cm x 180cm (h)",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "60cm x 180cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 73145.21,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 5.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015455",
+   "nombre": "Hojas biombo calado + estructura - Modelo 08: Primavera - 60cm x 180cm (h)",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "60cm x 180cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 73145.21,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 5.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015456",
+   "nombre": "Hojas biombo calado + estructura - Modelo 09: Bauhaus - 60cm x 180cm (h)",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "60cm x 180cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 73145.21,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 5.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015457",
+   "nombre": "Hojas biombo calado + estructura - Modelo 10: Invierno - 60cm x 180cm (h)",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "60cm x 180cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 73145.21,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 5.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015458",
+   "nombre": "Hojas biombo calado + estructura - Modelo 11: Geométrico - 60cm x 180cm (h)",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "60cm x 180cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 73145.21,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 5.0
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "013905",
+   "nombre": "Hoja de biombo chica + estructura - Modelo 01: Hojas - 81cm x 60cm",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "81cm x 60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 32620.73,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 3.5
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015459",
+   "nombre": "Hoja de biombo chica + estructura - Modelo 02 - 81cm x 60cm",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "81cm x 60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 32620.73,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 3.5
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015460",
+   "nombre": "Hoja de biombo chica + estructura - Modelo 03: Asímetrico - 81cm x 60cm",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "81cm x 60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 32620.73,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 3.5
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015461",
+   "nombre": "Hoja de biombo chica + estructura - Modelo 04: Andaluz - 81cm x 60cm",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "81cm x 60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 32620.73,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 3.5
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015462",
+   "nombre": "Hoja de biombo chica + estructura - Modelo 05: Bosque - 81cm x 60cm",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "81cm x 60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 32620.73,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 3.5
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015463",
+   "nombre": "Hoja de biombo chica + estructura - Modelo 06: Simetría - 81cm x 60cm",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "81cm x 60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 32620.73,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 3.5
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015464",
+   "nombre": "Hoja de biombo chica + estructura - Modelo 07: Verano - 81cm x 60cm",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "81cm x 60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 32620.73,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 3.5
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015465",
+   "nombre": "Hoja de biombo chica + estructura - Modelo 08: Primavera - 81cm x 60cm",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "81cm x 60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 32620.73,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 3.5
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015466",
+   "nombre": "Hoja de biombo chica + estructura - Modelo 09: Bauhaus - 81cm x 60cm",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "81cm x 60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 32620.73,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 3.5
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015467",
+   "nombre": "Hoja de biombo chica + estructura - Modelo 10: Invierno - 81cm x 60cm",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "81cm x 60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 32620.73,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 3.5
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "015468",
+   "nombre": "Hoja de biombo chica + estructura - Modelo 11: Geométrico - 81cm x 60cm",
+   "rubro": "Hogar",
+   "subrubro": "Separación de ambientes",
+   "medidas": "81cm x 60cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 32620.73,
+   "componentes": [
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 2 Finger",
+     "cantidad": 3.5
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Bisagra 38 mm",
+     "cantidad": 2.0
+    }
+   ]
+  },
+  {
+   "codigo": "013727",
+   "nombre": "Souvenir - Pizarra 12cm x 18cm",
+   "rubro": "Candy & Fiestas",
+   "subrubro": "Souvenirs",
+   "medidas": "12cm x 18cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 4639.53,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Chapadur Pizarron Negro",
+     "cantidad": null
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 1",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013197",
+   "nombre": "Souvenir - Pizarra 20cm x 30cm",
+   "rubro": "Candy & Fiestas",
+   "subrubro": "Souvenirs",
+   "medidas": "20cm x 30cm",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 8351.13,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Chapadur Pizarron Negro",
+     "cantidad": null
+    },
+    {
+     "tipo": "herraje",
+     "nombre": "Liston 1 x 1",
+     "cantidad": null
+    }
+   ]
+  },
+  {
+   "codigo": "013982",
+   "nombre": "Varillado m2 1/2\" x 1 1/2\" con fondo FF9",
+   "rubro": "Molduras y terminaciones",
+   "subrubro": "Terminaciones de obra",
+   "medidas": "",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 103219.1,
+   "componentes": [
+    {
+     "tipo": "material",
+     "nombre": "Fibro fácil 9mm",
+     "cantidad": 1.0
+    }
+   ]
+  },
+  {
+   "codigo": "013897",
+   "nombre": "Pie de cama zapatero 45cm x 30cm x 60cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Zapateros",
+   "medidas": "45cm x 30cm x 60cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 67867.84,
+   "componentes": []
+  },
+  {
+   "codigo": "",
+   "nombre": "Pie de cama zapatero 45cm x 30cm x 120cm (h)",
+   "rubro": "Muebles",
+   "subrubro": "Zapateros",
+   "medidas": "45cm x 30cm x 120cm (h)",
+   "horas_mo": null,
+   "otros_costos": null,
+   "margen_propio": null,
+   "precio_lista1": 142173.8,
+   "componentes": []
+  }
+ ]
+}
