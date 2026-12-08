@@ -869,7 +869,7 @@ function exportarPDF(tipo: 'difusion' | 'caja', placas: Placa[], pct: number, cl
 
   ${tablas}
 
-  <div class="pie">Los precios incluyen IVA y pueden ser modificados sin previo aviso</div>
+  <div class="pie">Los precios incluyen IVA y pueden ser modificados sin previo aviso. Precios en efectivo / transferencia — con tarjeta se suma un 20% de recargo.</div>
   ${bloqueDescuentos}
   <script>window.onload=function(){document.title='${fechaFile}_Lista_${tipo}';window.print()}</script>
 </body></html>`
