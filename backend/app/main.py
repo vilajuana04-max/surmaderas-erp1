@@ -91,6 +91,8 @@ def _run_migrations():
         "ALTER TABLE taller_pedidos ADD COLUMN IF NOT EXISTS producto_id INTEGER;",
         "ALTER TABLE puestos ADD COLUMN IF NOT EXISTS branch VARCHAR(20) DEFAULT 'luro';",
         "UPDATE puestos SET branch = 'luro' WHERE branch IS NULL;",
+        # Taller pedidos con múltiples productos (líneas)
+        "ALTER TABLE taller_pedidos ALTER COLUMN producto DROP NOT NULL;",
         # Taller productos: receta relacional + costeo/duplicado
         "ALTER TABLE taller_productos ADD COLUMN IF NOT EXISTS descripcion VARCHAR(400) DEFAULT '';",
         "ALTER TABLE taller_productos ADD COLUMN IF NOT EXISTS costeo_aprobado BOOLEAN DEFAULT FALSE;",
@@ -183,6 +185,35 @@ def _seed_taller():
         db.close()
 
 _seed_taller()
+
+
+def _backfill_pedido_items():
+    """Migra pedidos antiguos (un solo producto en columnas) a líneas (taller_pedido_items).
+    Crea una línea por cada pedido que todavía no tenga líneas. Idempotente."""
+    from app.database import SessionLocal
+    from app.models.taller import TallerPedido, TallerPedidoItem
+    db = SessionLocal()
+    try:
+        pedidos = db.query(TallerPedido).all()
+        creadas = 0
+        for p in pedidos:
+            if p.items:
+                continue
+            db.add(TallerPedidoItem(
+                pedido_id=p.id, producto_id=getattr(p, "producto_id", None),
+                producto=p.producto or "", es_personalizado=bool(p.es_personalizado),
+                descripcion=p.descripcion or "", cantidad=p.cantidad or 1,
+                cantidad_entregada=p.cantidad_entregada or 0, orden=0))
+            creadas += 1
+        db.commit()
+        if creadas:
+            print(f"[seed] Taller: {creadas} pedidos migrados a líneas.")
+    except Exception as e:
+        db.rollback(); print(f"[seed] Error backfill pedido items: {e}")
+    finally:
+        db.close()
+
+_backfill_pedido_items()
 
 
 def _seed_user_admin():

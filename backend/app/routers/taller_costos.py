@@ -661,15 +661,16 @@ def compra_placas(user: User = Depends(get_current_user), db: Session = Depends(
 
     need: dict = {}   # material_id -> m² con merma
     for ped in db.query(TallerPedido).filter(TallerPedido.estado.in_(ACTIVOS)).all():
-        pid = getattr(ped, "producto_id", None)
-        if not pid or pid not in prod_by_id:
-            continue
-        pend = max(0, (ped.cantidad or 0) - (ped.cantidad_entregada or 0))
-        if pend <= 0:
-            continue
-        calc = calc_producto(prod_by_id[pid], mats, herr, params, items=rmap.get(pid, []))
-        for mid, m2 in (calc.get("por_material") or {}).items():
-            need[mid] = need.get(mid, 0.0) + m2 * pend
+        for it in (ped.items or []):
+            pid = it.producto_id
+            if not pid or pid not in prod_by_id:
+                continue
+            pend = max(0, (it.cantidad or 0) - (it.cantidad_entregada or 0))
+            if pend <= 0:
+                continue
+            calc = calc_producto(prod_by_id[pid], mats, herr, params, items=rmap.get(pid, []))
+            for mid, m2 in (calc.get("por_material") or {}).items():
+                need[mid] = need.get(mid, 0.0) + m2 * pend
 
     out = []
     total_costo = 0.0

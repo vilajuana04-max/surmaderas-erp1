@@ -34,10 +34,14 @@ const ESTADOS_FILTRO: [string, string][] = [
 ]
 
 interface Costos { producto: string; codigo: string; costo_unitario: number; precio_unitario: number; costo_total: number; venta_total: number; ganancia: number; m2_total: number; horas_total: number; fecha_estimada: string }
+interface PedItem {
+  id: number; producto_id: number | null; producto: string; es_personalizado: boolean
+  descripcion: string; cantidad: number; cantidad_entregada: number; cantidad_pendiente: number
+}
 interface Ped {
-  id: number; numero: string; branch: string; producto_id?: number | null; producto: string; es_personalizado: boolean; costos?: Costos | null
-  cantidad: number; cantidad_entregada: number; cantidad_pendiente: number
-  descripcion: string; aclaraciones: string; fecha_entrega: string; estado: string
+  id: number; numero: string; branch: string; producto: string; es_personalizado: boolean; costos?: Costos | null
+  cantidad: number; cantidad_entregada: number; cantidad_pendiente: number; items_count?: number; items?: PedItem[]
+  aclaraciones: string; fecha_entrega: string; estado: string
   created_at: string; alerta: string; dias_habiles: number | null; imagenes_count: number
   imagenes?: { id: number; filename: string; content_type: string }[]
 }
@@ -49,16 +53,8 @@ const money = (n: number | null | undefined) => n == null ? '—' : '$' + Math.r
 const ddmm = (f: string) => !f ? '—' : f.split(' ')[0].split('-').reverse().slice(0, 2).join('/')
 const fmtDate = (f: string) => !f ? '—' : f.split(' ')[0].split('-').reverse().join('/')
 
-// Abre un PDF generado por el backend (auth con Bearer → blob en pestaña nueva)
-async function openPdf(path: string) {
-  try {
-    const r = await fetch(`${API}${path}`, { headers: { Authorization: `Bearer ${tok()}` } })
-    if (!r.ok) throw new Error('No se pudo generar el PDF')
-    const url = URL.createObjectURL(await r.blob())
-    window.open(url, '_blank')
-    setTimeout(() => URL.revokeObjectURL(url), 60000)
-  } catch (e: any) { alert(e?.message || 'Error al generar el PDF') }
-}
+// Abre un PDF generado por el backend (usa el helper del cliente API)
+const openPdf = (path: string) => api.openPdf(path).catch((e: any) => alert(e?.message || 'Error al generar el PDF'))
 
 // ── Imagen con token (blob) ────────────────────────────────────────
 function AuthImg({ id, className, onClick }: { id: number; className?: string; onClick?: () => void }) {
@@ -134,7 +130,7 @@ export default function Taller() {
               <button key={p.id} onClick={() => setSel(p.id)} className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-amber-50/40">
                 <span className="w-2 h-2 rounded-full" style={{ background: ALERTA[p.alerta]?.dot }} />
                 <span className="font-mono text-[12px] font-bold">{p.numero}</span>
-                <span className="text-sm flex-1 truncate">{p.producto || p.descripcion || '—'}</span>
+                <span className="text-sm flex-1 truncate">{p.producto || '—'}</span>
                 <span className="text-[12px] text-gray-500 whitespace-nowrap">{fmtDate(p.fecha_entrega)}</span>
                 {badge(ALERTA[p.alerta])}
               </button>
@@ -206,7 +202,7 @@ function PedCard({ p, onClick }: { p: Ped; onClick: () => void }) {
           {badge(EST[p.estado])}
         </div>
         <div className="font-semibold mt-1 truncate">{p.producto || 'Pedido'}</div>
-        <div className="text-[13px] text-gray-500 line-clamp-2">{p.descripcion || '—'}</div>
+        <div className="text-[13px] text-gray-500 line-clamp-2">{(p.items_count ?? 0) > 1 ? `${p.items_count} productos` : 'Pedido de taller'}</div>
         <div className="flex items-center gap-2 mt-2 text-[12px] text-gray-500">
           <span>{p.cantidad} u.</span>
           <span>· {branchLabel(p.branch as any)}</span>
@@ -226,44 +222,57 @@ function PedCard({ p, onClick }: { p: Ped; onClick: () => void }) {
 }
 
 // ════════════════ FORM NUEVO/EDITAR ════════════════
+type Linea = { id: number | null; producto_id: number | null; producto: string; prodInput: string; es_personalizado: boolean; cantidad: number; descripcion: string }
+
 function PedidoForm({ ped, onClose, onDone }: { ped?: Ped; onClose: () => void; onDone: (id: number) => void }) {
   const { branch } = useBranch()
   const [f, setF] = useState<any>({
     branch: ped?.branch || branch,
-    producto_id: ped?.producto_id || null,
-    producto: ped?.producto || '',
-    es_personalizado: ped ? ped.es_personalizado : true,
-    cantidad: ped?.cantidad || 1,
-    descripcion: ped?.descripcion || '',
     aclaraciones: ped?.aclaraciones || '',
     fecha_entrega: ped?.fecha_entrega ? ped.fecha_entrega.split(' ')[0] : '',
   })
+  const emptyLinea = (): Linea => ({ id: null, producto_id: null, producto: '', prodInput: '', es_personalizado: true, cantidad: 1, descripcion: '' })
+  const [lineas, setLineas] = useState<Linea[]>(() =>
+    (ped?.items && ped.items.length)
+      ? ped.items.map(it => ({ id: it.id, producto_id: it.producto_id ?? null, producto: it.producto, prodInput: '', es_personalizado: it.es_personalizado, cantidad: it.cantidad, descripcion: it.descripcion || '' }))
+      : [emptyLinea()])
   const [catal, setCatal] = useState<{ id: number; codigo: string; nombre: string; precio_sugerido: number }[]>([])
-  useEffect(() => { api.get<any[]>('/taller/productos').then(setCatal).catch(() => {}) }, [])
   const prodKey = (p: { codigo: string; nombre: string }) => `${p.codigo ? p.codigo + ' — ' : ''}${p.nombre}`
-  const [prodInput, setProdInput] = useState(() => {
-    if (ped?.producto_id) { return '' }  // se completa cuando llega el catálogo
-    return ped?.producto || ''
-  })
-  useEffect(() => { if (f.producto_id && catal.length) { const m = catal.find(c => c.id === f.producto_id); if (m) setProdInput(prodKey(m)) } }, [catal])
-  const chosen = catal.find(c => c.id === f.producto_id)
-  const onProd = (v: string) => {
-    setProdInput(v)
+  useEffect(() => {
+    api.get<any[]>('/taller/productos').then(cat => {
+      setCatal(cat)
+      // completar el texto visible de las líneas que vienen del catálogo
+      setLineas(ls => ls.map(l => {
+        if (l.producto_id) { const m = cat.find(c => c.id === l.producto_id); if (m) return { ...l, prodInput: prodKey(m) } }
+        return l.prodInput ? l : { ...l, prodInput: l.producto }
+      }))
+    }).catch(() => {})
+  }, [])
+
+  const setLinea = (i: number, patch: Partial<Linea>) => setLineas(ls => ls.map((l, idx) => idx === i ? { ...l, ...patch } : l))
+  const addLinea = () => setLineas(ls => [...ls, emptyLinea()])
+  const delLinea = (i: number) => setLineas(ls => ls.length > 1 ? ls.filter((_, idx) => idx !== i) : ls)
+  const onProd = (i: number, v: string) => {
     const m = catal.find(c => prodKey(c) === v)
-    if (m) setF((o: any) => ({ ...o, producto_id: m.id, producto: m.nombre, es_personalizado: false }))
-    else setF((o: any) => ({ ...o, producto_id: null, producto: v }))
+    if (m) setLinea(i, { prodInput: v, producto_id: m.id, producto: m.nombre, es_personalizado: false })
+    else setLinea(i, { prodInput: v, producto_id: null, producto: v })
   }
   const [files, setFiles] = useState<File[]>([])
   const [busy, setBusy] = useState(false)
   const set = (k: string, v: any) => setF((p: any) => ({ ...p, [k]: v }))
   const go = async () => {
-    if (!f.producto.trim() && !f.descripcion.trim()) { alert('Indicá el producto o una descripción.'); return }
+    const items = lineas.filter(l => l.producto.trim() || l.producto_id)
+    if (!items.length) { alert('Agregá al menos un producto.'); return }
     if (!f.fecha_entrega) { alert('Indicá la fecha de entrega.'); return }
     setBusy(true)
     try {
+      const body = {
+        branch: f.branch, aclaraciones: f.aclaraciones, fecha_entrega: f.fecha_entrega,
+        items: items.map(l => ({ id: l.id ?? undefined, producto_id: l.producto_id, producto: l.producto, es_personalizado: l.es_personalizado, cantidad: Math.max(1, Number(l.cantidad) || 1), descripcion: l.descripcion })),
+      }
       const saved: Ped = ped
-        ? await api.put(`/taller/pedidos/${ped.id}`, f)
-        : await api.post('/taller/pedidos', f)
+        ? await api.put(`/taller/pedidos/${ped.id}`, body)
+        : await api.post('/taller/pedidos', body)
       for (const file of files) { try { await uploadImg(saved.id, file) } catch (e: any) { alert(e?.message) } }
       onDone(saved.id)
     } catch (e: any) { alert(e?.message || 'Error'); setBusy(false) }
@@ -272,27 +281,43 @@ function PedidoForm({ ped, onClose, onDone }: { ped?: Ped; onClose: () => void; 
     <Overlay onClose={onClose} narrow>
       <div className="p-5">
         <h3 className="font-bold text-lg mb-3">{ped ? `Editar ${ped.numero}` : 'Nuevo pedido'}</h3>
+
+        <div className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-1.5">Productos del pedido</div>
+        <div className="flex flex-col gap-2 mb-2">
+          {lineas.map((l, i) => {
+            const chosen = catal.find(c => c.id === l.producto_id)
+            return (
+              <div key={i} className="border rounded-xl p-2.5">
+                <div className="flex gap-2 items-start">
+                  <div className="flex-1 min-w-0">
+                    <input list="sm-catalogo" value={l.prodInput} onChange={e => onProd(i, e.target.value)}
+                      placeholder="Producto del catálogo o personalizado…" className={INP} />
+                  </div>
+                  <input type="number" min={1} value={l.cantidad} onChange={e => setLinea(i, { cantidad: Number(e.target.value) })}
+                    className="w-20 border rounded-lg px-2 py-2 text-sm text-right" title="Cantidad" />
+                  <button onClick={() => delLinea(i)} disabled={lineas.length <= 1}
+                    className="p-2 text-gray-300 hover:text-red-500 disabled:opacity-30" title="Quitar producto"><Trash2 size={16} /></button>
+                </div>
+                <input value={l.descripcion} onChange={e => setLinea(i, { descripcion: e.target.value })}
+                  placeholder="Detalle / medidas de este producto (opcional)" className={INP + ' mt-2 text-[13px]'} />
+                {chosen
+                  ? <div className="text-[11px] text-gray-500 mt-1">Catálogo · {'$' + Math.round(chosen.precio_sugerido).toLocaleString('es-AR')} c/u</div>
+                  : l.producto.trim() ? <div className="text-[11px] text-amber-600 mt-1">Personalizado (fuera del catálogo)</div> : null}
+              </div>
+            )
+          })}
+        </div>
+        <datalist id="sm-catalogo">{catal.map(c => <option key={c.id} value={prodKey(c)} />)}</datalist>
+        <button onClick={addLinea} className="mb-4 flex items-center gap-1 text-[13px] font-semibold px-3 py-1.5 rounded-lg border hover:bg-amber-50/50" style={{ color: CORAL, borderColor: CORAL }}><Plus size={14} /> Agregar producto</button>
+
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Producto (del catálogo o escribí uno personalizado)" full>
-            <input list="sm-catalogo" value={prodInput} onChange={e => onProd(e.target.value)}
-              placeholder="Buscá un producto o escribí uno nuevo…" className={INP} />
-            <datalist id="sm-catalogo">
-              {catal.map(c => <option key={c.id} value={prodKey(c)} />)}
-            </datalist>
-            {chosen && <div className="text-[12px] text-gray-500 mt-1">Catálogo · precio sugerido <b style={{ color: CORAL }}>{'$' + Math.round(chosen.precio_sugerido).toLocaleString('es-AR')}</b> c/u — al guardar se calculan costo y ganancia del pedido.</div>}
-          </Field>
-          <Field label="Cantidad"><input type="number" min={1} value={f.cantidad} onChange={e => set('cantidad', Number(e.target.value))} className={INP} /></Field>
           <Field label="Sucursal">
             <select value={f.branch} onChange={e => set('branch', e.target.value)} className={INP}>
               <option value="luro">Luro</option><option value="independencia">Independencia</option>
             </select>
           </Field>
-          <Field label="Fecha de entrega" full><input type="date" value={f.fecha_entrega} onChange={e => set('fecha_entrega', e.target.value)} className={INP} /></Field>
-          <Field label="Descripción del pedido" full><textarea value={f.descripcion} onChange={e => set('descripcion', e.target.value)} rows={3} placeholder="Medidas, materiales, detalles…" className={INP} /></Field>
-          <Field label="Aclaraciones" full><textarea value={f.aclaraciones} onChange={e => set('aclaraciones', e.target.value)} rows={2} placeholder="Terminación, confirmaciones, etc." className={INP} /></Field>
-          <label className="col-span-2 flex items-center gap-2 text-[13px]">
-            <input type="checkbox" checked={f.es_personalizado} onChange={e => set('es_personalizado', e.target.checked)} /> Producto personalizado
-          </label>
+          <Field label="Fecha de entrega"><input type="date" value={f.fecha_entrega} onChange={e => set('fecha_entrega', e.target.value)} className={INP} /></Field>
+          <Field label="Aclaraciones del pedido" full><textarea value={f.aclaraciones} onChange={e => set('aclaraciones', e.target.value)} rows={2} placeholder="Terminación, confirmaciones, etc." className={INP} /></Field>
           <div className="col-span-2">
             <label className="text-[13px] font-semibold text-gray-700 block mb-1.5">Fotos de referencia</label>
             <label className="inline-flex items-center gap-2 text-sm font-semibold px-3 py-2 rounded-lg border cursor-pointer hover:bg-gray-50">
@@ -327,8 +352,11 @@ function DetalleModal({ id, canEdit, onClose, onChanged }: { id: number; canEdit
   const [busy, setBusy] = useState(false)
   const [editing, setEditing] = useState(false)
   const [viewImg, setViewImg] = useState<number | null>(null)
-  const [entrega, setEntrega] = useState('')
-  const load = () => api.get<Ped>(`/taller/pedidos/${id}`).then(p => { setP(p); setEntrega(String(p.cantidad_entregada)) }).catch(() => {})
+  const [entregas, setEntregas] = useState<Record<number, string>>({})
+  const load = () => api.get<Ped>(`/taller/pedidos/${id}`).then(p => {
+    setP(p)
+    setEntregas(Object.fromEntries((p.items || []).map(it => [it.id, String(it.cantidad_entregada)])))
+  }).catch(() => {})
   useEffect(() => { load() }, [id])
   if (!p) return <Overlay onClose={onClose}><div className="p-10 text-center text-gray-400">Cargando…</div></Overlay>
   if (editing) return <PedidoForm ped={p} onClose={() => setEditing(false)} onDone={() => { setEditing(false); load(); onChanged() }} />
@@ -345,21 +373,50 @@ function DetalleModal({ id, canEdit, onClose, onChanged }: { id: number; canEdit
       <div className="p-5 grid md:grid-cols-2 gap-5">
         <div>
           <div className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2">Pedido</div>
-          <Row k="Producto" v={p.producto} />
-          <Row k="Cantidad" v={`${p.cantidad} u.${p.cantidad_entregada ? ` · entregadas ${p.cantidad_entregada}` : ''}`} />
           <Row k="Sucursal" v={branchLabel(p.branch as any)} />
-          <Row k="Personalizado" v={p.es_personalizado ? 'Sí' : 'No'} />
           <Row k="Fecha de entrega" v={fmtDate(p.fecha_entrega)} />
           <Row k="Creado" v={fmtDate(p.created_at)} />
+          <Row k="Total" v={`${p.cantidad} u. · entregadas ${p.cantidad_entregada}`} />
         </div>
         <div>
-          <div className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2">Detalle</div>
-          <div className="text-[13px] whitespace-pre-wrap mb-3">{p.descripcion || '—'}</div>
-          {p.aclaraciones ? (<><div className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-1">Aclaraciones</div><div className="text-[13px] whitespace-pre-wrap">{p.aclaraciones}</div></>) : null}
+          <div className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2">Productos ({p.items_count ?? (p.items || []).length}) · entrega parcial</div>
+          <div className="flex flex-col gap-2">
+            {(p.items || []).map(it => {
+              const canDeliver = canEdit && p.estado !== 'cancelado'
+              return (
+                <div key={it.id} className="border rounded-lg px-3 py-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-[13px] font-semibold truncate">{it.producto || '—'}{it.es_personalizado && <span className="ml-1 text-[10px] text-amber-600">(pers.)</span>}</div>
+                      {it.descripcion && <div className="text-[11px] text-gray-500 truncate">{it.descripcion}</div>}
+                    </div>
+                    <span className="text-[12px] whitespace-nowrap text-gray-500">{it.cantidad_entregada}/{it.cantidad} u.</span>
+                  </div>
+                  {canDeliver && (
+                    <div className="flex items-center gap-1.5 mt-1.5">
+                      <span className="text-[11px] text-gray-400">Entregadas</span>
+                      <input type="number" min={0} max={it.cantidad} value={entregas[it.id] ?? ''} onChange={e => setEntregas(s => ({ ...s, [it.id]: e.target.value }))}
+                        className="w-16 border rounded-lg px-2 py-1 text-[13px]" />
+                      <button onClick={() => act(() => api.post(`/taller/pedidos/${p.id}/entrega`, { item_id: it.id, cantidad_entregada: Number(entregas[it.id] ?? 0) }))}
+                        className="text-[12px] font-semibold px-2 py-1 rounded-lg border hover:bg-gray-50 flex items-center gap-1"><Check size={13} /> Registrar</button>
+                      {it.cantidad_entregada < it.cantidad && <button onClick={() => act(() => api.post(`/taller/pedidos/${p.id}/entrega`, { item_id: it.id, cantidad_entregada: it.cantidad }))}
+                        className="text-[11px] text-gray-400 hover:text-gray-700">todo</button>}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
         </div>
+        {p.aclaraciones ? (
+          <div className="md:col-span-2">
+            <div className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-1">Aclaraciones</div>
+            <div className="text-[13px] whitespace-pre-wrap">{p.aclaraciones}</div>
+          </div>
+        ) : null}
         {p.costos && (
           <div className="md:col-span-2 rounded-lg border p-3" style={{ background: '#FBF7F2', borderColor: '#EADFD3' }}>
-            <div className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2">Costos (producto del catálogo: {p.costos.producto})</div>
+            <div className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2">Costos del pedido ({p.costos.producto})</div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-1 gap-x-4 text-[13px]">
               <div><span className="text-gray-400">Costo u.</span> <b>{money(p.costos.costo_unitario)}</b></div>
               <div><span className="text-gray-400">Precio u.</span> <b style={{ color: CORAL }}>{money(p.costos.precio_unitario)}</b></div>
@@ -400,11 +457,7 @@ function DetalleModal({ id, canEdit, onClose, onChanged }: { id: number; canEdit
       </div>
       {canEdit && p.estado !== 'cancelado' && p.estado !== 'entregado' && (
         <div className="px-5 py-3 border-t flex flex-wrap gap-2 items-center justify-end sticky bottom-0 bg-white">
-          <div className="flex items-center gap-1.5 mr-auto">
-            <span className="text-[12px] text-gray-500">Entregadas:</span>
-            <input type="number" min={0} max={p.cantidad} value={entrega} onChange={e => setEntrega(e.target.value)} className="w-20 border rounded-lg px-2 py-1.5 text-sm" />
-            <BtnGhost onClick={() => act(() => api.post(`/taller/pedidos/${p.id}/entrega`, { cantidad_entregada: Number(entrega) }))}><Check size={14} /> Registrar</BtnGhost>
-          </div>
+          <span className="text-[12px] text-gray-400 mr-auto">La entrega parcial se registra en cada producto ↑</span>
           <BtnGhost onClick={() => act(() => api.post(`/taller/pedidos/${p.id}/entrega`, { estado: 'cancelado' }))}>Cancelar pedido</BtnGhost>
           <BtnGhost onClick={() => setEditing(true)}><Pencil size={14} /> Editar</BtnGhost>
           <BtnPrimary disabled={busy} onClick={() => act(() => api.post(`/taller/pedidos/${p.id}/entrega`, { estado: 'entregado' }))}><PackageCheck size={14} /> Marcar entregado</BtnPrimary>

@@ -30,6 +30,26 @@ class TallerPedido(Base):
     created_at  = Column(DateTime(timezone=True), server_default=func.now())
 
     imagenes = relationship("TallerImagen", back_populates="pedido", cascade="all, delete-orphan")
+    items = relationship("TallerPedidoItem", back_populates="pedido",
+                         cascade="all, delete-orphan", order_by="TallerPedidoItem.orden")
+
+
+class TallerPedidoItem(Base):
+    """Un producto dentro de un pedido. Un pedido puede tener muchos productos,
+    cada uno con su cantidad y su cantidad entregada (entrega parcial por producto)."""
+    __tablename__ = "taller_pedido_items"
+
+    id                 = Column(Integer, primary_key=True, index=True)
+    pedido_id          = Column(Integer, ForeignKey("taller_pedidos.id", ondelete="CASCADE"), nullable=False, index=True)
+    producto_id        = Column(Integer, nullable=True, index=True)   # producto del catálogo (opcional)
+    producto           = Column(String(240), default="")
+    es_personalizado   = Column(Boolean, default=False)
+    descripcion        = Column(Text, default="")
+    cantidad           = Column(Integer, default=1)
+    cantidad_entregada = Column(Integer, default=0)
+    orden              = Column(Integer, default=0)
+
+    pedido = relationship("TallerPedido", back_populates="items")
 
 
 class TallerImagen(Base):

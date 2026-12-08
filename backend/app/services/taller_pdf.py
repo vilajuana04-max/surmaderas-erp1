@@ -97,25 +97,26 @@ def _render(body_html: str) -> bytes:
 #  REMITO DE ENTREGA  (sin precios, sin fotos)
 # ─────────────────────────────────────────────────────────────
 def remito_pdf(ped: dict) -> bytes:
-    entregada = ped.get("cantidad_entregada") or ped.get("cantidad") or 0
     meta = f"""
     <table class="meta">
       <tr><td class="k">Pedido</td><td>{_esc(ped.get('numero'))}</td>
           <td class="k">Sucursal</td><td>{_esc(_branch_label(ped.get('branch')))}</td></tr>
       <tr><td class="k">Fecha de entrega</td><td>{_esc(ped.get('fecha_entrega') or '—')}</td>
-          <td class="k">Estado</td><td>{_esc((ped.get('estado') or '').capitalize())}</td></tr>
+          <td class="k">Estado</td><td>{_esc((ped.get('estado') or '').replace('_', ' ').capitalize())}</td></tr>
     </table>
     """
-    rows = f"""
-      <tr>
-        <td class="right">{int(entregada)}</td>
-        <td>{_esc(ped.get('producto') or '—')}</td>
-        <td>{_esc(ped.get('descripcion') or '')}</td>
-      </tr>
-    """
+    items = ped.get("items") or []
+    if not items:
+        items = [{"producto": ped.get("producto") or "—", "cantidad_entregada": ped.get("cantidad_entregada") or ped.get("cantidad") or 0, "descripcion": ped.get("descripcion") or ""}]
+    rows = "".join(
+        f"<tr><td class='right'>{int(it.get('cantidad_entregada') or 0)}</td>"
+        f"<td>{_esc(it.get('producto') or '—')}</td>"
+        f"<td>{_esc(it.get('descripcion') or '')}</td></tr>"
+        for it in items
+    )
     tabla = f"""
     <table class="items">
-      <thead><tr><th style="width:14%">Cant.</th><th style="width:48%">Producto</th><th>Detalle</th></tr></thead>
+      <thead><tr><th style="width:14%">Entreg.</th><th style="width:50%">Producto</th><th>Detalle</th></tr></thead>
       <tbody>{rows}</tbody>
     </table>
     """
@@ -129,35 +130,41 @@ def remito_pdf(ped: dict) -> bytes:
 # ─────────────────────────────────────────────────────────────
 #  ORDEN DE PRODUCCIÓN  (receta + fotos de referencia)
 # ─────────────────────────────────────────────────────────────
-def orden_pdf(ped: dict, receta: list, fotos: list) -> bytes:
+def orden_pdf(ped: dict, bloques: list, fotos: list) -> bytes:
     meta = f"""
     <table class="meta">
       <tr><td class="k">Pedido</td><td>{_esc(ped.get('numero'))}</td>
           <td class="k">Sucursal</td><td>{_esc(_branch_label(ped.get('branch')))}</td></tr>
-      <tr><td class="k">Producto</td><td>{_esc(ped.get('producto') or '—')}</td>
-          <td class="k">Cantidad</td><td>{int(ped.get('cantidad') or 0)}</td></tr>
-      <tr><td class="k">Fecha de entrega</td><td>{_esc(ped.get('fecha_entrega') or '—')}</td>
-          <td class="k">Horas MO</td><td>{_esc(ped.get('horas_mo') if ped.get('horas_mo') is not None else '—')}</td></tr>
+      <tr><td class="k">Productos</td><td>{len(bloques)}</td>
+          <td class="k">Fecha de entrega</td><td>{_esc(ped.get('fecha_entrega') or '—')}</td></tr>
     </table>
     """
-    if receta:
-        filas = "".join(
-            f"<tr><td>{_esc(c.get('tipo','').capitalize())}</td><td>{_esc(c.get('nombre'))}</td>"
-            f"<td class='right'>{_esc(c.get('cantidad'))}</td><td>{_esc(c.get('unidad'))}</td></tr>"
-            for c in receta
-        )
-        tabla = f"""
-        <h3 class="sec">Materiales e insumos (por unidad)</h3>
-        <table class="items">
-          <thead><tr><th style="width:20%">Tipo</th><th>Componente</th><th class="right" style="width:18%">Cant.</th><th style="width:16%">Unidad</th></tr></thead>
-          <tbody>{filas}</tbody>
-        </table>
-        """
-    else:
-        tabla = "<h3 class='sec'>Materiales e insumos</h3><div class='notas'>Producto sin receta cargada en el catálogo.</div>"
+    tabla = ""
+    for b in bloques:
+        horas = b.get("horas_mo")
+        cab = (f"<h3 class='sec'>{_esc(b.get('producto') or '—')} — {int(b.get('cantidad') or 0)} u."
+               f"{(' · ' + str(horas) + ' h MO') if horas is not None else ''}</h3>")
+        if b.get("descripcion"):
+            cab += f"<div class='notas'>{_esc(b.get('descripcion'))}</div>"
+        receta = b.get("receta") or []
+        if receta:
+            filas = "".join(
+                f"<tr><td>{_esc(c.get('tipo','').capitalize())}</td><td>{_esc(c.get('nombre'))}</td>"
+                f"<td class='right'>{_esc(c.get('cantidad'))}</td><td>{_esc(c.get('unidad'))}</td></tr>"
+                for c in receta
+            )
+            cab += f"""
+            <table class="items">
+              <thead><tr><th style="width:20%">Tipo</th><th>Componente</th><th class="right" style="width:18%">Cant.</th><th style="width:16%">Unidad</th></tr></thead>
+              <tbody>{filas}</tbody>
+            </table>
+            """
+        else:
+            cab += "<div class='notas'>Producto personalizado o sin receta cargada en el catálogo.</div>"
+        tabla += cab
 
-    desc = f"<div class='notas'><b>Descripción:</b> {_esc(ped.get('descripcion'))}</div>" if ped.get("descripcion") else ""
-    acl = f"<div class='notas'><b>Aclaraciones:</b> {_esc(ped.get('aclaraciones'))}</div>" if ped.get("aclaraciones") else ""
+    desc = ""
+    acl = f"<div class='notas'><b>Aclaraciones del pedido:</b> {_esc(ped.get('aclaraciones'))}</div>" if ped.get("aclaraciones") else ""
 
     fotos_html = ""
     if fotos:

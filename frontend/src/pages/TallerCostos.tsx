@@ -8,15 +8,7 @@ const tok = () => localStorage.getItem('erp_token') || ''
 const $ = (n: number | null | undefined) => n == null ? '—' : '$' + Math.round(n).toLocaleString('es-AR')
 const INP = 'w-full border rounded-lg px-3 py-2 text-sm'
 
-async function openPdf(path: string) {
-  try {
-    const r = await fetch(`${API}${path}`, { headers: { Authorization: `Bearer ${tok()}` } })
-    if (!r.ok) throw new Error('No se pudo generar el PDF')
-    const url = URL.createObjectURL(await r.blob())
-    window.open(url, '_blank')
-    setTimeout(() => URL.revokeObjectURL(url), 60000)
-  } catch (e: any) { alert(e?.message || 'Error al generar el PDF') }
-}
+const openPdf = (path: string) => api.openPdf(path).catch((e: any) => alert(e?.message || 'Error al generar el PDF'))
 
 interface Mat { id: number; nombre: string; codigo_sistema: string; ancho_cm: number | null; alto_cm: number | null; costo_placa: number | null; m2_placa: number | null; costo_m2: number | null; actualizado: string; activo: boolean }
 interface Herr { id: number; nombre: string; unidad: string; costo_unitario: number | null; actualizado: string; activo: boolean }

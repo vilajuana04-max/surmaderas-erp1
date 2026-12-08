@@ -103,4 +103,28 @@ export const api = {
     a.href = link; a.download = filename; a.click()
     URL.revokeObjectURL(link)
   },
+
+  // Abre un PDF del backend en una pestaña nueva (mismo fetch robusto que api.pdf)
+  openPdf: async (path: string) => {
+    const url = `${BASE}${path}`
+    let res: Response
+    try {
+      res = await fetch(url, { headers: { ...authHeaders() } })
+    } catch (e: unknown) {
+      const detail = e instanceof Error ? e.message : String(e)
+      throw new Error(`No se pudo conectar con el servidor (${detail}). URL: ${url}`)
+    }
+    if (!res.ok) {
+      const text = await res.text().catch(() => res.statusText)
+      throw new Error(`Error del servidor (${res.status}): ${text.slice(0, 400)}`)
+    }
+    const contentType = res.headers.get('content-type') ?? ''
+    if (!contentType.includes('pdf')) {
+      const text = await res.text().catch(() => '')
+      throw new Error(`El servidor no devolvió un PDF (${contentType}): ${text.slice(0, 300)}`)
+    }
+    const link = URL.createObjectURL(await res.blob())
+    window.open(link, '_blank')
+    setTimeout(() => URL.revokeObjectURL(link), 60000)
+  },
 }

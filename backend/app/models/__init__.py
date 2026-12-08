@@ -24,7 +24,7 @@ from .fichaje import FichajeEmpleado, Fichaje, FichajeFeriado
 from .atriles import (
     AtrilSolicitud, AtrilBloqueo, AtrilConfig, AtrilAudit,
 )
-from .taller import TallerPedido, TallerImagen, TallerConfig
+from .taller import TallerPedido, TallerPedidoItem, TallerImagen, TallerConfig
 from .taller_costos import TallerMaterial, TallerHerraje, TallerProducto, TallerRecetaItem
 
 __all__ = [
@@ -52,6 +52,6 @@ __all__ = [
     "CouponCampaign", "CampaignResponse",
     "FichajeEmpleado", "Fichaje", "FichajeFeriado",
     "AtrilSolicitud", "AtrilBloqueo", "AtrilConfig", "AtrilAudit",
-    "TallerPedido", "TallerImagen", "TallerConfig",
+    "TallerPedido", "TallerPedidoItem", "TallerImagen", "TallerConfig",
     "TallerMaterial", "TallerHerraje", "TallerProducto", "TallerRecetaItem",
 ]

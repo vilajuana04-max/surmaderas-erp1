@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.auth import get_current_user
 from app.models.users import User
-from app.models.taller import TallerPedido, TallerImagen, TallerConfig
+from app.models.taller import TallerPedido, TallerPedidoItem, TallerImagen, TallerConfig
 from app.permissions import effective_permissions, LEVEL_RANK
 
 router = APIRouter(prefix="/taller", tags=["taller"])
@@ -164,15 +164,41 @@ def _iso(dt) -> str:
         return str(dt)
 
 
+def _item_dict(it) -> dict:
+    cant = it.cantidad or 0
+    ent = min(it.cantidad_entregada or 0, cant)
+    return {
+        "id": it.id, "producto_id": it.producto_id, "producto": it.producto or "",
+        "es_personalizado": bool(it.es_personalizado), "descripcion": it.descripcion or "",
+        "cantidad": cant, "cantidad_entregada": ent, "cantidad_pendiente": max(0, cant - ent),
+    }
+
+
+def _ped_summary(items) -> str:
+    """Texto resumen de los productos del pedido (para listado/búsqueda)."""
+    nombres = [it.producto for it in items if it.producto]
+    if not nombres:
+        return ""
+    if len(nombres) == 1:
+        return nombres[0][:200]
+    return (f"{nombres[0]} +{len(nombres) - 1} más")[:200]
+
+
 def _ped_dict(p: TallerPedido, cfg: dict, hoy: date, full: bool = False) -> dict:
     al = _alerta(p, cfg, hoy)
+    items = list(p.items or [])
+    cant_tot = sum(it.cantidad or 0 for it in items)
+    ent_tot = sum(min(it.cantidad_entregada or 0, it.cantidad or 0) for it in items)
     d = {
         "id": p.id, "numero": p.numero, "branch": p.branch or "luro",
-        "producto_id": getattr(p, "producto_id", None),
-        "producto": p.producto or "", "es_personalizado": bool(p.es_personalizado),
-        "cantidad": p.cantidad or 0, "cantidad_entregada": p.cantidad_entregada or 0,
-        "cantidad_pendiente": max(0, (p.cantidad or 0) - (p.cantidad_entregada or 0)),
-        "descripcion": p.descripcion or "", "aclaraciones": p.aclaraciones or "",
+        "producto": p.producto or _ped_summary(items),
+        "es_personalizado": any(it.es_personalizado for it in items) if items else bool(p.es_personalizado),
+        "cantidad": cant_tot or (p.cantidad or 0),
+        "cantidad_entregada": ent_tot,
+        "cantidad_pendiente": max(0, (cant_tot or (p.cantidad or 0)) - ent_tot),
+        "items_count": len(items),
+        "items": [_item_dict(it) for it in items],
+        "aclaraciones": p.aclaraciones or "",
         "fecha_entrega": _iso(p.fecha_entrega), "estado": p.estado,
         "created_at": _iso(p.created_at),
         "alerta": al["alerta"], "dias_habiles": al["dias_habiles"],
@@ -183,19 +209,79 @@ def _ped_dict(p: TallerPedido, cfg: dict, hoy: date, full: bool = False) -> dict
     return d
 
 
+def _recompute_pedido(p: TallerPedido):
+    """Recalcula agregados (producto/cantidad/entregada) y estado desde las líneas."""
+    items = list(p.items or [])
+    tot = sum(it.cantidad or 0 for it in items)
+    ent = sum(min(it.cantidad_entregada or 0, it.cantidad or 0) for it in items)
+    p.producto = _ped_summary(items)
+    p.cantidad = tot or (p.cantidad or 0)
+    p.cantidad_entregada = ent
+    p.es_personalizado = any(it.es_personalizado for it in items) if items else bool(p.es_personalizado)
+    if p.estado == "cancelado":
+        return
+    if tot > 0 and ent >= tot:
+        p.estado = "entregado"
+    elif ent > 0:
+        p.estado = "entregado_parcial"
+    elif p.estado not in ("pendiente", "en_produccion"):
+        p.estado = "pendiente"
+
+
 # ═══════════════════════════════════════════════════════════════════
 #  PEDIDOS
 # ═══════════════════════════════════════════════════════════════════
+class PedidoItemIn(BaseModel):
+    id: Optional[int] = None
+    producto_id: Optional[int] = None
+    producto: str = ""
+    es_personalizado: bool = False
+    descripcion: str = ""
+    cantidad: int = 1
+    cantidad_entregada: Optional[int] = None
+
+
 class PedidoIn(BaseModel):
     branch: str = "luro"
+    aclaraciones: str = ""
+    fecha_entrega: Optional[str] = ""
+    estado: Optional[str] = "pendiente"
+    items: Optional[List[PedidoItemIn]] = None
+    # Compatibilidad con la versión de un solo producto:
     producto_id: Optional[int] = None
     producto: str = ""
     es_personalizado: bool = True
     cantidad: int = 1
     descripcion: str = ""
-    aclaraciones: str = ""
-    fecha_entrega: Optional[str] = ""
-    estado: Optional[str] = "pendiente"
+
+
+def _items_from_body(body: PedidoIn) -> List[PedidoItemIn]:
+    if body.items is not None:
+        return [it for it in body.items if (it.producto or "").strip() or it.producto_id]
+    # fallback: un solo producto (payload viejo)
+    if (body.producto or "").strip() or body.producto_id:
+        return [PedidoItemIn(producto_id=body.producto_id, producto=body.producto,
+                             es_personalizado=body.es_personalizado, descripcion=body.descripcion,
+                             cantidad=body.cantidad)]
+    return []
+
+
+def _apply_items(p: TallerPedido, items_in: List[PedidoItemIn], db: Session):
+    """Reemplaza las líneas del pedido, preservando lo ya entregado por id de línea."""
+    prev = {it.id: it for it in (p.items or [])}
+    p.items.clear()
+    db.flush()
+    for i, itin in enumerate(items_in):
+        cant = max(1, int(itin.cantidad or 1))
+        ce = 0
+        if itin.id and itin.id in prev:
+            ce = prev[itin.id].cantidad_entregada or 0
+        if itin.cantidad_entregada is not None:
+            ce = int(itin.cantidad_entregada)
+        p.items.append(TallerPedidoItem(
+            producto_id=itin.producto_id, producto=(itin.producto or "").strip(),
+            es_personalizado=bool(itin.es_personalizado), descripcion=(itin.descripcion or "").strip(),
+            cantidad=cant, cantidad_entregada=max(0, min(ce, cant)), orden=i))
 
 
 @router.get("/pedidos")
@@ -232,12 +318,19 @@ def detalle_pedido(pid: int, user: User = Depends(get_current_user), db: Session
 
 
 def _ped_pdf_dict(p: TallerPedido) -> dict:
+    items = [{
+        "producto": it.producto or "", "cantidad": it.cantidad or 0,
+        "cantidad_entregada": min(it.cantidad_entregada or 0, it.cantidad or 0),
+        "descripcion": it.descripcion or "",
+    } for it in (p.items or [])]
     return {
         "numero": p.numero, "branch": p.branch or "luro",
-        "producto": p.producto or "", "cantidad": p.cantidad or 0,
-        "cantidad_entregada": p.cantidad_entregada or 0,
-        "descripcion": p.descripcion or "", "aclaraciones": p.aclaraciones or "",
+        "producto": p.producto or "",
+        "cantidad": sum(i["cantidad"] for i in items),
+        "cantidad_entregada": sum(i["cantidad_entregada"] for i in items),
+        "aclaraciones": p.aclaraciones or "",
         "fecha_entrega": _iso(p.fecha_entrega), "estado": p.estado or "",
+        "items": items,
     }
 
 
@@ -259,58 +352,75 @@ def orden_pedido(pid: int, user: User = Depends(get_current_user), db: Session =
     p = db.query(TallerPedido).filter(TallerPedido.id == pid).first()
     if not p:
         raise HTTPException(404, "Pedido no encontrado")
-    # Receta del producto del catálogo (si está ligado), con cantidades y unidades
-    receta = []
-    horas_mo = None
-    pidc = getattr(p, "producto_id", None)
-    if pidc:
-        from app.models.taller_costos import TallerProducto, TallerMaterial, TallerHerraje
-        prod = db.query(TallerProducto).filter(TallerProducto.id == pidc).first()
+    # Receta de cada producto del catálogo dentro del pedido
+    from app.models.taller_costos import TallerProducto, TallerMaterial, TallerHerraje
+    mats = {m.id: m for m in db.query(TallerMaterial).all()}
+    herr = {h.id: h for h in db.query(TallerHerraje).all()}
+    prod_by_id = {pr.id: pr for pr in db.query(TallerProducto).all()}
+    bloques = []
+    for it in (p.items or []):
+        receta = []
+        horas_mo = None
+        prod = prod_by_id.get(it.producto_id) if it.producto_id else None
         if prod:
             horas_mo = prod.horas_mo
-            mats = {m.id: m for m in db.query(TallerMaterial).all()}
-            herr = {h.id: h for h in db.query(TallerHerraje).all()}
-            for it in sorted(prod.receta or [], key=lambda x: x.orden or 0):
-                if it.tipo == "material" and it.material_id in mats:
-                    receta.append({"tipo": "material", "nombre": mats[it.material_id].nombre,
-                                   "cantidad": it.cantidad, "unidad": "m²"})
-                elif it.tipo == "herraje" and it.herraje_id in herr:
-                    receta.append({"tipo": "herraje", "nombre": herr[it.herraje_id].nombre,
-                                   "cantidad": it.cantidad, "unidad": (herr[it.herraje_id].unidad or "Unidad").strip()})
+            for r in sorted(prod.receta or [], key=lambda x: x.orden or 0):
+                if r.tipo == "material" and r.material_id in mats:
+                    receta.append({"tipo": "material", "nombre": mats[r.material_id].nombre,
+                                   "cantidad": r.cantidad, "unidad": "m²"})
+                elif r.tipo == "herraje" and r.herraje_id in herr:
+                    receta.append({"tipo": "herraje", "nombre": herr[r.herraje_id].nombre,
+                                   "cantidad": r.cantidad, "unidad": (herr[r.herraje_id].unidad or "Unidad").strip()})
+        bloques.append({"producto": it.producto or "", "cantidad": it.cantidad or 0,
+                        "descripcion": it.descripcion or "", "horas_mo": horas_mo, "receta": receta})
     fotos = [{"content_type": im.content_type, "file_data": im.file_data} for im in p.imagenes]
-    d = _ped_pdf_dict(p); d["horas_mo"] = horas_mo
     from app.services.taller_pdf import orden_pdf
-    pdf = orden_pdf(d, receta, fotos)
+    pdf = orden_pdf(_ped_pdf_dict(p), bloques, fotos)
     return Response(content=pdf, media_type="application/pdf",
                     headers={"Content-Disposition": f"inline; filename=orden-{p.numero}.pdf"})
 
 
 def _costos_pedido(p: TallerPedido, cfg: dict, db: Session) -> Optional[dict]:
-    """Costo/precio/ganancia/m²/horas del pedido, si está ligado a un producto del catálogo."""
-    pid = getattr(p, "producto_id", None)
-    if not pid:
-        return None
+    """Costo/precio/ganancia/m²/horas del pedido, sumando las líneas ligadas al catálogo."""
     from app.models.taller_costos import TallerMaterial, TallerHerraje, TallerProducto
     from app.services.taller_calc import calc_producto
-    prod = db.query(TallerProducto).filter(TallerProducto.id == pid).first()
-    if not prod:
-        return None
     mats = {m.id: m for m in db.query(TallerMaterial).all()}
     herr = {h.id: h for h in db.query(TallerHerraje).all()}
-    c = calc_producto(prod, mats, herr, cfg)
-    cant = p.cantidad or 0
-    # fecha estimada = creación + plazo estándar (días hábiles)
+    prod_by_id = {pr.id: pr for pr in db.query(TallerProducto).all()}
+
+    # sumar costo/precio/ganancia/m²/horas de todas las líneas ligadas al catálogo
+    costo_total = venta_total = m2_total = horas_total = 0.0
+    costo_unit = precio_unit = None
+    nombres = []
+    n_costeadas = 0
+    for it in (p.items or []):
+        if not it.producto_id or it.producto_id not in prod_by_id:
+            continue
+        c = calc_producto(prod_by_id[it.producto_id], mats, herr, cfg)
+        cant = it.cantidad or 0
+        costo_total += c["costo_total"] * cant
+        venta_total += c["precio_sugerido"] * cant
+        m2_total += c["m2_total"] * cant
+        horas_total += c["horas"] * cant
+        nombres.append(prod_by_id[it.producto_id].nombre)
+        n_costeadas += 1
+        costo_unit = c["costo_total"]; precio_unit = c["precio_sugerido"]
+    if n_costeadas == 0:
+        return None
+    if n_costeadas > 1:
+        costo_unit = precio_unit = None   # no hay "unitario" único con varios productos
+
     laborales = set(cfg.get("dias_laborales", [0, 1, 2, 3, 4]))
     feriados = set(cfg.get("feriados", []))
     base = (p.created_at.astimezone(AR).date() if p.created_at else _today_ar())
     fest = _add_bd(base, int(cfg.get("dias_produccion", 15) or 15), laborales, feriados)
     return {
-        "producto": prod.nombre, "codigo": prod.codigo or "",
-        "costo_unitario": c["costo_total"], "precio_unitario": c["precio_sugerido"],
-        "costo_total": round(c["costo_total"] * cant, 2),
-        "venta_total": round(c["precio_sugerido"] * cant, 2),
-        "ganancia": round((c["precio_sugerido"] - c["costo_total"]) * cant, 2),
-        "m2_total": round(c["m2_total"] * cant, 3), "horas_total": round(c["horas"] * cant, 2),
+        "producto": nombres[0] if n_costeadas == 1 else f"{n_costeadas} productos del catálogo",
+        "costo_unitario": costo_unit, "precio_unitario": precio_unit,
+        "costo_total": round(costo_total, 2),
+        "venta_total": round(venta_total, 2),
+        "ganancia": round(venta_total - costo_total, 2),
+        "m2_total": round(m2_total, 3), "horas_total": round(horas_total, 2),
         "fecha_estimada": fest.isoformat(),
     }
 
@@ -318,16 +428,19 @@ def _costos_pedido(p: TallerPedido, cfg: dict, db: Session) -> Optional[dict]:
 @router.post("/pedidos", status_code=201)
 def crear_pedido(body: PedidoIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     _admin(user, db)
+    items_in = _items_from_body(body)
+    if not items_in:
+        raise HTTPException(400, "El pedido debe tener al menos un producto.")
     p = TallerPedido(
         numero=_next_numero(db), branch=(body.branch or "luro"),
-        producto_id=body.producto_id,
-        producto=body.producto.strip(), es_personalizado=bool(body.es_personalizado),
-        cantidad=max(1, int(body.cantidad or 1)),
-        descripcion=(body.descripcion or "").strip(), aclaraciones=(body.aclaraciones or "").strip(),
+        aclaraciones=(body.aclaraciones or "").strip(),
         fecha_entrega=_d(body.fecha_entrega),
         estado=(body.estado if body.estado in ESTADOS else "pendiente"),
     )
-    db.add(p); db.commit(); db.refresh(p)
+    db.add(p); db.flush()
+    _apply_items(p, items_in, db)
+    _recompute_pedido(p)
+    db.commit(); db.refresh(p)
     return _ped_dict(p, _get_config(db), _today_ar(), full=True)
 
 
@@ -338,22 +451,22 @@ def editar_pedido(pid: int, body: PedidoIn, user: User = Depends(get_current_use
     if not p:
         raise HTTPException(404, "Pedido no encontrado")
     p.branch = body.branch or p.branch
-    p.producto_id = body.producto_id
-    p.producto = body.producto.strip()
-    p.es_personalizado = bool(body.es_personalizado)
-    p.cantidad = max(1, int(body.cantidad or 1))
-    p.descripcion = (body.descripcion or "").strip()
     p.aclaraciones = (body.aclaraciones or "").strip()
     p.fecha_entrega = _d(body.fecha_entrega)
     if body.estado in ESTADOS:
         p.estado = body.estado
+    items_in = _items_from_body(body)
+    if items_in:
+        _apply_items(p, items_in, db)
+    _recompute_pedido(p)
     db.commit(); db.refresh(p)
     return _ped_dict(p, _get_config(db), _today_ar(), full=True)
 
 
 class EntregaIn(BaseModel):
-    cantidad_entregada: Optional[int] = None   # total entregado acumulado
-    estado: Optional[str] = None               # fuerza un estado (cancelado, etc.)
+    item_id: Optional[int] = None              # línea a actualizar (entrega parcial por producto)
+    cantidad_entregada: Optional[int] = None   # total entregado acumulado de esa línea
+    estado: Optional[str] = None               # fuerza un estado (cancelado / entregado todo)
 
 
 @router.post("/pedidos/{pid}/entrega")
@@ -362,19 +475,32 @@ def registrar_entrega(pid: int, body: EntregaIn, user: User = Depends(get_curren
     p = db.query(TallerPedido).filter(TallerPedido.id == pid).first()
     if not p:
         raise HTTPException(404, "Pedido no encontrado")
-    if body.estado in ESTADOS:
-        p.estado = body.estado
-        if body.estado == "entregado":
-            p.cantidad_entregada = p.cantidad
+    items = list(p.items or [])
+
+    if body.estado == "cancelado":
+        p.estado = "cancelado"
+        db.commit(); db.refresh(p)
+        return _ped_dict(p, _get_config(db), _today_ar(), full=True)
+
+    if body.estado == "entregado":
+        # entregar todo: cada línea completa
+        for it in items:
+            it.cantidad_entregada = it.cantidad or 0
+
     if body.cantidad_entregada is not None:
-        ce = max(0, min(int(body.cantidad_entregada), p.cantidad or 0))
-        p.cantidad_entregada = ce
-        if ce <= 0:
-            p.estado = "pendiente"
-        elif ce >= (p.cantidad or 0):
-            p.estado = "entregado"
-        else:
-            p.estado = "entregado_parcial"
+        target = None
+        if body.item_id is not None:
+            target = next((it for it in items if it.id == body.item_id), None)
+        elif len(items) == 1:
+            target = items[0]
+        if target is None:
+            raise HTTPException(400, "Indicá la línea (item_id) a entregar.")
+        target.cantidad_entregada = max(0, min(int(body.cantidad_entregada), target.cantidad or 0))
+
+    # si estaba cancelado y se registra entrega, vuelve a activo
+    if p.estado == "cancelado" and (body.cantidad_entregada is not None or body.estado == "entregado"):
+        p.estado = "pendiente"
+    _recompute_pedido(p)
     db.commit(); db.refresh(p)
     return _ped_dict(p, _get_config(db), _today_ar(), full=True)
 
