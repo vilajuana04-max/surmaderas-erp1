@@ -22,5 +22,6 @@ class Puesto(Base):
     ubicacion       = Column(String(200), default="")   # sector / ubicación física
     horario         = Column(String(200), default="")   # texto libre
     orden           = Column(Integer, default=0)
+    branch          = Column(String(20), default='luro', index=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())

@@ -22,6 +22,7 @@ INFO_EMPRESA = (
 
 class PuestoIn(BaseModel):
     titulo:            str
+    branch:            str = 'luro'
     empleado:          Optional[str] = ""
     info_empresa:      Optional[str] = ""
     resumen:           Optional[str] = ""
@@ -40,6 +41,7 @@ class PuestoIn(BaseModel):
 
 class PuestoUpdate(BaseModel):
     titulo:            Optional[str] = None
+    branch:            Optional[str] = None
     empleado:          Optional[str] = None
     info_empresa:      Optional[str] = None
     resumen:           Optional[str] = None
@@ -92,14 +94,18 @@ def _serialize(p: Puesto) -> dict:
         "ubicacion":         p.ubicacion or "",
         "horario":           p.horario or "",
         "orden":             p.orden or 0,
+        "branch":            p.branch or "luro",
     }
 
 
 @router.get("")
 @router.get("/")
-def list_puestos(db: Session = Depends(get_db)):
+def list_puestos(branch: str = "", db: Session = Depends(get_db)):
     _seed_if_empty(db)
-    items = db.query(Puesto).order_by(Puesto.orden, Puesto.id).all()
+    q = db.query(Puesto)
+    if branch:
+        q = q.filter(Puesto.branch == branch)
+    items = q.order_by(Puesto.orden, Puesto.id).all()
     return [_serialize(p) for p in items]
 
 

@@ -105,6 +105,7 @@ export default function RRHH() {
    TAB 1: VACACIONES
 ───────────────────────────────────────────────────────────── */
 function VacacionesTab() {
+  const { branchId } = useBranch()
   const [year,      setYear]      = useState(CURRENT_YEAR)
   const [records,   setRecords]   = useState<VacRecord[]>([])
   const [employees, setEmployees] = useState<Employee[]>([])
@@ -124,8 +125,8 @@ function VacacionesTab() {
 
   useEffect(() => { load() }, [load])
   useEffect(() => {
-    api.get<Employee[]>('/employees/').then(setEmployees).catch(() => setEmployees([]))
-  }, [])
+    api.get<Employee[]>('/employees/').then(es => setEmployees(es.filter(e => e.branch_id === branchId))).catch(() => setEmployees([]))
+  }, [branchId])
 
   const initYear = async () => {
     await api.post(`/vacations/init-year/${year}`, {})
@@ -662,6 +663,7 @@ function empColor(name: string): string {
 }
 
 function CalendarioTab() {
+  const { branchId } = useBranch()
   const [year,      setYear]      = useState(CURRENT_YEAR)
   const [monthIdx,  setMonthIdx]  = useState(CURRENT_MONTH_IDX)
   const [logs,      setLogs]      = useState<VacLog[]>([])
@@ -671,8 +673,8 @@ function CalendarioTab() {
     api.get<VacLog[]>(`/vacations/log?year=${year}`).then(setLogs).catch(() => setLogs([]))
   }, [year])
   useEffect(() => {
-    api.get<Employee[]>('/employees/').then(setEmployees).catch(() => setEmployees([]))
-  }, [])
+    api.get<Employee[]>('/employees/').then(es => setEmployees(es.filter(e => e.branch_id === branchId))).catch(() => setEmployees([]))
+  }, [branchId])
 
   const daysInMonth = new Date(year, monthIdx + 1, 0).getDate()
 
@@ -2511,22 +2513,24 @@ const emptyEmployee = {
 }
 
 function AjustesTab() {
+  const { branchId } = useBranch()
   const [employees, setEmployees] = useState<EmployeeExtended[]>([])
   const [editing,   setEditing]   = useState<number | 'new' | null>(null)
   const [form,      setForm]      = useState<typeof emptyEmployee>(emptyEmployee)
   const [saving,    setSaving]    = useState(false)
 
   const load = useCallback(() => {
-    api.get<EmployeeExtended[]>('/employees/all').then(setEmployees).catch(() => {
+    const only = (es: EmployeeExtended[]) => es.filter(e => e.branch_id === branchId)
+    api.get<EmployeeExtended[]>('/employees/all').then(es => setEmployees(only(es))).catch(() => {
       // fallback to standard list if /all not available yet
-      api.get<EmployeeExtended[]>('/employees/').then(setEmployees).catch(() => setEmployees([]))
+      api.get<EmployeeExtended[]>('/employees/').then(es => setEmployees(only(es))).catch(() => setEmployees([]))
     })
-  }, [])
+  }, [branchId])
 
   useEffect(() => { load() }, [load])
 
   const startNew = () => {
-    setForm(emptyEmployee)
+    setForm({ ...emptyEmployee, branch_id: branchId })
     setEditing('new')
   }
 
@@ -2586,8 +2590,19 @@ function AjustesTab() {
 
   const deactivate = async (id: number) => {
     if (!confirm('Desactivar empleado? Esto no lo elimina del sistema.')) return
-    await api.delete(`/employees/${id}`)
+    await api.delete(`/employees/${id}?hard=false`)
     load()
+  }
+
+  const eliminarDef = async (emp: EmployeeExtended) => {
+    if (!confirm(`ELIMINAR DEFINITIVAMENTE a "${emp.name}"?\n\nSe borrarán también sus liquidaciones, recibos y vacaciones. Esta acción NO se puede deshacer.`)) return
+    if (!confirm('Confirmá una vez más: esta eliminación es permanente.')) return
+    try {
+      await api.delete(`/employees/${emp.id}`)
+      load()
+    } catch (err: any) {
+      alert('Error: ' + (err.message ?? 'No se pudo eliminar'))
+    }
   }
 
   const reactivate = async (emp: EmployeeExtended) => {
@@ -2783,6 +2798,11 @@ function AjustesTab() {
                               Reactivar
                             </button>
                           )}
+                          <button onClick={() => eliminarDef(emp)} title="Eliminar definitivamente"
+                            className="border border-red-300 text-white px-2.5 py-1 rounded-lg text-xs font-semibold font-body"
+                            style={{ background: '#dc2626' }}>
+                            Eliminar
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -2975,6 +2995,7 @@ interface Puesto {
   ubicacion: string
   horario: string
   orden: number
+  branch?: string
 }
 
 const RESP_CATS: { key: keyof Responsabilidades; label: string }[] = [
@@ -2987,15 +3008,16 @@ function totalResp(r: Responsabilidades): number {
 }
 
 function PuestosTab() {
+  const { branch } = useBranch()
   const [puestos, setPuestos] = useState<Puesto[]>([])
   const [loading, setLoading] = useState(false)
   const [sel, setSel] = useState<Puesto | null>(null)
 
   const load = () => {
     setLoading(true)
-    api.get<Puesto[]>('/puestos').then(setPuestos).catch(() => setPuestos([])).finally(() => setLoading(false))
+    api.get<Puesto[]>(`/puestos?branch=${branch}`).then(setPuestos).catch(() => setPuestos([])).finally(() => setLoading(false))
   }
-  useEffect(() => { load() }, [])
+  useEffect(() => { load() }, [branch])
 
   const nuevo = () => setSel({
     id: 0, titulo: '', empleado: '', info_empresa: '', resumen: '',
@@ -3003,7 +3025,7 @@ function PuestosTab() {
     expectativas: '', requisitos: '', llamada_accion: '',
     contacto_nombre: '', contacto_email: '',
     reporta_a: '', interactua_con: '', ubicacion: '', horario: '',
-    orden: puestos.length,
+    orden: puestos.length, branch,
   })
 
   if (sel) return <PuestoEditor puesto={sel} onClose={() => setSel(null)} onSaved={() => { setSel(null); load() }} onDeleted={() => { setSel(null); load() }} />

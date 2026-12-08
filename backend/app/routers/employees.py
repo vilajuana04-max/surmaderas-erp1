@@ -87,10 +87,22 @@ def update_employee(employee_id: int, data: EmployeeUpdate, db: Session = Depend
 
 
 @router.delete("/{employee_id}")
-def deactivate_employee(employee_id: int, db: Session = Depends(get_db)):
+def delete_employee(employee_id: int, hard: bool = True, db: Session = Depends(get_db)):
+    """hard=True (default): borra el empleado y sus registros (sueldos, vacaciones, recibos).
+    hard=False: solo lo desactiva (conserva historial)."""
     emp = db.query(Employee).filter(Employee.id == employee_id).first()
     if not emp:
         raise HTTPException(404, "Empleado no encontrado")
-    emp.is_active = False
+    if not hard:
+        emp.is_active = False
+        db.commit()
+        return {"status": "deactivated", "id": employee_id}
+    # Borrado total: eliminar dependientes para no violar las FKs
+    from app.models import PayrollItem, VacationRecord, VacationLog, PayslipUpload
+    db.query(PayrollItem).filter(PayrollItem.employee_id == employee_id).delete(synchronize_session=False)
+    db.query(VacationRecord).filter(VacationRecord.employee_id == employee_id).delete(synchronize_session=False)
+    db.query(VacationLog).filter(VacationLog.employee_id == employee_id).delete(synchronize_session=False)
+    db.query(PayslipUpload).filter(PayslipUpload.employee_id == employee_id).delete(synchronize_session=False)
+    db.delete(emp)
     db.commit()
-    return {"status": "deactivated", "id": employee_id}
+    return {"status": "deleted", "id": employee_id}
