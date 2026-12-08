@@ -96,6 +96,18 @@ def _set_config_dict(db: Session, patch: dict) -> dict:
     return cur
 
 
+def _add_bd(start: date, n: int, laborales: set, feriados: set) -> date:
+    """Suma n días hábiles a `start` (para la fecha estimada de entrega)."""
+    if n <= 0:
+        return start
+    cur, added, guard = start, 0, 0
+    while added < n and guard < 400:
+        cur += timedelta(days=1); guard += 1
+        if cur.weekday() in laborales and cur.isoformat() not in feriados:
+            added += 1
+    return cur
+
+
 def _bd_until(hoy: date, entrega: date, laborales: set, feriados: set) -> int:
     """Días hábiles en (hoy, entrega] — cuenta la fecha de entrega, no el día de hoy."""
     if not entrega or entrega <= hoy:
@@ -156,6 +168,7 @@ def _ped_dict(p: TallerPedido, cfg: dict, hoy: date, full: bool = False) -> dict
     al = _alerta(p, cfg, hoy)
     d = {
         "id": p.id, "numero": p.numero, "branch": p.branch or "luro",
+        "producto_id": getattr(p, "producto_id", None),
         "producto": p.producto or "", "es_personalizado": bool(p.es_personalizado),
         "cantidad": p.cantidad or 0, "cantidad_entregada": p.cantidad_entregada or 0,
         "cantidad_pendiente": max(0, (p.cantidad or 0) - (p.cantidad_entregada or 0)),
@@ -175,6 +188,7 @@ def _ped_dict(p: TallerPedido, cfg: dict, hoy: date, full: bool = False) -> dict
 # ═══════════════════════════════════════════════════════════════════
 class PedidoIn(BaseModel):
     branch: str = "luro"
+    producto_id: Optional[int] = None
     producto: str = ""
     es_personalizado: bool = True
     cantidad: int = 1
@@ -211,7 +225,40 @@ def detalle_pedido(pid: int, user: User = Depends(get_current_user), db: Session
     p = db.query(TallerPedido).filter(TallerPedido.id == pid).first()
     if not p:
         raise HTTPException(404, "Pedido no encontrado")
-    return _ped_dict(p, _get_config(db), _today_ar(), full=True)
+    cfg = _get_config(db)
+    d = _ped_dict(p, cfg, _today_ar(), full=True)
+    d["costos"] = _costos_pedido(p, cfg, db)
+    return d
+
+
+def _costos_pedido(p: TallerPedido, cfg: dict, db: Session) -> Optional[dict]:
+    """Costo/precio/ganancia/m²/horas del pedido, si está ligado a un producto del catálogo."""
+    pid = getattr(p, "producto_id", None)
+    if not pid:
+        return None
+    from app.models.taller_costos import TallerMaterial, TallerHerraje, TallerProducto
+    from app.services.taller_calc import calc_producto
+    prod = db.query(TallerProducto).filter(TallerProducto.id == pid).first()
+    if not prod:
+        return None
+    mats = {m.id: m for m in db.query(TallerMaterial).all()}
+    herr = {h.id: h for h in db.query(TallerHerraje).all()}
+    c = calc_producto(prod, mats, herr, cfg)
+    cant = p.cantidad or 0
+    # fecha estimada = creación + plazo estándar (días hábiles)
+    laborales = set(cfg.get("dias_laborales", [0, 1, 2, 3, 4]))
+    feriados = set(cfg.get("feriados", []))
+    base = (p.created_at.astimezone(AR).date() if p.created_at else _today_ar())
+    fest = _add_bd(base, int(cfg.get("dias_produccion", 15) or 15), laborales, feriados)
+    return {
+        "producto": prod.nombre, "codigo": prod.codigo or "",
+        "costo_unitario": c["costo_total"], "precio_unitario": c["precio_sugerido"],
+        "costo_total": round(c["costo_total"] * cant, 2),
+        "venta_total": round(c["precio_sugerido"] * cant, 2),
+        "ganancia": round((c["precio_sugerido"] - c["costo_total"]) * cant, 2),
+        "m2_total": round(c["m2_total"] * cant, 3), "horas_total": round(c["horas"] * cant, 2),
+        "fecha_estimada": fest.isoformat(),
+    }
 
 
 @router.post("/pedidos", status_code=201)
@@ -219,6 +266,7 @@ def crear_pedido(body: PedidoIn, user: User = Depends(get_current_user), db: Ses
     _admin(user, db)
     p = TallerPedido(
         numero=_next_numero(db), branch=(body.branch or "luro"),
+        producto_id=body.producto_id,
         producto=body.producto.strip(), es_personalizado=bool(body.es_personalizado),
         cantidad=max(1, int(body.cantidad or 1)),
         descripcion=(body.descripcion or "").strip(), aclaraciones=(body.aclaraciones or "").strip(),
@@ -236,6 +284,7 @@ def editar_pedido(pid: int, body: PedidoIn, user: User = Depends(get_current_use
     if not p:
         raise HTTPException(404, "Pedido no encontrado")
     p.branch = body.branch or p.branch
+    p.producto_id = body.producto_id
     p.producto = body.producto.strip()
     p.es_personalizado = bool(body.es_personalizado)
     p.cantidad = max(1, int(body.cantidad or 1))

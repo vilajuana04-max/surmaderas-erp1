@@ -87,6 +87,8 @@ def _run_migrations():
         "UPDATE purchases SET branch = 'luro' WHERE branch IS NULL;",
         "ALTER TABLE luro_expenses ADD COLUMN IF NOT EXISTS branch VARCHAR(20) DEFAULT 'luro';",
         "UPDATE luro_expenses SET branch = 'luro' WHERE branch IS NULL;",
+        # Taller: pedido ligado a producto del catálogo
+        "ALTER TABLE taller_pedidos ADD COLUMN IF NOT EXISTS producto_id INTEGER;",
     ]
     for sql in statements:
         db = SessionLocal()

@@ -15,42 +15,14 @@ from app.models.users import User
 from app.models.taller_costos import TallerMaterial, TallerHerraje, TallerProducto
 from app.models.taller import TallerConfig
 from app.routers.taller import _can, _admin, _get_config, _set_config_dict
+from app.services.taller_calc import calc_producto, costo_m2 as _costo_m2_svc
 
 router = APIRouter(prefix="/taller", tags=["taller-costos"])
 
 
 # ── Cálculo de costo/precio ────────────────────────────────────────
-def _costo_m2(mat: Optional[TallerMaterial]) -> float:
-    if mat and mat.costo_placa and mat.m2_placa:
-        return float(mat.costo_placa) / float(mat.m2_placa)
-    return 0.0
-
-
-def _calc(p: TallerProducto, mats: dict, herr: dict, params: dict) -> dict:
-    desp = float(params.get("desperdicio", 0) or 0)
-    vh   = float(params.get("valor_hora", 0) or 0)
-    costo_mat = 0.0
-    for mid, m2 in ((p.material1_id, p.m2_material1), (p.material2_id, p.m2_material2)):
-        if mid and m2:
-            costo_mat += float(m2) * _costo_m2(mats.get(mid)) * (1 + desp)
-    costo_her = 0.0
-    for hid, cant in ((p.herraje1_id, p.cant1), (p.herraje2_id, p.cant2), (p.herraje3_id, p.cant3)):
-        if hid and cant:
-            h = herr.get(hid)
-            if h and h.costo_unitario:
-                costo_her += float(cant) * float(h.costo_unitario)
-    costo_mo = float(p.horas_mo or 0) * vh
-    otros    = float(p.otros_costos or 0)
-    costo_total = costo_mat + costo_her + costo_mo + otros
-    margen = float(p.margen_propio) if p.margen_propio is not None else float(params.get("margen_default", 2) or 2)
-    precio = costo_total * (1 + margen)
-    return {
-        "costo_material": round(costo_mat, 2), "costo_herrajes": round(costo_her, 2),
-        "costo_mano_obra": round(costo_mo, 2), "otros_costos": round(otros, 2),
-        "costo_total": round(costo_total, 2), "margen_aplicado": margen,
-        "precio_sugerido": round(precio, 2),
-        "estado_costo": "Con costo" if costo_total > 0 else "Pendiente",
-    }
+def _calc(p, mats: dict, herr: dict, params: dict) -> dict:
+    return calc_producto(p, mats, herr, params)
 
 
 def _maps(db: Session):
@@ -452,3 +424,48 @@ async def importar_excel(file: UploadFile = File(...), user: User = Depends(get_
 
     db.commit()
     return {"ok": True, "importado": res}
+
+
+# ═══════════════════════════════════════════════════════════════════
+#  COMPRA DE PLACAS (m² de pedidos no entregados → placas a comprar)
+# ═══════════════════════════════════════════════════════════════════
+@router.get("/compra-placas")
+def compra_placas(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    import math as _math
+    from app.models.taller import TallerPedido
+    from app.routers.taller import ACTIVOS
+    _admin(user, db, "view")
+    mats, herr = _maps(db)
+    params = _get_config(db)
+    prod_by_id = {p.id: p for p in db.query(TallerProducto).all()}
+
+    # m² necesarios por material (de pedidos activos con producto del catálogo)
+    need: dict = {}   # material_id -> m² con merma
+    for ped in db.query(TallerPedido).filter(TallerPedido.estado.in_(ACTIVOS)).all():
+        pid = getattr(ped, "producto_id", None)
+        if not pid or pid not in prod_by_id:
+            continue
+        pend = max(0, (ped.cantidad or 0) - (ped.cantidad_entregada or 0))
+        if pend <= 0:
+            continue
+        calc = calc_producto(prod_by_id[pid], mats, herr, params)
+        for mid, m2 in (calc.get("por_material") or {}).items():
+            need[mid] = need.get(mid, 0.0) + m2 * pend
+
+    out = []
+    total_costo = 0.0
+    for mid, m2need in need.items():
+        m = mats.get(mid)
+        if not m:
+            continue
+        m2placa = float(m.m2_placa) if m.m2_placa else 0
+        placas = _math.ceil(m2need / m2placa) if m2placa else 0
+        costo = placas * float(m.costo_placa) if m.costo_placa else 0
+        total_costo += costo
+        out.append({
+            "material_id": mid, "material": m.nombre,
+            "m2_necesarios": round(m2need, 2), "m2_placa": m2placa,
+            "placas_a_comprar": placas, "costo_estimado": round(costo, 2),
+        })
+    out.sort(key=lambda r: r["material"])
+    return {"items": out, "total_costo": round(total_costo, 2)}

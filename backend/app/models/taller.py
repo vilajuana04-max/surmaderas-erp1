@@ -17,6 +17,7 @@ class TallerPedido(Base):
     id          = Column(Integer, primary_key=True, index=True)
     numero      = Column(String(20), unique=True, nullable=False, index=True)   # PED-000125
     branch      = Column(String(20), default="luro", index=True)                # sucursal que solicita
+    producto_id = Column(Integer, nullable=True, index=True)                    # producto del catálogo (opcional)
     producto    = Column(String(200), default="")
     es_personalizado = Column(Boolean, default=True)
     cantidad    = Column(Integer, default=1)
