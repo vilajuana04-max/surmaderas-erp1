@@ -3,7 +3,8 @@ import { api } from '../api'
 import { useBranch, branchLabel } from '../context/BranchContext'
 import {
   Hammer, RefreshCw, Search, X, Plus, Trash2, Pencil, AlertTriangle, Image as ImageIcon,
-  CalendarDays, Settings, ChevronLeft, ChevronRight, PackageCheck, Upload, Check, Package, Boxes, Wrench, FileText,
+  CalendarDays, Settings, ChevronLeft, ChevronRight, PackageCheck, Upload, Check, Boxes, Wrench, FileText,
+  DollarSign, Tags, FileDown,
 } from 'lucide-react'
 import { ProductosTab, MaterialesTab, HerrajesTab, CostosPanel } from './TallerCostos'
 
@@ -79,7 +80,7 @@ async function uploadImg(pid: number, file: File) {
 }
 
 export default function Taller() {
-  const [tab, setTab] = useState<'pedidos' | 'calendario' | 'compra' | 'productos' | 'materiales' | 'herrajes' | 'config'>('pedidos')
+  const [tab, setTab] = useState<'pedidos' | 'calendario' | 'compra' | 'productos' | 'materiales' | 'herrajes' | 'listas' | 'config'>('pedidos')
   const [dash, setDash] = useState<Dash | null>(null)
   const [proximas, setProximas] = useState<Ped[]>([])
   const [peds, setPeds] = useState<Ped[]>([])
@@ -110,75 +111,154 @@ export default function Taller() {
       </div>
       <p className="text-sm text-gray-500 mb-4">Pedidos de fabricación, fotos de referencia y calendario de entregas.</p>
 
-      {dash && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-          <Tile label="Pendientes" value={dash.pendientes} />
-          <Tile label="Por vencer (3 días)" value={dash.en_rojo} accent={dash.en_rojo ? '#B91C1C' : undefined} />
-          <Tile label="Vencidos" value={dash.vencidos} accent={dash.vencidos ? '#991B1B' : undefined} />
-          <Tile label="Entregados" value={dash.entregados} />
-        </div>
-      )}
-
-      {/* Próximas entregas */}
-      {proximas.length > 0 && (
-        <div className="mb-4 rounded-xl border overflow-hidden" style={{ borderColor: '#FDE68A' }}>
-          <div className="px-4 py-2 text-[12px] font-bold uppercase tracking-wide flex items-center gap-2" style={{ background: '#FFFBEB', color: '#92400E' }}>
-            <AlertTriangle size={14} /> Próximas entregas
-          </div>
-          <div className="divide-y">
-            {proximas.map(p => (
-              <button key={p.id} onClick={() => setSel(p.id)} className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-amber-50/40">
-                <span className="w-2 h-2 rounded-full" style={{ background: ALERTA[p.alerta]?.dot }} />
-                <span className="font-mono text-[12px] font-bold">{p.numero}</span>
-                <span className="text-sm flex-1 truncate">{p.producto || '—'}</span>
-                <span className="text-[12px] text-gray-500 whitespace-nowrap">{fmtDate(p.fecha_entrega)}</span>
-                {badge(ALERTA[p.alerta])}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Tabs */}
-      <div className="flex gap-1 border-b mb-4">
-        {([['pedidos', 'Pedidos', PackageCheck], ['calendario', 'Calendario', CalendarDays], ['compra', 'Compra placas', Boxes], ['productos', 'Productos', Package], ['materiales', 'Materiales', Boxes], ['herrajes', 'Herrajes', Wrench], ['config', 'Configuración', Settings]] as const).map(([k, l, Icon]) => (
-          <button key={k} onClick={() => setTab(k as any)} className="px-3 py-2 text-sm font-semibold flex items-center gap-1.5 border-b-2 -mb-px"
-            style={{ borderColor: tab === k ? CORAL : 'transparent', color: tab === k ? CORAL : '#6B7280' }}><Icon size={15} /> {l}</button>
-        ))}
-      </div>
-
-      {tab === 'pedidos' && (
-        <>
-          <div className="flex flex-wrap gap-2 mb-3">
-            {ESTADOS_FILTRO.map(([k, l]) => (
-              <button key={k} onClick={() => setFilter(k)} className="px-3 py-1.5 rounded-full text-[12px] font-semibold border"
-                style={filter === k ? { background: CORAL, color: '#fff', borderColor: CORAL } : { background: '#fff', color: '#4B5563', borderColor: '#E5E7EB' }}>{l}</button>
-            ))}
-          </div>
-          <div className="relative mb-3 max-w-md">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && loadPeds()}
-              placeholder="Buscar por N°, producto o descripción…" className="w-full pl-9 pr-3 py-2 border rounded-lg text-sm" />
-          </div>
-          {loading ? <div className="text-center text-gray-400 py-10">Cargando…</div> : (
-            peds.length === 0 ? <div className="text-center text-gray-400 py-10">No hay pedidos.</div> : (
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {peds.map(p => <PedCard key={p.id} p={p} onClick={() => setSel(p.id)} />)}
+      <div className="flex flex-col md:flex-row gap-5 items-start">
+        {/* ── Menú lateral fijo ── */}
+        <aside className="w-full md:w-56 shrink-0 md:sticky md:top-4">
+          <nav className="flex flex-col gap-4 rounded-2xl border bg-white p-3">
+            {([
+              ['Pedidos', [['pedidos', 'Pedidos', PackageCheck], ['calendario', 'Calendario', CalendarDays], ['compra', 'Compra de placas', Boxes]]],
+              ['Productos', [['productos', 'Costos de productos', DollarSign], ['materiales', 'Materiales', Boxes], ['herrajes', 'Herrajes e insumos', Wrench], ['listas', 'Listas de precios', Tags]]],
+            ] as const).map(([titulo, items]) => (
+              <div key={titulo}>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 px-2 mb-1">{titulo}</div>
+                <div className="flex flex-col gap-0.5">
+                  {items.map(([k, l, Icon]) => {
+                    const on = tab === k
+                    return (
+                      <button key={k} onClick={() => setTab(k as any)}
+                        className="flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm font-semibold text-left transition-colors"
+                        style={on ? { background: '#FCECE5', color: CORAL } : { color: '#4B5563' }}>
+                        <Icon size={16} style={{ color: on ? CORAL : '#9CA3AF' }} /> {l}
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
-            )
-          )}
-        </>
-      )}
+            ))}
+            <div className="border-t pt-2">
+              <button onClick={() => setTab('config')}
+                className="flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm font-semibold text-left w-full"
+                style={tab === 'config' ? { background: '#FCECE5', color: CORAL } : { color: '#4B5563' }}>
+                <Settings size={16} style={{ color: tab === 'config' ? CORAL : '#9CA3AF' }} /> Configuración
+              </button>
+            </div>
+          </nav>
+        </aside>
 
-      {tab === 'calendario' && <Calendario onOpen={setSel} />}
-      {tab === 'compra' && <CompraPlacas />}
-      {tab === 'productos' && <ProductosTab canEdit={canEdit} />}
-      {tab === 'materiales' && <MaterialesTab canEdit={canEdit} />}
-      {tab === 'herrajes' && <HerrajesTab canEdit={canEdit} />}
-      {tab === 'config' && <div className="flex flex-col gap-6"><Config canEdit={canEdit} onSaved={refresh} /><CostosPanel canEdit={canEdit} onChange={refresh} /></div>}
+        {/* ── Contenido ── */}
+        <main className="flex-1 min-w-0 w-full">
+          {(['pedidos', 'calendario', 'compra'] as const).includes(tab as any) && dash && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+              <Tile label="Pendientes" value={dash.pendientes} />
+              <Tile label="Por vencer (3 días)" value={dash.en_rojo} accent={dash.en_rojo ? '#B91C1C' : undefined} />
+              <Tile label="Vencidos" value={dash.vencidos} accent={dash.vencidos ? '#991B1B' : undefined} />
+              <Tile label="Entregados" value={dash.entregados} />
+            </div>
+          )}
+
+          {tab === 'pedidos' && proximas.length > 0 && (
+            <div className="mb-4 rounded-xl border overflow-hidden" style={{ borderColor: '#FDE68A' }}>
+              <div className="px-4 py-2 text-[12px] font-bold uppercase tracking-wide flex items-center gap-2" style={{ background: '#FFFBEB', color: '#92400E' }}>
+                <AlertTriangle size={14} /> Próximas entregas
+              </div>
+              <div className="divide-y">
+                {proximas.map(p => (
+                  <button key={p.id} onClick={() => setSel(p.id)} className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-amber-50/40">
+                    <span className="w-2 h-2 rounded-full" style={{ background: ALERTA[p.alerta]?.dot }} />
+                    <span className="font-mono text-[12px] font-bold">{p.numero}</span>
+                    <span className="text-sm flex-1 truncate">{p.producto || '—'}</span>
+                    <span className="text-[12px] text-gray-500 whitespace-nowrap">{fmtDate(p.fecha_entrega)}</span>
+                    {badge(ALERTA[p.alerta])}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'pedidos' && (
+            <>
+              <div className="flex flex-wrap gap-2 mb-3">
+                {ESTADOS_FILTRO.map(([k, l]) => (
+                  <button key={k} onClick={() => setFilter(k)} className="px-3 py-1.5 rounded-full text-[12px] font-semibold border"
+                    style={filter === k ? { background: CORAL, color: '#fff', borderColor: CORAL } : { background: '#fff', color: '#4B5563', borderColor: '#E5E7EB' }}>{l}</button>
+                ))}
+              </div>
+              <div className="relative mb-3 max-w-md">
+                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => e.key === 'Enter' && loadPeds()}
+                  placeholder="Buscar por N°, producto o descripción…" className="w-full pl-9 pr-3 py-2 border rounded-lg text-sm" />
+              </div>
+              {loading ? <div className="text-center text-gray-400 py-10">Cargando…</div> : (
+                peds.length === 0 ? <div className="text-center text-gray-400 py-10">No hay pedidos.</div> : (
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-3">
+                    {peds.map(p => <PedCard key={p.id} p={p} onClick={() => setSel(p.id)} />)}
+                  </div>
+                )
+              )}
+            </>
+          )}
+
+          {tab === 'calendario' && <Calendario onOpen={setSel} />}
+          {tab === 'compra' && <CompraPlacas />}
+          {tab === 'productos' && <ProductosTab canEdit={canEdit} />}
+          {tab === 'materiales' && <MaterialesTab canEdit={canEdit} />}
+          {tab === 'herrajes' && <HerrajesTab canEdit={canEdit} />}
+          {tab === 'listas' && <ListasPrecios onExport={openPdf} />}
+          {tab === 'config' && <div className="flex flex-col gap-6"><Config canEdit={canEdit} onSaved={refresh} /><CostosPanel canEdit={canEdit} onChange={refresh} /></div>}
+        </main>
+      </div>
 
       {sel != null && <DetalleModal id={sel} canEdit={canEdit} onClose={() => setSel(null)} onChanged={refresh} />}
       {nuevo && <PedidoForm onClose={() => setNuevo(false)} onDone={id => { setNuevo(false); refresh(); setSel(id) }} />}
+    </div>
+  )
+}
+
+function ListasPrecios({ onExport }: { onExport: (path: string) => void }) {
+  const [rubros, setRubros] = useState<{ rubro: string; productos: number; con_costo: number }[]>([])
+  const [soloConPrecio, setSoloConPrecio] = useState(false)
+  useEffect(() => {
+    api.get<{ por_rubro: any[] }>('/taller/resumen').then(r => setRubros(r.por_rubro || [])).catch(() => setRubros([]))
+  }, [])
+  const extra = soloConPrecio ? '&solo_con_precio=true' : ''
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-start justify-between flex-wrap gap-3">
+        <div>
+          <h2 className="text-lg font-bold" style={{ color: NAVY }}>Listas de precios</h2>
+          <p className="text-sm text-gray-500">Exportá el catálogo en PDF (A5), completo o por rubro.</p>
+        </div>
+        <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+          <input type="checkbox" checked={soloConPrecio} onChange={e => setSoloConPrecio(e.target.checked)} />
+          Solo productos con precio
+        </label>
+      </div>
+
+      <button onClick={() => onExport(`/taller/lista-precios.pdf?all=1${extra}`)}
+        className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-white font-semibold" style={{ background: CORAL }}>
+        <FileDown size={18} /> Exportar lista completa
+      </button>
+
+      <div>
+        <div className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2">Exportar por rubro</div>
+        {rubros.length === 0 ? (
+          <div className="text-sm text-gray-400 py-6 text-center border rounded-xl">No hay rubros cargados todavía.</div>
+        ) : (
+          <div className="grid sm:grid-cols-2 gap-2">
+            {rubros.map(r => (
+              <button key={r.rubro} onClick={() => onExport(`/taller/lista-precios.pdf?rubro=${encodeURIComponent(r.rubro)}${extra}`)}
+                className="flex items-center gap-3 px-3 py-2.5 rounded-xl border bg-white hover:bg-gray-50 text-left">
+                <Tags size={16} style={{ color: CORAL }} />
+                <span className="flex-1 min-w-0">
+                  <span className="block text-sm font-semibold truncate">{r.rubro || '(sin rubro)'}</span>
+                  <span className="block text-[11px] text-gray-400">{r.productos} productos · {r.con_costo} con costo</span>
+                </span>
+                <FileDown size={15} className="text-gray-400 shrink-0" />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

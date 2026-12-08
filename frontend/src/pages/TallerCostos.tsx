@@ -530,7 +530,9 @@ function Tile({ label, value }: { label: string; value: any }) {
   return <div className="border rounded-xl p-3 bg-white"><div className="text-[11px] uppercase tracking-wide text-gray-400 font-semibold">{label}</div><div className="text-2xl font-bold mt-0.5" style={{ color: '#070614' }}>{value}</div></div>
 }
 function Overlay({ children, onClose, narrow }: { children: React.ReactNode; onClose: () => void; narrow?: boolean }) {
-  return <div className="fixed inset-0 z-50 bg-black/40 flex items-start sm:items-center justify-center p-2 sm:p-6 overflow-y-auto" onClick={onClose}>
+  // items-start + overflow-y-auto: un formulario más alto que la pantalla se
+  // scrollea completo (con items-center el tope y los botones quedan cortados).
+  return <div className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center p-2 sm:p-6 overflow-y-auto" onClick={onClose}>
     <div className={`bg-white rounded-2xl w-full ${narrow ? 'max-w-lg' : 'max-w-2xl'} my-4 shadow-xl`} onClick={e => e.stopPropagation()}>{children}</div>
   </div>
 }
