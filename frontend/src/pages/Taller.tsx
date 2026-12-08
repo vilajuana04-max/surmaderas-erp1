@@ -3,8 +3,9 @@ import { api } from '../api'
 import { useBranch, branchLabel } from '../context/BranchContext'
 import {
   Hammer, RefreshCw, Search, X, Plus, Trash2, Pencil, AlertTriangle, Image as ImageIcon,
-  CalendarDays, Settings, ChevronLeft, ChevronRight, PackageCheck, Upload, Check,
+  CalendarDays, Settings, ChevronLeft, ChevronRight, PackageCheck, Upload, Check, Package, Boxes, Wrench,
 } from 'lucide-react'
+import { ProductosTab, MaterialesTab, HerrajesTab, CostosPanel } from './TallerCostos'
 
 const CORAL = '#C8603A'
 const NAVY = '#070614'
@@ -69,7 +70,7 @@ async function uploadImg(pid: number, file: File) {
 }
 
 export default function Taller() {
-  const [tab, setTab] = useState<'pedidos' | 'calendario' | 'config'>('pedidos')
+  const [tab, setTab] = useState<'pedidos' | 'calendario' | 'productos' | 'materiales' | 'herrajes' | 'config'>('pedidos')
   const [dash, setDash] = useState<Dash | null>(null)
   const [proximas, setProximas] = useState<Ped[]>([])
   const [peds, setPeds] = useState<Ped[]>([])
@@ -131,7 +132,7 @@ export default function Taller() {
 
       {/* Tabs */}
       <div className="flex gap-1 border-b mb-4">
-        {([['pedidos', 'Pedidos', PackageCheck], ['calendario', 'Calendario', CalendarDays], ['config', 'Configuración', Settings]] as const).map(([k, l, Icon]) => (
+        {([['pedidos', 'Pedidos', PackageCheck], ['calendario', 'Calendario', CalendarDays], ['productos', 'Productos', Package], ['materiales', 'Materiales', Boxes], ['herrajes', 'Herrajes', Wrench], ['config', 'Configuración', Settings]] as const).map(([k, l, Icon]) => (
           <button key={k} onClick={() => setTab(k as any)} className="px-3 py-2 text-sm font-semibold flex items-center gap-1.5 border-b-2 -mb-px"
             style={{ borderColor: tab === k ? CORAL : 'transparent', color: tab === k ? CORAL : '#6B7280' }}><Icon size={15} /> {l}</button>
         ))}
@@ -161,7 +162,10 @@ export default function Taller() {
       )}
 
       {tab === 'calendario' && <Calendario onOpen={setSel} />}
-      {tab === 'config' && <Config canEdit={canEdit} onSaved={refresh} />}
+      {tab === 'productos' && <ProductosTab canEdit={canEdit} />}
+      {tab === 'materiales' && <MaterialesTab canEdit={canEdit} />}
+      {tab === 'herrajes' && <HerrajesTab canEdit={canEdit} />}
+      {tab === 'config' && <div className="flex flex-col gap-6"><Config canEdit={canEdit} onSaved={refresh} /><CostosPanel canEdit={canEdit} onChange={refresh} /></div>}
 
       {sel != null && <DetalleModal id={sel} canEdit={canEdit} onClose={() => setSel(null)} onChanged={refresh} />}
       {nuevo && <PedidoForm onClose={() => setNuevo(false)} onDone={id => { setNuevo(false); refresh(); setSel(id) }} />}
