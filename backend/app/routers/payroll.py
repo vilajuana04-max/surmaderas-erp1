@@ -41,7 +41,25 @@ def list_periods(
         if branch_id:
             q = q.filter(PayrollPeriod.branch_id == branch_id)
         periods = q.order_by(PayrollPeriod.year, PayrollPeriod.month).all()
-        return [_enrich_period(p) for p in periods]
+
+        # Colapsar períodos DUPLICADOS (mismo mes/año/sucursal) en la respuesta:
+        # mostrar solo uno, prefiriendo el que tiene datos cargados. No borra nada.
+        def _tiene_datos(p):
+            return any(
+                float(i.deposito_banco or 0) != 0 or float(i.bruto_manual or 0) != 0
+                or float(i.horas or 0) != 0 or float(i.comision or 0) != 0
+                or float(i.adelanto or 0) != 0
+                for i in p.items
+            )
+        elegidos = {}
+        for p in periods:
+            key = (p.month, p.year, p.branch_id)
+            actual = elegidos.get(key)
+            if actual is None:
+                elegidos[key] = p
+            elif (not _tiene_datos(actual)) and _tiene_datos(p):
+                elegidos[key] = p   # reemplazar el vacío por el que tiene datos
+        return [_enrich_period(p) for p in elegidos.values()]
     except Exception as e:
         raise HTTPException(status_code=500,
             detail=f"{type(e).__name__}: {e}\n{traceback.format_exc()[-600:]}")
@@ -53,43 +71,63 @@ def ensure_period(month: str, year: int, branch_id: int, db: Session = Depends(g
     return _get_or_create_period(month, year, branch_id, db)
 
 
+def _sync_period_items(period, branch_id: int, db) -> bool:
+    """Backfill de empleados nuevos + sincronización de la config fija por empleado
+    (payroll_type, es_base, sin_dep). Devuelve True si hubo cambios."""
+    if (period.status or "OPEN") == "CLOSED":
+        return False
+    changed = False
+    ya_tienen = {it.employee_id for it in period.items}
+    faltan = db.query(Employee).filter(
+        Employee.branch_id == branch_id,
+        Employee.is_active  == True,
+        ~Employee.id.in_(ya_tienen) if ya_tienen else True,
+    ).all()
+    if faltan:
+        for emp in faltan:
+            db.add(PayrollItem(period_id=period.id, employee_id=emp.id,
+                               es_base=bool(emp.es_base), sin_dep=bool(emp.sin_dep),
+                               payroll_type=emp.payroll_type or 'standard'))
+        changed = True
+    for it in period.items:
+        emp = it.employee
+        if emp and (bool(it.es_base) != bool(emp.es_base)
+                    or bool(it.sin_dep) != bool(emp.sin_dep)
+                    or (it.payroll_type or 'standard') != (emp.payroll_type or 'standard')):
+            it.es_base      = bool(emp.es_base)
+            it.sin_dep      = bool(emp.sin_dep)
+            it.payroll_type = emp.payroll_type or 'standard'
+            changed = True
+    return changed
+
+
 def _get_or_create_period(month: str, year: int, branch_id: int, db):
-    existing = db.query(PayrollPeriod).filter(
+    # Puede haber períodos DUPLICADOS (creados por reintentos en cold-start):
+    # traer TODOS y sincronizar cada uno, no solo el primero.
+    existentes = db.query(PayrollPeriod).filter(
         PayrollPeriod.month     == month.upper(),
         PayrollPeriod.year      == year,
         PayrollPeriod.branch_id == branch_id
-    ).first()
-    if existing:
-        # Backfill: si se agregaron empleados nuevos después de crear el período,
-        # sumar sus filas (solo si el período no está cerrado).
-        if (existing.status or "OPEN") != "CLOSED":
-            ya_tienen = {it.employee_id for it in existing.items}
-            faltan = db.query(Employee).filter(
-                Employee.branch_id == branch_id,
-                Employee.is_active  == True,
-                ~Employee.id.in_(ya_tienen) if ya_tienen else True,
-            ).all()
-            changed = False
-            if faltan:
-                for emp in faltan:
-                    db.add(PayrollItem(period_id=existing.id, employee_id=emp.id,
-                                       es_base=bool(emp.es_base), sin_dep=bool(emp.sin_dep),
-                                       payroll_type=emp.payroll_type or 'standard'))
+    ).order_by(PayrollPeriod.id).all()
+    if existentes:
+        changed = False
+        for p in existentes:
+            if _sync_period_items(p, branch_id, db):
                 changed = True
-            # tipo de sueldo, ×2/base y con/sin depósito son FIJOS por empleado: sincronizar siempre
-            for it in existing.items:
-                emp = it.employee
-                if emp and (bool(it.es_base) != bool(emp.es_base)
-                            or bool(it.sin_dep) != bool(emp.sin_dep)
-                            or (it.payroll_type or 'standard') != (emp.payroll_type or 'standard')):
-                    it.es_base      = bool(emp.es_base)
-                    it.sin_dep      = bool(emp.sin_dep)
-                    it.payroll_type = emp.payroll_type or 'standard'
-                    changed = True
-            if changed:
-                db.commit()
-                db.refresh(existing)
-        return _enrich_period(existing)
+        if changed:
+            db.commit()
+        # Preferir el período que tenga datos cargados (para que la planilla
+        # muestre el correcto aunque exista un duplicado vacío).
+        def _tiene_datos(p):
+            return any(
+                float(i.deposito_banco or 0) != 0 or float(i.bruto_manual or 0) != 0
+                or float(i.horas or 0) != 0 or float(i.comision or 0) != 0
+                or float(i.adelanto or 0) != 0
+                for i in p.items
+            )
+        elegido = next((p for p in existentes if _tiene_datos(p)), existentes[0])
+        db.refresh(elegido)
+        return _enrich_period(elegido)
 
     period = PayrollPeriod(month=month.upper(), year=year, branch_id=branch_id)
     db.add(period)
