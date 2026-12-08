@@ -1274,14 +1274,20 @@ ${cards}
     const pf     = parseFloat(m.plus_factor)  || 0
     const factor = pf > 1 ? pf : 1.0
     const com    = parseFloat(m.comision)      || 0
-    // 1. Por horas — sin plus, más comisión si hay
+    const pt     = (m.payroll_type || '').toLowerCase()
     const h  = parseFloat(m.horas)        || 0
     const ph = parseFloat(m.precio_hora)  || 0
-    if (h > 0 && ph > 0) return h * ph + com
-    // 2. Sueldo base manual (Patricia) — plus sobre la base, más comisión
+    // 1. Por horas — sin plus, más comisión si hay
+    if (pt === 'hourly' || (h > 0 && ph > 0)) return h * ph + com
+    // 2. Sueldo base fijo (manual) — ×1. El valor puede estar en bruto_manual o depósito
+    if (pt === 'manual') {
+      const base = (parseFloat(m.bruto_manual) || 0) || (parseFloat(m.deposito_banco) || 0)
+      return base * factor + com
+    }
+    // 3. Legacy: sueldo base manual sin tipo explícito
     const bm = parseFloat(m.bruto_manual) || 0
     if (bm !== 0) return bm * factor + com
-    // 3. Estándar o Base — dep×2 (estándar) o dep×1 (es_base=true)
+    // 4. Estándar o Base — dep×2 (estándar) o dep×1 (es_base=true)
     const dep  = parseFloat(m.deposito_banco) || 0
     const mult = m.es_base ? 1 : 2
     return dep * mult * factor + com
@@ -1290,11 +1296,16 @@ ${cards}
   const calcPlusP = (m: any): number => {
     const pf = parseFloat(m.plus_factor) || 0
     if (pf <= 1) return 0
-    // Por horas: sin plus
+    const pt = (m.payroll_type || '').toLowerCase()
     const h  = parseFloat(m.horas)       || 0
     const ph = parseFloat(m.precio_hora) || 0
-    if (h > 0 && ph > 0) return 0
-    // Sueldo base manual: plus sobre la base (sin comisión)
+    // Por horas: sin plus
+    if (pt === 'hourly' || (h > 0 && ph > 0)) return 0
+    // Sueldo base fijo (manual): plus sobre la base (sin comisión)
+    if (pt === 'manual') {
+      const base = (parseFloat(m.bruto_manual) || 0) || (parseFloat(m.deposito_banco) || 0)
+      return base * (pf - 1)
+    }
     const bm = parseFloat(m.bruto_manual) || 0
     if (bm !== 0) return bm * (pf - 1)
     // Estándar o Base
@@ -1306,14 +1317,15 @@ ${cards}
   const calcPerc = (m: any): number => {
     const bruto   = calcBruto(m)
     const adelanto = parseFloat(m.adelanto) || 0
+    const pt = (m.payroll_type || '').toLowerCase()
     // sin_dep (Alejandro): percibido = bruto − adelanto (no descuenta deposito)
     if (m.sin_dep) return bruto - adelanto
     const h  = parseFloat(m.horas)        || 0
     const ph = parseFloat(m.precio_hora)  || 0
     const bm = parseFloat(m.bruto_manual) || 0
-    // Por horas o sueldo base manual (sin es_base): percibido = bruto − adelanto
-    // es_base (Cecilia) o estándar: percibido = bruto − deposito − adelanto
-    if (!m.es_base && ((h > 0 && ph > 0) || bm !== 0)) return bruto - adelanto
+    // Por horas o sueldo base fijo (manual): percibido = bruto − adelanto (no descuenta deposito)
+    if (pt === 'hourly' || pt === 'manual' || (!m.es_base && ((h > 0 && ph > 0) || bm !== 0))) return bruto - adelanto
+    // es_base (dep×1) o estándar (dep×2): percibido = bruto − deposito − adelanto
     const dep = parseFloat(m.deposito_banco) || 0
     return bruto - dep - adelanto
   }
@@ -1460,12 +1472,22 @@ ${cards}
                             onChange={v => setField(item.id, 'deposito_banco', v)}
                             onBlur={_v => saveItem(item.id, item)} />
                           {/* Modo fijo por empleado (se configura en Ajustes, no se cambia por mes) */}
-                          <span
-                            title={m.es_base ? 'Bruto = Depósito × 1 (base) — se configura en la ficha del empleado' : 'Bruto = Depósito × 2 (estándar) — se configura en la ficha del empleado'}
-                            className="text-[10px] font-bold px-1 py-0.5 rounded shrink-0"
-                            style={{ background: '#f3f4f6', color: '#9ca3af' }}>
-                            ×{m.es_base ? '1' : '2'}
-                          </span>
+                          {(() => {
+                            const pt = (m.payroll_type || '').toLowerCase()
+                            const badge =
+                              pt === 'manual' ? { txt: 'FIJO', title: 'Sueldo base fijo (×1) — se configura en la ficha del empleado' } :
+                              pt === 'hourly' ? { txt: 'H',    title: 'Sueldo por horas — se configura en la ficha del empleado' } :
+                              m.es_base       ? { txt: '×1',   title: 'Bruto = Depósito × 1 (base) — se configura en la ficha del empleado' } :
+                                                { txt: '×2',   title: 'Bruto = Depósito × 2 (estándar) — se configura en la ficha del empleado' }
+                            return (
+                              <span
+                                title={badge.title}
+                                className="text-[10px] font-bold px-1 py-0.5 rounded shrink-0"
+                                style={{ background: '#f3f4f6', color: '#9ca3af' }}>
+                                {badge.txt}
+                              </span>
+                            )
+                          })()}
                           {m.sin_dep && (
                             <span
                               title="Percibido NO descuenta el depósito — se configura en la ficha del empleado"

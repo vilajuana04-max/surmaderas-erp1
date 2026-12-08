@@ -73,14 +73,18 @@ def _get_or_create_period(month: str, year: int, branch_id: int, db):
             if faltan:
                 for emp in faltan:
                     db.add(PayrollItem(period_id=existing.id, employee_id=emp.id,
-                                       es_base=bool(emp.es_base), sin_dep=bool(emp.sin_dep)))
+                                       es_base=bool(emp.es_base), sin_dep=bool(emp.sin_dep),
+                                       payroll_type=emp.payroll_type or 'standard'))
                 changed = True
-            # ×2/base y con/sin depósito son FIJOS por empleado: sincronizar siempre
+            # tipo de sueldo, ×2/base y con/sin depósito son FIJOS por empleado: sincronizar siempre
             for it in existing.items:
                 emp = it.employee
-                if emp and (bool(it.es_base) != bool(emp.es_base) or bool(it.sin_dep) != bool(emp.sin_dep)):
-                    it.es_base = bool(emp.es_base)
-                    it.sin_dep = bool(emp.sin_dep)
+                if emp and (bool(it.es_base) != bool(emp.es_base)
+                            or bool(it.sin_dep) != bool(emp.sin_dep)
+                            or (it.payroll_type or 'standard') != (emp.payroll_type or 'standard')):
+                    it.es_base      = bool(emp.es_base)
+                    it.sin_dep      = bool(emp.sin_dep)
+                    it.payroll_type = emp.payroll_type or 'standard'
                     changed = True
             if changed:
                 db.commit()
@@ -97,7 +101,8 @@ def _get_or_create_period(month: str, year: int, branch_id: int, db):
     ).all()
     for emp in employees:
         item = PayrollItem(period_id=period.id, employee_id=emp.id,
-                           es_base=bool(emp.es_base), sin_dep=bool(emp.sin_dep))
+                           es_base=bool(emp.es_base), sin_dep=bool(emp.sin_dep),
+                           payroll_type=emp.payroll_type or 'standard')
         db.add(item)
 
     db.commit()
@@ -224,6 +229,7 @@ def _enrich_item(i: PayrollItem) -> dict:
         "comision_desc":      i.comision_desc,
         "es_base":            bool(i.es_base),
         "sin_dep":            bool(i.sin_dep),
+        "payroll_type":       i.payroll_type or 'standard',
         # Calculados
         "total_bruto":       i.total_bruto,
         "plus_pesos":        i.plus_pesos,

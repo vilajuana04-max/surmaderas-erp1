@@ -35,6 +35,7 @@ class PayrollItemOut(BaseModel):
     comision_desc:      Optional[str]     = None
     es_base:            bool              = False
     sin_dep:            bool              = False
+    payroll_type:       Optional[str]     = 'standard'
     # Calculados
     total_bruto:        float
     plus_pesos:         float

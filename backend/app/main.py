@@ -53,6 +53,8 @@ def _run_migrations():
         "ALTER TABLE payroll_items ADD COLUMN IF NOT EXISTS comision_desc VARCHAR(100);",
         "ALTER TABLE payroll_items ADD COLUMN IF NOT EXISTS es_base BOOLEAN DEFAULT FALSE;",
         "ALTER TABLE payroll_items ADD COLUMN IF NOT EXISTS sin_dep BOOLEAN DEFAULT FALSE;",
+        "ALTER TABLE payroll_items ADD COLUMN IF NOT EXISTS payroll_type VARCHAR(20);",
+        "UPDATE payroll_items pi SET payroll_type = COALESCE((SELECT e.payroll_type FROM employees e WHERE e.id = pi.employee_id), 'standard') WHERE pi.payroll_type IS NULL;",
         "ALTER TABLE marketing_calendar ADD COLUMN IF NOT EXISTS tareas TEXT DEFAULT '[]';",
         "ALTER TABLE marketing_calendar ADD COLUMN IF NOT EXISTS dias_preparacion INTEGER DEFAULT 0;",
         "ALTER TABLE marketing_calendar ADD COLUMN IF NOT EXISTS color VARCHAR(20) DEFAULT '';",

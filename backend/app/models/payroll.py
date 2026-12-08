@@ -48,6 +48,7 @@ class PayrollItem(Base):
     comision_desc      = Column(String,         nullable=True)        # etiqueta para el recibo
     es_base            = Column(Boolean,        default=False)        # True = bruto = dep×1 (no ×2)
     sin_dep            = Column(Boolean,        default=False)        # True = percibido = bruto − adelanto (sin descontar dep)
+    payroll_type       = Column(String(20),     nullable=True)        # standard|manual|hourly (copiado de la ficha)
 
     period   = relationship("PayrollPeriod", back_populates="items")
     employee = relationship("Employee", back_populates="payroll_items")
@@ -64,12 +65,20 @@ class PayrollItem(Base):
         """
         pf       = float(self.plus_factor) if self.plus_factor and float(self.plus_factor) > 1 else 1.0
         comision = float(self.comision or 0)
-        if self.horas and self.precio_hora:
-            return round(float(self.horas) * float(self.precio_hora) + comision, 2)
+        pt       = (self.payroll_type or '').lower()
+        # Por horas
+        if pt == 'hourly' or (self.horas and self.precio_hora):
+            return round(float(self.horas or 0) * float(self.precio_hora or 0) + comision, 2)
+        # Sueldo base fijo (manual) → ×1. El valor puede estar en bruto_manual o en deposito_banco.
+        if pt == 'manual':
+            base = float(self.bruto_manual or 0) or float(self.deposito_banco or 0)
+            return round(base * pf + comision, 2)
+        # Legacy: sueldo base manual sin payroll_type explícito
         if self.bruto_manual and float(self.bruto_manual) != 0:
             return round(float(self.bruto_manual) * pf + comision, 2)
+        # Estándar (dep×2) o Base por depósito (dep×1 si es_base)
         dep        = float(self.deposito_banco or 0)
-        multiplier = 1 if self.es_base else 2   # es_base=True → bruto = dep×1
+        multiplier = 1 if self.es_base else 2
         return round(dep * multiplier * pf + comision, 2)
 
     @property
@@ -83,8 +92,12 @@ class PayrollItem(Base):
         if not self.plus_factor or float(self.plus_factor) <= 1:
             return 0.0
         pf = float(self.plus_factor)
-        if self.horas and self.precio_hora:
+        pt = (self.payroll_type or '').lower()
+        if pt == 'hourly' or (self.horas and self.precio_hora):
             return 0.0
+        if pt == 'manual':
+            base = float(self.bruto_manual or 0) or float(self.deposito_banco or 0)
+            return round(base * (pf - 1), 2)
         if self.bruto_manual and float(self.bruto_manual) != 0:
             return round(float(self.bruto_manual) * (pf - 1), 2)
         dep        = float(self.deposito_banco or 0)
@@ -100,12 +113,13 @@ class PayrollItem(Base):
         """
         bruto    = self.total_bruto
         adelanto = float(self.adelanto or 0)
+        pt       = (self.payroll_type or '').lower()
         # sin_dep (Alejandro): percibido = bruto − adelanto (NO descuenta deposito)
         if self.sin_dep:
             return round(bruto - adelanto, 2)
-        # Por horas o sueldo base manual (Patricia): percibido = bruto − adelanto
-        # es_base (Cecilia) y estándar: percibido = bruto − deposito − adelanto
-        if not self.es_base and ((self.horas and self.precio_hora) or (self.bruto_manual and float(self.bruto_manual) != 0)):
+        # Por horas o sueldo base fijo (manual): percibido = bruto − adelanto (no descuenta deposito)
+        if pt in ('hourly', 'manual') or (not self.es_base and ((self.horas and self.precio_hora) or (self.bruto_manual and float(self.bruto_manual) != 0))):
             return round(bruto - adelanto, 2)
+        # es_base (dep×1) y estándar (dep×2): percibido = bruto − deposito − adelanto
         deposito = float(self.deposito_banco or 0)
         return round(bruto - deposito - adelanto, 2)
