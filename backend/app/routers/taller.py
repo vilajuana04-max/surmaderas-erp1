@@ -231,6 +231,60 @@ def detalle_pedido(pid: int, user: User = Depends(get_current_user), db: Session
     return d
 
 
+def _ped_pdf_dict(p: TallerPedido) -> dict:
+    return {
+        "numero": p.numero, "branch": p.branch or "luro",
+        "producto": p.producto or "", "cantidad": p.cantidad or 0,
+        "cantidad_entregada": p.cantidad_entregada or 0,
+        "descripcion": p.descripcion or "", "aclaraciones": p.aclaraciones or "",
+        "fecha_entrega": _iso(p.fecha_entrega), "estado": p.estado or "",
+    }
+
+
+@router.get("/pedidos/{pid}/remito.pdf")
+def remito_pedido(pid: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    _admin(user, db, "view")
+    p = db.query(TallerPedido).filter(TallerPedido.id == pid).first()
+    if not p:
+        raise HTTPException(404, "Pedido no encontrado")
+    from app.services.taller_pdf import remito_pdf
+    pdf = remito_pdf(_ped_pdf_dict(p))
+    return Response(content=pdf, media_type="application/pdf",
+                    headers={"Content-Disposition": f"inline; filename=remito-{p.numero}.pdf"})
+
+
+@router.get("/pedidos/{pid}/orden.pdf")
+def orden_pedido(pid: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    _admin(user, db, "view")
+    p = db.query(TallerPedido).filter(TallerPedido.id == pid).first()
+    if not p:
+        raise HTTPException(404, "Pedido no encontrado")
+    # Receta del producto del catálogo (si está ligado), con cantidades y unidades
+    receta = []
+    horas_mo = None
+    pidc = getattr(p, "producto_id", None)
+    if pidc:
+        from app.models.taller_costos import TallerProducto, TallerMaterial, TallerHerraje
+        prod = db.query(TallerProducto).filter(TallerProducto.id == pidc).first()
+        if prod:
+            horas_mo = prod.horas_mo
+            mats = {m.id: m for m in db.query(TallerMaterial).all()}
+            herr = {h.id: h for h in db.query(TallerHerraje).all()}
+            for it in sorted(prod.receta or [], key=lambda x: x.orden or 0):
+                if it.tipo == "material" and it.material_id in mats:
+                    receta.append({"tipo": "material", "nombre": mats[it.material_id].nombre,
+                                   "cantidad": it.cantidad, "unidad": "m²"})
+                elif it.tipo == "herraje" and it.herraje_id in herr:
+                    receta.append({"tipo": "herraje", "nombre": herr[it.herraje_id].nombre,
+                                   "cantidad": it.cantidad, "unidad": (herr[it.herraje_id].unidad or "Unidad").strip()})
+    fotos = [{"content_type": im.content_type, "file_data": im.file_data} for im in p.imagenes]
+    d = _ped_pdf_dict(p); d["horas_mo"] = horas_mo
+    from app.services.taller_pdf import orden_pdf
+    pdf = orden_pdf(d, receta, fotos)
+    return Response(content=pdf, media_type="application/pdf",
+                    headers={"Content-Disposition": f"inline; filename=orden-{p.numero}.pdf"})
+
+
 def _costos_pedido(p: TallerPedido, cfg: dict, db: Session) -> Optional[dict]:
     """Costo/precio/ganancia/m²/horas del pedido, si está ligado a un producto del catálogo."""
     pid = getattr(p, "producto_id", None)

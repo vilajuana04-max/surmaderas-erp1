@@ -536,6 +536,31 @@ def seed_taller_if_empty(db: Session) -> dict:
         return {"error": str(e)}
 
 
+@router.get("/lista-precios.pdf")
+def lista_precios_pdf_endpoint(rubro: str = "", solo_con_precio: bool = False,
+                               user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    from fastapi import Response
+    _admin(user, db, "view")
+    mats, herr = _maps(db)
+    params = _get_config(db)
+    query = db.query(TallerProducto).filter(TallerProducto.activo == True)  # noqa: E712
+    if rubro:
+        query = query.filter(TallerProducto.rubro == rubro)
+    prods = query.order_by(TallerProducto.rubro, TallerProducto.nombre).all()
+    rmap = _receta_map(db, [p.id for p in prods])
+    items = []
+    for p in prods:
+        d = _prod_dict(p, mats, herr, params, items=rmap.get(p.id, []))
+        if solo_con_precio and not d.get("precio_sugerido"):
+            continue
+        items.append(d)
+    from app.services.taller_pdf import lista_precios_pdf
+    pdf = lista_precios_pdf(items, rubro=rubro, con_iva=True)
+    fname = f"lista-precios{('-' + rubro.lower().replace(' ', '-')) if rubro else ''}.pdf"
+    return Response(content=pdf, media_type="application/pdf",
+                    headers={"Content-Disposition": f"inline; filename={fname}"})
+
+
 @router.post("/importar-seed")
 def importar_seed(overwrite_costs: bool = False, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Importa/actualiza desde el seed bundleado del Excel (manual, idempotente)."""

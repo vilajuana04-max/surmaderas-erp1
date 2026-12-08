@@ -1,12 +1,22 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../api'
-import { Search, X, Plus, Trash2, Upload, Check, Package } from 'lucide-react'
+import { Search, X, Plus, Trash2, Upload, Check, Package, FileText } from 'lucide-react'
 
 const CORAL = '#C8603A'
 const API = ((import.meta as any).env?.VITE_API_URL ?? '') as string
 const tok = () => localStorage.getItem('erp_token') || ''
 const $ = (n: number | null | undefined) => n == null ? '—' : '$' + Math.round(n).toLocaleString('es-AR')
 const INP = 'w-full border rounded-lg px-3 py-2 text-sm'
+
+async function openPdf(path: string) {
+  try {
+    const r = await fetch(`${API}${path}`, { headers: { Authorization: `Bearer ${tok()}` } })
+    if (!r.ok) throw new Error('No se pudo generar el PDF')
+    const url = URL.createObjectURL(await r.blob())
+    window.open(url, '_blank')
+    setTimeout(() => URL.revokeObjectURL(url), 60000)
+  } catch (e: any) { alert(e?.message || 'Error al generar el PDF') }
+}
 
 interface Mat { id: number; nombre: string; codigo_sistema: string; ancho_cm: number | null; alto_cm: number | null; costo_placa: number | null; m2_placa: number | null; costo_m2: number | null; actualizado: string; activo: boolean }
 interface Herr { id: number; nombre: string; unidad: string; costo_unitario: number | null; actualizado: string; activo: boolean }
@@ -55,6 +65,8 @@ export function ProductosTab({ canEdit }: { canEdit: boolean }) {
           <option value="">Todos los rubros</option>
           {rubros.map(r => <option key={r}>{r}</option>)}
         </select>
+        <button onClick={() => openPdf(`/taller/lista-precios.pdf${rubro ? `?rubro=${encodeURIComponent(rubro)}` : ''}`)}
+          className="flex items-center gap-1 text-sm font-semibold px-3 py-2 rounded-lg border hover:bg-gray-50"><FileText size={15} /> Lista de precios</button>
         {canEdit && <button onClick={() => setEdit({ id: 0, nombre: '', rubro: '', subrubro: '', codigo: '', medidas: '', componentes: [] } as any)}
           className="flex items-center gap-1 text-sm font-semibold px-3 py-2 rounded-lg text-white" style={{ background: CORAL }}><Plus size={15} /> Nuevo</button>}
       </div>

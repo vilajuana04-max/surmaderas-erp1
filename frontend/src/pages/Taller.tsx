@@ -3,7 +3,7 @@ import { api } from '../api'
 import { useBranch, branchLabel } from '../context/BranchContext'
 import {
   Hammer, RefreshCw, Search, X, Plus, Trash2, Pencil, AlertTriangle, Image as ImageIcon,
-  CalendarDays, Settings, ChevronLeft, ChevronRight, PackageCheck, Upload, Check, Package, Boxes, Wrench,
+  CalendarDays, Settings, ChevronLeft, ChevronRight, PackageCheck, Upload, Check, Package, Boxes, Wrench, FileText,
 } from 'lucide-react'
 import { ProductosTab, MaterialesTab, HerrajesTab, CostosPanel } from './TallerCostos'
 
@@ -48,6 +48,17 @@ const badge = (m?: { l: string; c: string; bg: string }) => m
 const money = (n: number | null | undefined) => n == null ? '—' : '$' + Math.round(n).toLocaleString('es-AR')
 const ddmm = (f: string) => !f ? '—' : f.split(' ')[0].split('-').reverse().slice(0, 2).join('/')
 const fmtDate = (f: string) => !f ? '—' : f.split(' ')[0].split('-').reverse().join('/')
+
+// Abre un PDF generado por el backend (auth con Bearer → blob en pestaña nueva)
+async function openPdf(path: string) {
+  try {
+    const r = await fetch(`${API}${path}`, { headers: { Authorization: `Bearer ${tok()}` } })
+    if (!r.ok) throw new Error('No se pudo generar el PDF')
+    const url = URL.createObjectURL(await r.blob())
+    window.open(url, '_blank')
+    setTimeout(() => URL.revokeObjectURL(url), 60000)
+  } catch (e: any) { alert(e?.message || 'Error al generar el PDF') }
+}
 
 // ── Imagen con token (blob) ────────────────────────────────────────
 function AuthImg({ id, className, onClick }: { id: number; className?: string; onClick?: () => void }) {
@@ -377,6 +388,13 @@ function DetalleModal({ id, canEdit, onClose, onChanged }: { id: number; canEdit
               </label>
             )}
             {!(p.imagenes || []).length && !canEdit && <span className="text-[13px] text-gray-400">Sin fotos.</span>}
+          </div>
+        </div>
+        <div className="md:col-span-2 border-t pt-3">
+          <div className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2">Documentos (A5)</div>
+          <div className="flex flex-wrap gap-2">
+            <BtnGhost onClick={() => openPdf(`/taller/pedidos/${p.id}/remito.pdf`)}><FileText size={14} /> Remito de entrega</BtnGhost>
+            <BtnGhost onClick={() => openPdf(`/taller/pedidos/${p.id}/orden.pdf`)}><FileText size={14} /> Orden de producción</BtnGhost>
           </div>
         </div>
       </div>
