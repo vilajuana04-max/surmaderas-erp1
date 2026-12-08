@@ -33,8 +33,9 @@ const ESTADOS_FILTRO: [string, string][] = [
   ['entregado_parcial', 'Parciales'], ['entregado', 'Entregados'], ['cancelado', 'Cancelados'],
 ]
 
+interface Costos { producto: string; codigo: string; costo_unitario: number; precio_unitario: number; costo_total: number; venta_total: number; ganancia: number; m2_total: number; horas_total: number; fecha_estimada: string }
 interface Ped {
-  id: number; numero: string; branch: string; producto: string; es_personalizado: boolean
+  id: number; numero: string; branch: string; producto_id?: number | null; producto: string; es_personalizado: boolean; costos?: Costos | null
   cantidad: number; cantidad_entregada: number; cantidad_pendiente: number
   descripcion: string; aclaraciones: string; fecha_entrega: string; estado: string
   created_at: string; alerta: string; dias_habiles: number | null; imagenes_count: number
@@ -44,6 +45,7 @@ interface Dash { total: number; pendientes: number; en_rojo: number; vencidos: n
 
 const badge = (m?: { l: string; c: string; bg: string }) => m
   ? <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold" style={{ color: m.c, background: m.bg }}>{m.l}</span> : null
+const money = (n: number | null | undefined) => n == null ? '—' : '$' + Math.round(n).toLocaleString('es-AR')
 const ddmm = (f: string) => !f ? '—' : f.split(' ')[0].split('-').reverse().slice(0, 2).join('/')
 const fmtDate = (f: string) => !f ? '—' : f.split(' ')[0].split('-').reverse().join('/')
 
@@ -70,7 +72,7 @@ async function uploadImg(pid: number, file: File) {
 }
 
 export default function Taller() {
-  const [tab, setTab] = useState<'pedidos' | 'calendario' | 'productos' | 'materiales' | 'herrajes' | 'config'>('pedidos')
+  const [tab, setTab] = useState<'pedidos' | 'calendario' | 'compra' | 'productos' | 'materiales' | 'herrajes' | 'config'>('pedidos')
   const [dash, setDash] = useState<Dash | null>(null)
   const [proximas, setProximas] = useState<Ped[]>([])
   const [peds, setPeds] = useState<Ped[]>([])
@@ -132,7 +134,7 @@ export default function Taller() {
 
       {/* Tabs */}
       <div className="flex gap-1 border-b mb-4">
-        {([['pedidos', 'Pedidos', PackageCheck], ['calendario', 'Calendario', CalendarDays], ['productos', 'Productos', Package], ['materiales', 'Materiales', Boxes], ['herrajes', 'Herrajes', Wrench], ['config', 'Configuración', Settings]] as const).map(([k, l, Icon]) => (
+        {([['pedidos', 'Pedidos', PackageCheck], ['calendario', 'Calendario', CalendarDays], ['compra', 'Compra placas', Boxes], ['productos', 'Productos', Package], ['materiales', 'Materiales', Boxes], ['herrajes', 'Herrajes', Wrench], ['config', 'Configuración', Settings]] as const).map(([k, l, Icon]) => (
           <button key={k} onClick={() => setTab(k as any)} className="px-3 py-2 text-sm font-semibold flex items-center gap-1.5 border-b-2 -mb-px"
             style={{ borderColor: tab === k ? CORAL : 'transparent', color: tab === k ? CORAL : '#6B7280' }}><Icon size={15} /> {l}</button>
         ))}
@@ -162,6 +164,7 @@ export default function Taller() {
       )}
 
       {tab === 'calendario' && <Calendario onOpen={setSel} />}
+      {tab === 'compra' && <CompraPlacas />}
       {tab === 'productos' && <ProductosTab canEdit={canEdit} />}
       {tab === 'materiales' && <MaterialesTab canEdit={canEdit} />}
       {tab === 'herrajes' && <HerrajesTab canEdit={canEdit} />}
@@ -214,8 +217,9 @@ function PedCard({ p, onClick }: { p: Ped; onClick: () => void }) {
 // ════════════════ FORM NUEVO/EDITAR ════════════════
 function PedidoForm({ ped, onClose, onDone }: { ped?: Ped; onClose: () => void; onDone: (id: number) => void }) {
   const { branch } = useBranch()
-  const [f, setF] = useState({
+  const [f, setF] = useState<any>({
     branch: ped?.branch || branch,
+    producto_id: ped?.producto_id || null,
     producto: ped?.producto || '',
     es_personalizado: ped ? ped.es_personalizado : true,
     cantidad: ped?.cantidad || 1,
@@ -223,9 +227,24 @@ function PedidoForm({ ped, onClose, onDone }: { ped?: Ped; onClose: () => void; 
     aclaraciones: ped?.aclaraciones || '',
     fecha_entrega: ped?.fecha_entrega ? ped.fecha_entrega.split(' ')[0] : '',
   })
+  const [catal, setCatal] = useState<{ id: number; codigo: string; nombre: string; precio_sugerido: number }[]>([])
+  useEffect(() => { api.get<any[]>('/taller/productos').then(setCatal).catch(() => {}) }, [])
+  const prodKey = (p: { codigo: string; nombre: string }) => `${p.codigo ? p.codigo + ' — ' : ''}${p.nombre}`
+  const [prodInput, setProdInput] = useState(() => {
+    if (ped?.producto_id) { return '' }  // se completa cuando llega el catálogo
+    return ped?.producto || ''
+  })
+  useEffect(() => { if (f.producto_id && catal.length) { const m = catal.find(c => c.id === f.producto_id); if (m) setProdInput(prodKey(m)) } }, [catal])
+  const chosen = catal.find(c => c.id === f.producto_id)
+  const onProd = (v: string) => {
+    setProdInput(v)
+    const m = catal.find(c => prodKey(c) === v)
+    if (m) setF((o: any) => ({ ...o, producto_id: m.id, producto: m.nombre, es_personalizado: false }))
+    else setF((o: any) => ({ ...o, producto_id: null, producto: v }))
+  }
   const [files, setFiles] = useState<File[]>([])
   const [busy, setBusy] = useState(false)
-  const set = (k: string, v: any) => setF(p => ({ ...p, [k]: v }))
+  const set = (k: string, v: any) => setF((p: any) => ({ ...p, [k]: v }))
   const go = async () => {
     if (!f.producto.trim() && !f.descripcion.trim()) { alert('Indicá el producto o una descripción.'); return }
     if (!f.fecha_entrega) { alert('Indicá la fecha de entrega.'); return }
@@ -243,7 +262,14 @@ function PedidoForm({ ped, onClose, onDone }: { ped?: Ped; onClose: () => void; 
       <div className="p-5">
         <h3 className="font-bold text-lg mb-3">{ped ? `Editar ${ped.numero}` : 'Nuevo pedido'}</h3>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Producto" full><input value={f.producto} onChange={e => set('producto', e.target.value)} placeholder="Ej: Mesa ratona personalizada" className={INP} /></Field>
+          <Field label="Producto (del catálogo o escribí uno personalizado)" full>
+            <input list="sm-catalogo" value={prodInput} onChange={e => onProd(e.target.value)}
+              placeholder="Buscá un producto o escribí uno nuevo…" className={INP} />
+            <datalist id="sm-catalogo">
+              {catal.map(c => <option key={c.id} value={prodKey(c)} />)}
+            </datalist>
+            {chosen && <div className="text-[12px] text-gray-500 mt-1">Catálogo · precio sugerido <b style={{ color: CORAL }}>{'$' + Math.round(chosen.precio_sugerido).toLocaleString('es-AR')}</b> c/u — al guardar se calculan costo y ganancia del pedido.</div>}
+          </Field>
           <Field label="Cantidad"><input type="number" min={1} value={f.cantidad} onChange={e => set('cantidad', Number(e.target.value))} className={INP} /></Field>
           <Field label="Sucursal">
             <select value={f.branch} onChange={e => set('branch', e.target.value)} className={INP}>
@@ -320,6 +346,21 @@ function DetalleModal({ id, canEdit, onClose, onChanged }: { id: number; canEdit
           <div className="text-[13px] whitespace-pre-wrap mb-3">{p.descripcion || '—'}</div>
           {p.aclaraciones ? (<><div className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-1">Aclaraciones</div><div className="text-[13px] whitespace-pre-wrap">{p.aclaraciones}</div></>) : null}
         </div>
+        {p.costos && (
+          <div className="md:col-span-2 rounded-lg border p-3" style={{ background: '#FBF7F2', borderColor: '#EADFD3' }}>
+            <div className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2">Costos (producto del catálogo: {p.costos.producto})</div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-1 gap-x-4 text-[13px]">
+              <div><span className="text-gray-400">Costo u.</span> <b>{money(p.costos.costo_unitario)}</b></div>
+              <div><span className="text-gray-400">Precio u.</span> <b style={{ color: CORAL }}>{money(p.costos.precio_unitario)}</b></div>
+              <div><span className="text-gray-400">Costo total</span> <b>{money(p.costos.costo_total)}</b></div>
+              <div><span className="text-gray-400">Venta total</span> <b>{money(p.costos.venta_total)}</b></div>
+              <div><span className="text-gray-400">Ganancia</span> <b style={{ color: '#166534' }}>{money(p.costos.ganancia)}</b></div>
+              <div><span className="text-gray-400">m² placa</span> <b>{p.costos.m2_total}</b></div>
+              <div><span className="text-gray-400">Horas</span> <b>{p.costos.horas_total}</b></div>
+              <div><span className="text-gray-400">Fecha estimada</span> <b>{fmtDate(p.costos.fecha_estimada)}</b></div>
+            </div>
+          </div>
+        )}
         <div className="md:col-span-2">
           <div className="text-[11px] font-bold uppercase tracking-wide text-gray-400 mb-2">Fotos de referencia</div>
           <div className="flex flex-wrap gap-2">
@@ -415,6 +456,37 @@ function Calendario({ onOpen }: { onOpen: (id: number) => void }) {
   )
 }
 const Leg = ({ c, t }: { c: string; t: string }) => <span className="flex items-center gap-1"><span className="w-3 h-3 rounded" style={{ background: c }} /> {t}</span>
+
+// ════════════════ COMPRA DE PLACAS ════════════════
+function CompraPlacas() {
+  const [data, setData] = useState<{ items: any[]; total_costo: number } | null>(null)
+  useEffect(() => { api.get<any>('/taller/compra-placas').then(setData).catch(() => setData({ items: [], total_costo: 0 })) }, [])
+  if (!data) return <div className="text-center text-gray-400 py-10">Cargando…</div>
+  return (
+    <div>
+      <p className="text-sm text-gray-500 mb-3">Placas a comprar según los m² de los pedidos <b>no entregados</b> ligados a un producto del catálogo.</p>
+      {data.items.length === 0 ? <div className="text-center text-gray-400 py-10">No hay material pendiente de compra.</div> : (
+        <div className="overflow-x-auto border rounded-xl">
+          <table className="w-full text-sm">
+            <thead className="bg-gray-50 text-gray-500 text-[11px] uppercase"><tr>{['Material', 'm² necesarios', 'm²/placa', 'Placas a comprar', 'Costo estimado'].map(h => <th key={h} className="text-left px-3 py-2 font-semibold">{h}</th>)}</tr></thead>
+            <tbody>
+              {data.items.map((r, i) => (
+                <tr key={i} className="border-t">
+                  <td className="px-3 py-2">{r.material}</td>
+                  <td className="px-3 py-2">{r.m2_necesarios}</td>
+                  <td className="px-3 py-2 text-gray-500">{r.m2_placa}</td>
+                  <td className="px-3 py-2 font-bold">{r.placas_a_comprar}</td>
+                  <td className="px-3 py-2 font-semibold">{money(r.costo_estimado)}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot><tr className="border-t bg-gray-50"><td colSpan={4} className="px-3 py-2 text-right font-semibold">Total estimado</td><td className="px-3 py-2 font-bold" style={{ color: CORAL }}>{money(data.total_costo)}</td></tr></tfoot>
+          </table>
+        </div>
+      )}
+    </div>
+  )
+}
 
 // ════════════════ CONFIG ════════════════
 function Config({ canEdit, onSaved }: { canEdit: boolean; onSaved: () => void }) {
