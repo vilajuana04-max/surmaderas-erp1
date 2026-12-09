@@ -5,6 +5,7 @@ import {
   Briefcase, History, Save, RotateCcw, Calendar, Clock,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { useBranch } from '../context/BranchContext'
 
 const NAVY  = '#070614'
 const CORAL = '#C8603A'
@@ -1273,6 +1274,20 @@ function TurnoCard({ prefix, turno, horas, cfg, setCfg, meta, onMeta, userName }
 // MAIN PAGE
 // ═══════════════════════════════════════════════════════════════════
 export default function Comisiones() {
+  const { branch } = useBranch()
+  // Comisiones no aplica a Independencia (módulo exclusivo de Luro / admin)
+  if (branch === 'independencia') {
+    return (
+      <div className="flex flex-col items-center justify-center py-24 text-center">
+        <p className="text-lg font-bold" style={{ color: NAVY }}>Módulo no disponible</p>
+        <p className="text-sm text-gray-400 mt-1">Comisiones no está habilitado para esta sucursal.</p>
+      </div>
+    )
+  }
+  return <ComisionesInner />
+}
+
+function ComisionesInner() {
   const [activeTab, setActiveTab]       = useState<Tab>('calculadora')
   const [cfgRaw,      setCfg]           = useLocalState<Config>('com_cfg', DEFAULT_CONFIG)
   // Mezcla con defaults para que config vieja (sin 7hs) no rompa nada

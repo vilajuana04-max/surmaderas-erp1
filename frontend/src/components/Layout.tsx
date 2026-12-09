@@ -315,8 +315,10 @@ function SidebarContent({ onClose }: { onClose?: () => void }) {
                       style={{ borderLeftColor: active ? CORAL : 'transparent' }}><span>{label}</span></NavLink>
                   )
                 })}
-                <NavLink to="/comisiones" onClick={onClose} className={subLinkClass(p.startsWith('/comisiones'))}
-                  style={{ borderLeftColor: p.startsWith('/comisiones') ? CORAL : 'transparent' }}><span>Comisiones</span></NavLink>
+                {branch !== 'independencia' && (
+                  <NavLink to="/comisiones" onClick={onClose} className={subLinkClass(p.startsWith('/comisiones'))}
+                    style={{ borderLeftColor: p.startsWith('/comisiones') ? CORAL : 'transparent' }}><span>Comisiones</span></NavLink>
+                )}
               </div>
             )}
           </>
