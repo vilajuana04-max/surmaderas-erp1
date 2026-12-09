@@ -9,9 +9,10 @@ const CORAL = '#C8603A'
 const BAR_LENGTH_METERS = 3
 const HALF_BAR_LENGTH_METERS = BAR_LENGTH_METERS / 2
 const PASPARTU_PRICE_M2 = 19640
-const GLASS_PRICE_M2 = 33582
+// Precios por m² alineados con el Cotizador de Cortes (surmaderas.com.ar/cotizador-de-cortes)
+const GLASS_PRICE_M2 = 39526.2   // Vidrio 2 mm a medida
 const LISTON_REBAJE_PRICE_PER_METER = 1147
-const MIRROR_PRICE_M2 = 59166
+const MIRROR_PRICE_M2 = 69638.7  // Espejo 3 mm a medida
 
 const PRESET_SIZE_OPTIONS = [
   { id: 'personalizada', nombre: 'Personalizada', anchoMm: null as number | null, altoMm: null as number | null },
@@ -24,9 +25,9 @@ const PRESET_SIZE_OPTIONS = [
 const FONDO_OPTIONS = [
   { id: 'sin-fondo', nombre: 'Sin fondo', precioM2: 0 },
   { id: 'vidrio', nombre: 'Vidrio', precioM2: GLASS_PRICE_M2 },
-  { id: 'fibrofacil', nombre: 'Fibro fácil', precioM2: 9800 },
-  { id: 'fibroplus-blanco', nombre: 'Fibro plus blanco', precioM2: 13200 },
-  { id: 'fibroplus-negro', nombre: 'Fibro plus negro', precioM2: 13800 },
+  { id: 'fibrofacil', nombre: 'Fibro fácil', precioM2: 14128.7 },
+  { id: 'fibroplus-blanco', nombre: 'Fibro plus blanco', precioM2: 21778.2 },
+  { id: 'fibroplus-negro', nombre: 'Fibro plus negro', precioM2: 21778.2 },
 ]
 const PINTADO_OPTIONS = [
   { id: 'sin-pintar', nombre: 'Sin pintar', extra: 0 },
@@ -198,10 +199,16 @@ export default function CotizadorMarcos() {
     const anchoMm = form.tipoMedida === 'interior' ? inAncho + paspartuMm * 2 + normFaceMm * 2 : inAncho
     const altoMm = form.tipoMedida === 'interior' ? inAlto + paspartuMm * 2 + normFaceMm * 2 : inAlto
     const areaM2 = (anchoMm / 1000) * (altoMm / 1000)
-    const frenteAreaM2 = form.frente !== 'no' ? areaM2 : 0
+    // Abertura visible: el vidrio, el fondo y el paspartú se cobran por el tamaño
+    // de la abertura (+ paspartú), NO por el marco exterior (sin sumar el ancho de
+    // la varilla). Así coincide con el Cotizador de Cortes.
+    const abAnchoMm = (form.tipoMedida === 'interior' ? inAncho : Math.max(inAncho - normFaceMm * 2, 0)) + paspartuMm * 2
+    const abAltoMm  = (form.tipoMedida === 'interior' ? inAlto  : Math.max(inAlto  - normFaceMm * 2, 0)) + paspartuMm * 2
+    const materialAreaM2 = (abAnchoMm / 1000) * (abAltoMm / 1000)
+    const frenteAreaM2 = form.frente !== 'no' ? materialAreaM2 : 0
     const fondoDisabled = form.frente === 'espejo' && anchoMm <= 1200 && altoMm <= 1200
-    const fondoAreaM2 = selectedFondo.precioM2 > 0 && !fondoDisabled ? areaM2 : 0
-    const paspartuAreaM2 = paspartuMm > 0 ? areaM2 : 0
+    const fondoAreaM2 = selectedFondo.precioM2 > 0 && !fondoDisabled ? materialAreaM2 : 0
+    const paspartuAreaM2 = paspartuMm > 0 ? materialAreaM2 : 0
     const metrosMarcoTotales = ((2 * (anchoMm + altoMm)) / 1000) * cantidad
     const bars = calcBars(metrosMarcoTotales)
     const subtotalVarilla = pricingEnabled ? bars.chargedMeters * clamp(effProfile.precioMetro, 0) : 0
