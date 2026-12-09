@@ -91,7 +91,7 @@ export default function Ventas() {
   const [edits, setEdits]     = useState<Record<string, Partial<Sale>>>({})
   const [showPdf, setShowPdf] = useState(false)
   const [branchFilter] = useState('AMBAS')
-  const { branch: activeBranch, branchId } = useBranch()
+  const { branch: activeBranch, branchId, canSwitch } = useBranch()
 
   // Historial
   const [compare, setCompare] = useState<any>(null)
@@ -120,11 +120,13 @@ export default function Ventas() {
   }, [year])  // eslint-disable-line
 
   const load = useCallback(() => {
-    api.get<Sale[]>(`/sales/?month=${month}&year=${year}`)
+    // Aislamiento por sucursal: un usuario atado a su sucursal solo recibe sus ventas.
+    const bq = canSwitch ? '' : `&branch_id=${branchId}`
+    api.get<Sale[]>(`/sales/?month=${month}&year=${year}${bq}`)
       .then(setSales).catch(() => setSales([]))
     api.get(`/sales/compare/${year}/${month}`)
       .then(setCompare).catch(() => setCompare(null))
-  }, [month, year])
+  }, [month, year, canSwitch, branchId])
 
   useEffect(() => { load() }, [load])
   useEffect(() => { setEdits({}); setPinUnlocked(false) }, [month, year])
@@ -463,7 +465,8 @@ export default function Ventas() {
         </div>
       </div>
 
-      {/* ── REPORTE SEMANAL ── */}
+      {/* ── REPORTE SEMANAL (comparativo entre sucursales — solo admin) ── */}
+      {canSwitch && (
       <div className="bg-white rounded-xl shadow-sm overflow-hidden">
         <div style={{ background: NAVY }} className="px-5 py-3">
           <h2 className="text-white font-bold text-sm tracking-widest uppercase">Reporte Semanal Comparativo</h2>
@@ -523,6 +526,7 @@ export default function Ventas() {
           </table>
         </div>
       </div>
+      )}
 
       {/* ── MODAL HISTORIAL ── */}
       {showHistory && (
@@ -552,9 +556,9 @@ export default function Ventas() {
                   <thead className="bg-gray-50 border-b border-gray-200 sticky top-0">
                     <tr>
                       <th className="px-5 py-3 text-left text-gray-500 font-semibold uppercase tracking-wide text-xs">Mes</th>
-                      <th className="px-4 py-3 text-right text-xs font-semibold" style={{ color: NAVY }}>Independencia</th>
-                      <th className="px-4 py-3 text-right text-xs font-semibold" style={{ color: CORAL }}>Luro</th>
-                      <th className="px-4 py-3 text-right text-xs font-bold text-gray-700">Total Mes</th>
+                      {(canSwitch || branchId === 2) && <th className="px-4 py-3 text-right text-xs font-semibold" style={{ color: NAVY }}>Independencia</th>}
+                      {(canSwitch || branchId === 1) && <th className="px-4 py-3 text-right text-xs font-semibold" style={{ color: CORAL }}>Luro</th>}
+                      {canSwitch && <th className="px-4 py-3 text-right text-xs font-bold text-gray-700">Total Mes</th>}
                       <th className="px-4 py-3 text-center text-xs text-gray-400">Días</th>
                     </tr>
                   </thead>
@@ -567,9 +571,9 @@ export default function Ventas() {
                             {h.month} <Lock size={11} className="text-gray-300" />
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-right text-gray-600">{fmt$(h.indep_total)}</td>
-                        <td className="px-4 py-3 text-right text-gray-600">{fmt$(h.luro_total)}</td>
-                        <td className="px-4 py-3 text-right font-bold" style={{ color: CORAL }}>{fmt$(h.combined)}</td>
+                        {(canSwitch || branchId === 2) && <td className="px-4 py-3 text-right text-gray-600">{fmt$(h.indep_total)}</td>}
+                        {(canSwitch || branchId === 1) && <td className="px-4 py-3 text-right text-gray-600">{fmt$(h.luro_total)}</td>}
+                        {canSwitch && <td className="px-4 py-3 text-right font-bold" style={{ color: CORAL }}>{fmt$(h.combined)}</td>}
                         <td className="px-4 py-3 text-center text-gray-400">{h.days_with_data}</td>
                       </tr>
                     ))}
@@ -577,15 +581,15 @@ export default function Ventas() {
                   <tfoot>
                     <tr style={{ background: NAVY }}>
                       <td className="px-5 py-3 text-white font-bold uppercase tracking-widest text-xs">TOTAL {histYear}</td>
-                      <td className="px-4 py-3 text-white font-bold text-right text-xs">
+                      {(canSwitch || branchId === 2) && <td className="px-4 py-3 text-white font-bold text-right text-xs">
                         {fmt$(history.reduce((a, h) => a + h.indep_total, 0))}
-                      </td>
-                      <td className="px-4 py-3 text-white font-bold text-right text-xs">
+                      </td>}
+                      {(canSwitch || branchId === 1) && <td className="px-4 py-3 text-white font-bold text-right text-xs">
                         {fmt$(history.reduce((a, h) => a + h.luro_total, 0))}
-                      </td>
-                      <td className="px-4 py-3 font-bold text-right text-xs" style={{ color: CORAL }}>
+                      </td>}
+                      {canSwitch && <td className="px-4 py-3 font-bold text-right text-xs" style={{ color: CORAL }}>
                         {fmt$(history.reduce((a, h) => a + h.combined, 0))}
-                      </td>
+                      </td>}
                       <td className="px-4 py-3 text-white/60 text-center text-xs">
                         {history.reduce((a, h) => a + h.days_with_data, 0)} días
                       </td>

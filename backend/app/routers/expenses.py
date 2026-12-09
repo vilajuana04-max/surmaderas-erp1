@@ -412,14 +412,21 @@ def _enrich_compartido(r: GastoCompartido) -> dict:
 # ─── Cierre de mes ───────────────────────────────────────────────────────────
 
 @router.get("/history/{section}")
-def get_history(section: str, db: Session = Depends(get_db)):
-    """Historial de meses con datos, totales y estado de cierre."""
+def get_history(section: str, branch: str = "", db: Session = Depends(get_db)):
+    """Historial de meses con datos, totales y estado de cierre.
+
+    Para la sección 'luro' (gastos propios de cada sucursal) se puede acotar
+    por `branch` para no mezclar datos entre sucursales (aislamiento total).
+    """
     if section == "luro":
-        rows = db.query(
+        q = db.query(
             LuroExpense.year,
             LuroExpense.month,
             func.sum(LuroExpense.amount).label("total")
-        ).group_by(LuroExpense.year, LuroExpense.month).all()
+        )
+        if branch:
+            q = q.filter(LuroExpense.branch == branch)
+        rows = q.group_by(LuroExpense.year, LuroExpense.month).all()
     else:
         rows = db.query(
             GastoCompartido.year,

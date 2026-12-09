@@ -74,15 +74,18 @@ export default function Gastos() {
 function HistorialView({
   section, onNavigate
 }: { section: 'luro' | 'compartidos'; onNavigate: (month: string, year: number) => void }) {
+  const { branch } = useBranch()
   const [rows, setRows]     = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     setLoading(true)
-    api.get<any[]>(`/expenses/history/${section}`)
+    // Gastos propios ('luro') se acotan por sucursal; los compartidos no aplican a Independencia.
+    const bq = section === 'luro' ? `?branch=${branch}` : ''
+    api.get<any[]>(`/expenses/history/${section}${bq}`)
       .then(setRows)
       .finally(() => setLoading(false))
-  }, [section])
+  }, [section, branch])
 
   if (loading) return <div className="text-center py-10 text-brand-muted text-sm">Cargando historial...</div>
 

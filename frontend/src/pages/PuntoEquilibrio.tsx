@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Trash2, Plus, Info, AlertTriangle, CheckCircle, XCircle, RefreshCw } from 'lucide-react'
 import { api, MONTHS, CURRENT_YEAR, CURRENT_MONTH_IDX } from '../api'
+import { useBranch } from '../context/BranchContext'
 
 const NAVY  = '#070614'
 const CORAL = '#C8603A'
@@ -264,22 +265,28 @@ type Tab = 'resumen' | 'costos' | 'config'
 
 export default function PuntoEquilibrio() {
   const now = new Date()
+  // Aislamiento por sucursal: cada sucursal tiene su propio punto de equilibrio
+  // (ventas, gastos fijos y costos extra guardados por separado).
+  const { branch, branchId } = useBranch()
+  const kExtras = `${LS_EXTRAS}_${branch}`
+  const kConfig = `${LS_CONFIG}_${branch}`
+  const kMes    = `${LS_MES}_${branch}`
 
   // Mes/año seleccionado
   const [mesIdx, setMesIdx] = useState<number>(() => {
-    const saved = localStorage.getItem(LS_MES)
+    const saved = localStorage.getItem(kMes)
     return saved ? parseInt(saved) : CURRENT_MONTH_IDX
   })
   const [yearSel] = useState(CURRENT_YEAR)
   const mesNombre = MONTHS[mesIdx]
 
-  // Config y costos extras (localStorage)
+  // Config y costos extras (localStorage, por sucursal)
   const [tab,    setTab]    = useState<Tab>('resumen')
   const [extras, setExtras] = useState<CostoExtra[]>(() => {
-    try { return JSON.parse(localStorage.getItem(LS_EXTRAS) || '[]') } catch { return [] }
+    try { return JSON.parse(localStorage.getItem(kExtras) || '[]') } catch { return [] }
   })
   const [config, setConfig] = useState<Config>(() => {
-    try { return JSON.parse(localStorage.getItem(LS_CONFIG) || '') } catch { return DEFAULT_CONFIG }
+    try { return JSON.parse(localStorage.getItem(kConfig) || '') } catch { return DEFAULT_CONFIG }
   })
 
   // Datos desde API
@@ -288,31 +295,37 @@ export default function PuntoEquilibrio() {
   const [loadingVentas, setLoadingVentas] = useState(false)
   const [loadingGastos, setLoadingGastos] = useState(false)
 
-  // Persist
-  useEffect(() => { localStorage.setItem(LS_EXTRAS, JSON.stringify(extras)) }, [extras])
-  useEffect(() => { localStorage.setItem(LS_CONFIG, JSON.stringify(config)) }, [config])
-  useEffect(() => { localStorage.setItem(LS_MES, String(mesIdx)) }, [mesIdx])
+  // Al cambiar de sucursal (admin), recargar los datos guardados de esa sucursal
+  useEffect(() => {
+    try { setExtras(JSON.parse(localStorage.getItem(kExtras) || '[]')) } catch { setExtras([]) }
+    try { setConfig(JSON.parse(localStorage.getItem(kConfig) || '')) } catch { setConfig(DEFAULT_CONFIG) }
+  }, [branch])  // eslint-disable-line
+
+  // Persist (por sucursal)
+  useEffect(() => { localStorage.setItem(kExtras, JSON.stringify(extras)) }, [extras, kExtras])
+  useEffect(() => { localStorage.setItem(kConfig, JSON.stringify(config)) }, [config, kConfig])
+  useEffect(() => { localStorage.setItem(kMes, String(mesIdx)) }, [mesIdx, kMes])
 
   // Carga ventas del mes desde API
   const loadVentas = useCallback(() => {
     setLoadingVentas(true)
     api.get<{ total_amount: number | null; branch_id: number }[]>(
-      `/sales/?month=${mesNombre}&year=${yearSel}`
+      `/sales/?month=${mesNombre}&year=${yearSel}&branch_id=${branchId}`
     ).then(sales => {
       const total = sales.reduce((s, r) => s + (Number(r.total_amount) || 0), 0)
       setVentasApi(total)
     }).catch(() => {}).finally(() => setLoadingVentas(false))
-  }, [mesNombre, yearSel])
+  }, [mesNombre, yearSel, branchId])
 
-  // Carga gastos fijos Luro desde API
+  // Carga gastos fijos de la sucursal desde API
   const loadGastosFijos = useCallback(() => {
     setLoadingGastos(true)
     api.get<{ total_fijo: number; total_variable: number }>(
-      `/expenses/luro/totales-pe?month=${mesNombre}&year=${yearSel}`
+      `/expenses/luro/totales-pe?month=${mesNombre}&year=${yearSel}&branch=${branch}`
     ).then(r => {
       setGastosLuroFijo(r.total_fijo || 0)
     }).catch(() => {}).finally(() => setLoadingGastos(false))
-  }, [mesNombre, yearSel])
+  }, [mesNombre, yearSel, branch])
 
   useEffect(() => { loadVentas();    }, [loadVentas])
   useEffect(() => { loadGastosFijos() }, [loadGastosFijos])

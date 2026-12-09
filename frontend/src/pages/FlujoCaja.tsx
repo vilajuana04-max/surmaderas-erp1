@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo, useRef, useCallback } from 'react'
 import { BookOpen, X, TrendingUp, TrendingDown, DollarSign, Info } from 'lucide-react'
 import { api, fmt$, CURRENT_YEAR } from '../api'
+import { useBranch } from '../context/BranchContext'
 
 // ── Definición de filas ───────────────────────────────────────────────────────
 const INGRESO_ROWS = [
@@ -231,6 +232,7 @@ function GuiaModal({ onClose }: { onClose: () => void }) {
 
 // ── Página principal ──────────────────────────────────────────────────────────
 export default function FlujoCaja() {
+  const { branch } = useBranch()
   const [year, setYear]       = useState(CURRENT_YEAR)
   const [data, setData]       = useState<Record<string, Record<string, number>>>({})
   const [loading, setLoading] = useState(true)
@@ -238,10 +240,11 @@ export default function FlujoCaja() {
 
   const load = useCallback(() => {
     setLoading(true)
-    api.get<Record<string, Record<string, number>>>(`/cashflow/${year}`)
+    // Flujo de caja aislado por sucursal
+    api.get<Record<string, Record<string, number>>>(`/cashflow/${year}?branch=${branch}`)
       .then(d => { setData(d); setLoading(false) })
       .catch(() => setLoading(false))
-  }, [year])
+  }, [year, branch])
 
   useEffect(() => { load() }, [load])
 
@@ -302,7 +305,7 @@ export default function FlujoCaja() {
       ...prev,
       [key]: { ...(prev[key] ?? {}), [mes]: value },
     }))
-    await api.put(`/cashflow/${year}/${key}/${mes}`, { amount: value })
+    await api.put(`/cashflow/${year}/${key}/${mes}?branch=${branch}`, { amount: value })
   }
 
   // ── Builders de filas ────────────────────────────────────────────────────────

@@ -11,10 +11,11 @@ class CashFlowEntry(Base):
     amount:  valor numérico de la celda
     """
     __tablename__ = "cash_flow_entries"
-    __table_args__ = (UniqueConstraint("year", "row_key", "month", name="uq_cashflow"),)
+    __table_args__ = (UniqueConstraint("year", "row_key", "month", "branch", name="uq_cashflow_branch"),)
 
     id      = Column(Integer, primary_key=True)
     year    = Column(Integer,     nullable=False)
     row_key = Column(String(60),  nullable=False)
     month   = Column(String(20),  nullable=False)
     amount  = Column(Numeric(15, 2), default=0)
+    branch  = Column(String(20),  nullable=False, default="luro", index=True)  # 'luro' | 'independencia'

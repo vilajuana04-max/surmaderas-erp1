@@ -89,6 +89,12 @@ def _run_migrations():
         "UPDATE purchases SET branch = 'luro' WHERE branch IS NULL;",
         "ALTER TABLE luro_expenses ADD COLUMN IF NOT EXISTS branch VARCHAR(20) DEFAULT 'luro';",
         "UPDATE luro_expenses SET branch = 'luro' WHERE branch IS NULL;",
+        # Flujo de caja separado por sucursal (la planilla existente queda en Luro)
+        "ALTER TABLE cash_flow_entries ADD COLUMN IF NOT EXISTS branch VARCHAR(20) DEFAULT 'luro';",
+        "UPDATE cash_flow_entries SET branch = 'luro' WHERE branch IS NULL;",
+        "ALTER TABLE cash_flow_entries DROP CONSTRAINT IF EXISTS uq_cashflow;",
+        "ALTER TABLE cash_flow_entries DROP CONSTRAINT IF EXISTS uq_cashflow_branch;",
+        "ALTER TABLE cash_flow_entries ADD CONSTRAINT uq_cashflow_branch UNIQUE (year, row_key, month, branch);",
         # Taller: pedido ligado a producto del catálogo
         "ALTER TABLE taller_pedidos ADD COLUMN IF NOT EXISTS producto_id INTEGER;",
         "ALTER TABLE puestos ADD COLUMN IF NOT EXISTS branch VARCHAR(20) DEFAULT 'luro';",
