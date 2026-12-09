@@ -58,6 +58,7 @@ def _serialize(u: User, db: Session) -> dict:
         "active": bool(u.active),
         "is_primary_admin": bool(u.is_primary_admin),
         "is_admin": is_admin_user(u, db),
+        "has_security_pin": bool(u.security_pin_hash),
         "last_login_at": u.last_login_at.isoformat() if u.last_login_at else None,
         "created_at": u.created_at.isoformat() if u.created_at else None,
         "permissions": effective_permissions(u, db),
@@ -189,6 +190,20 @@ def reset_password(user_id: int, data: PasswordReset, db: Session = Depends(get_
         raise HTTPException(400, "La nueva contraseña es obligatoria.")
     u.password_hash = hash_password(data.password)
     _audit(db, actor.username, "cambió contraseña", u.username, "")
+    db.commit()
+    return {"ok": True}
+
+
+# ── Resetear PIN de seguridad (2FA) ───────────────────────────────
+@router.post("/{user_id}/reset-pin")
+def reset_security_pin(user_id: int, db: Session = Depends(get_db), actor: User = Depends(get_current_user)):
+    """Borra el PIN de seguridad de un usuario (para desbloquear a un admin que lo olvidó).
+    En el próximo inicio de sesión el usuario podrá crear uno nuevo."""
+    u = db.query(User).filter(User.id == user_id).first()
+    if not u:
+        raise HTTPException(404, "Usuario no encontrado")
+    u.security_pin_hash = None
+    _audit(db, actor.username, "reseteó PIN de seguridad", u.username, "")
     db.commit()
     return {"ok": True}
 

@@ -12,6 +12,7 @@ const CORAL = '#C8603A'
 interface UserRow {
   id: number; name: string; username: string; role: string; branch?: string; active: boolean
   is_primary_admin: boolean; is_admin: boolean
+  has_security_pin?: boolean
   last_login_at: string | null; created_at: string | null
   permissions: Record<string, Level>
 }
@@ -69,6 +70,10 @@ export default function Usuarios() {
     try { await api.post(`/users/${u.id}/pause`, {}); load() } catch (e: any) { alert(e?.message || e) }
   }
   const activar = async (u: UserRow) => { try { await api.post(`/users/${u.id}/activate`, {}); load() } catch (e: any) { alert(e?.message || e) } }
+  const resetPin = async (u: UserRow) => {
+    if (!confirm(`¿Resetear el PIN de seguridad de ${u.name}?\nEn su próximo inicio de sesión podrá crear uno nuevo.`)) return
+    try { await api.post(`/users/${u.id}/reset-pin`, {}); alert('PIN reseteado.'); load() } catch (e: any) { alert(e?.message || e) }
+  }
   const eliminar = async (u: UserRow) => {
     if (!confirm(`¿Eliminar definitivamente a ${u.name}? Solo se permite si nunca tuvo actividad.`)) return
     try { await api.delete(`/users/${u.id}`); load() } catch (e: any) { alert(e?.message || e) }
@@ -132,6 +137,9 @@ export default function Usuarios() {
                     <div className="flex items-center justify-end gap-1">
                       <button onClick={() => setEditor(u)} className="text-gray-300 hover:text-gray-700 p-1" title="Editar"><Pencil size={14} /></button>
                       <button onClick={() => setPwdFor(u)} className="text-gray-300 hover:text-gray-700 p-1" title="Cambiar contraseña"><KeyRound size={14} /></button>
+                      {u.is_admin && u.has_security_pin && (
+                        <button onClick={() => resetPin(u)} className="text-gray-300 hover:text-coral p-1" title="Resetear PIN de seguridad"><ShieldCheck size={14} /></button>
+                      )}
                       {!u.is_primary_admin && u.id !== user?.id && (
                         u.active
                           ? <button onClick={() => pausar(u)} className="text-amber-400 hover:text-amber-600 p-1" title="Pausar"><Pause size={14} /></button>

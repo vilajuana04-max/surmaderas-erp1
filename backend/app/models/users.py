@@ -14,6 +14,7 @@ class User(Base):
     name          = Column(String(120), default='')       # nombre visible
     branch        = Column(String(20), nullable=True)      # sucursal: luro | independencia | NULL (todas)
     is_primary_admin = Column(Boolean, default=False)      # Gustavo — protegido
+    security_pin_hash = Column(String(200), nullable=True) # 2FA: PIN extra para administradores (hash)
     last_login_at = Column(DateTime(timezone=True), nullable=True)
     created_at    = Column(DateTime(timezone=True), server_default=func.now())
     updated_at    = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

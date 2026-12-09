@@ -16,19 +16,40 @@ export default function Login() {
   const [loading,  setLoading]  = useState(false)
   const [error,    setError]    = useState('')
 
+  // Doble verificación (2FA) para administradores
+  const [step,   setStep]   = useState<'creds' | 'pin'>('creds')
+  const [pin,    setPin]    = useState('')
+  const [pinSet, setPinSet] = useState(true)   // false = primera vez (crear PIN)
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    if (!username.trim() || !password) return
     setError('')
     setLoading(true)
     try {
-      await login(username.trim(), password)
-      navigate('/', { replace: true })
+      if (step === 'creds') {
+        if (!username.trim() || !password) return
+        const r = await login(username.trim(), password)
+        if (r.requiresPin) {
+          setPinSet(r.pinSet)
+          setStep('pin')
+          setPin('')
+        } else {
+          navigate('/', { replace: true })
+        }
+      } else {
+        if (pin.length < 4) { setError('El PIN debe tener al menos 4 dígitos.'); return }
+        await login(username.trim(), password, pin)
+        navigate('/', { replace: true })
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al iniciar sesión')
     } finally {
       setLoading(false)
     }
+  }
+
+  function volverACredenciales() {
+    setStep('creds'); setPin(''); setError('')
   }
 
   return (
@@ -58,6 +79,55 @@ export default function Login() {
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
 
+          {step === 'pin' ? (
+            <>
+              <div>
+                <label className="block text-white/50 text-[11px] font-bold tracking-[1.5px] uppercase mb-1.5">
+                  {pinSet ? 'PIN de seguridad' : 'Creá tu PIN de seguridad'}
+                </label>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={pin}
+                  autoFocus
+                  onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 8))}
+                  placeholder="••••"
+                  className="w-full rounded-xl px-4 py-3 text-white text-center text-lg tracking-[8px] font-medium placeholder:text-white/20 outline-none transition-all duration-200"
+                  style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.10)' }}
+                  onFocus={e => { e.currentTarget.style.borderColor = CORAL; e.currentTarget.style.boxShadow = `0 0 0 2px ${CORAL}33` }}
+                  onBlur={e  => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.10)'; e.currentTarget.style.boxShadow = 'none' }}
+                />
+                <p className="text-white/30 text-[11px] mt-2 leading-relaxed">
+                  {pinSet
+                    ? 'Ingresá tu PIN de 4 a 8 dígitos para confirmar que sos vos.'
+                    : 'Es tu primera vez: elegí un PIN de 4 a 8 dígitos. Te lo pedirá cada vez que inicies sesión.'}
+                </p>
+              </div>
+
+              {error && (
+                <div className="rounded-xl px-4 py-3 text-sm font-medium text-red-300"
+                     style={{ background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.25)' }}>
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading || pin.length < 4}
+                className="w-full flex items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold tracking-wide uppercase text-white transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                style={{ background: CORAL }}
+              >
+                {loading ? <span className="animate-pulse">Verificando…</span>
+                         : <><LogIn size={16} /> {pinSet ? 'Verificar' : 'Crear PIN y entrar'}</>}
+              </button>
+              <button type="button" onClick={volverACredenciales}
+                className="w-full text-center text-white/40 hover:text-white/70 text-[11px] tracking-wide uppercase transition-colors">
+                ← Volver
+              </button>
+            </>
+          ) : (
+          <>
           {/* Username */}
           <div>
             <label className="block text-white/50 text-[11px] font-bold tracking-[1.5px] uppercase mb-1.5">
@@ -139,6 +209,8 @@ export default function Login() {
               </>
             )}
           </button>
+          </>
+          )}
         </form>
 
         {/* Footer */}

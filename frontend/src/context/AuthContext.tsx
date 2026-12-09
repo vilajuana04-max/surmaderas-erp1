@@ -11,7 +11,14 @@ export interface AuthUser {
   role:     UserRole
   branch?:  string | null
   is_primary_admin?: boolean
+  is_admin?: boolean
+  has_security_pin?: boolean
   permissions?: Permissions
+}
+
+export interface LoginResult {
+  requiresPin: boolean
+  pinSet: boolean
 }
 
 interface AuthState {
@@ -21,7 +28,7 @@ interface AuthState {
 }
 
 interface AuthContextValue extends AuthState {
-  login:  (username: string, password: string) => Promise<void>
+  login:  (username: string, password: string, pin?: string) => Promise<LoginResult>
   logout: () => void
   refresh: () => Promise<void>
 }
@@ -74,21 +81,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     init()
   }, [])
 
-  const login = useCallback(async (username: string, password: string) => {
+  const login = useCallback(async (username: string, password: string, pin?: string): Promise<LoginResult> => {
     const res = await fetch(`${BASE}/auth/login`, {
       method:  'POST',
       headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ username, password }),
+      body:    JSON.stringify({ username, password, pin }),
     })
     if (!res.ok) {
       const data = await res.json().catch(() => ({}))
       throw new Error(data.detail ?? 'Error al iniciar sesión')
     }
     const data = await res.json()
+    // Admin sin PIN en esta petición → el backend pide la doble verificación
+    if (data.requires_pin) {
+      return { requiresPin: true, pinSet: Boolean(data.pin_set) }
+    }
     const authUser: AuthUser = data.user
     persist(data.access_token, authUser)
     setToken(data.access_token)
     setUser(authUser)
+    return { requiresPin: false, pinSet: true }
   }, [])
 
   const refresh = useCallback(async () => {

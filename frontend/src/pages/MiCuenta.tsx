@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { api } from '../api'
 import { useAuth } from '../context/AuthContext'
 import { MODULE_LABELS, MODULES, Level } from '../permissions'
-import { UserCircle, KeyRound } from 'lucide-react'
+import { UserCircle, KeyRound, ShieldCheck } from 'lucide-react'
 
 const NAVY  = '#070614'
 const CORAL = '#C8603A'
@@ -11,11 +11,32 @@ const LEVEL_LABEL: Record<string, string> = { none: 'Sin acceso', view: 'Ver', e
 const LEVEL_COLOR: Record<string, string> = { none: '#cbd5e1', view: '#2563eb', edit: '#C8603A', admin: '#166534' }
 
 export default function MiCuenta() {
-  const { user } = useAuth()
+  const { user, refresh } = useAuth()
   const [p0, setP0] = useState('')
   const [p1, setP1] = useState('')
   const [p2, setP2] = useState('')
   const [saving, setSaving] = useState(false)
+
+  // PIN de seguridad (2FA, solo admins)
+  const isAdmin = Boolean(user?.is_admin ?? user?.is_primary_admin)
+  const [pinPwd, setPinPwd]   = useState('')
+  const [pin1,   setPin1]     = useState('')
+  const [pin2,   setPin2]     = useState('')
+  const [savingPin, setSavingPin] = useState(false)
+
+  const guardarPin = async () => {
+    if (!pinPwd) { alert('Ingresá tu contraseña actual.'); return }
+    if (!/^\d{4,8}$/.test(pin1)) { alert('El PIN debe tener entre 4 y 8 dígitos numéricos.'); return }
+    if (pin1 !== pin2) { alert('Los PIN no coinciden.'); return }
+    setSavingPin(true)
+    try {
+      await api.put('/auth/me/security-pin', { current_password: pinPwd, pin: pin1 })
+      alert('PIN de seguridad actualizado.')
+      setPinPwd(''); setPin1(''); setPin2('')
+      await refresh()
+    } catch (e: any) { alert('Error: ' + (e?.message || e)) }
+    finally { setSavingPin(false) }
+  }
 
   const cambiar = async () => {
     if (!p0) { alert('Ingresá tu contraseña actual.'); return }
@@ -71,6 +92,29 @@ export default function MiCuenta() {
           {saving ? 'Guardando…' : 'Cambiar contraseña'}
         </button>
       </div>
+
+      {isAdmin && (
+        <div className="bg-white rounded-2xl border border-gray-100 p-5 mt-3">
+          <p className="font-bold text-gray-800 flex items-center gap-2 mb-1"><ShieldCheck size={16} /> Doble verificación (PIN)</p>
+          <p className="text-xs text-gray-400 mb-3">
+            {user?.has_security_pin
+              ? 'Tu cuenta pide un PIN extra al iniciar sesión. Podés cambiarlo acá.'
+              : 'Todavía no tenés PIN. Lo podés crear acá o la primera vez que inicies sesión.'}
+          </p>
+          <div className="space-y-2">
+            <input className={inp} type="password" value={pinPwd} onChange={e => setPinPwd(e.target.value)} placeholder="Contraseña actual" autoComplete="current-password" />
+            <input className={inp} type="password" inputMode="numeric" value={pin1}
+              onChange={e => setPin1(e.target.value.replace(/\D/g, '').slice(0, 8))}
+              placeholder={user?.has_security_pin ? 'Nuevo PIN (4 a 8 dígitos)' : 'PIN (4 a 8 dígitos)'} autoComplete="off" />
+            <input className={inp} type="password" inputMode="numeric" value={pin2}
+              onChange={e => setPin2(e.target.value.replace(/\D/g, '').slice(0, 8))}
+              placeholder="Confirmar PIN" autoComplete="off" />
+          </div>
+          <button onClick={guardarPin} disabled={savingPin} className="w-full text-white py-2.5 rounded-xl font-bold mt-3 disabled:opacity-50" style={{ background: CORAL }}>
+            {savingPin ? 'Guardando…' : (user?.has_security_pin ? 'Cambiar PIN' : 'Crear PIN')}
+          </button>
+        </div>
+      )}
     </div>
   )
 }
