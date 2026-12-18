@@ -126,7 +126,17 @@ export default function Compras() {
         api.get<Purchase[]>(`/purchases/?${params.toString()}`),
         api.get<Iva>(`/purchases/iva/${year}/${month}?branch=${branch}`),
       ])
-      setPurchases(list); setIva(ivaRes)
+      // Los importes llegan como Decimal (texto en JSON): coercionar a número.
+      const num = (v: any) => { const n = Number(v); return Number.isFinite(n) ? n : 0 }
+      const numN = (v: any) => (v === null || v === undefined || v === '') ? null : num(v)
+      setPurchases(list.map(p => ({
+        ...p,
+        total_amount: num(p.total_amount),
+        neto_gravado: numN(p.neto_gravado),
+        iva: numN(p.iva),
+        otros_tributos: numN(p.otros_tributos),
+      })))
+      setIva(ivaRes)
     } catch (e: any) { console.error(e) }
     finally { setLoading(false) }
   }
