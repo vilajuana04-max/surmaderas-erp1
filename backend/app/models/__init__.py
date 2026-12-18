@@ -3,7 +3,7 @@ from .caja import CajaDiaria, CajaMovimiento
 from .core import Branch, AppConfig
 from .employees import Employee
 from .sales import DailySales
-from .purchases import Provider, Purchase
+from .purchases import Provider, Purchase, IvaSummary
 from .payroll import PayrollPeriod, PayrollItem
 from .vacations import VacationRecord, VacationLog
 from .expenses import SharedExpenseItem, SharedExpense, ExpenseCategory, LuroExpense, GastoCompartido, MonthClosure
@@ -33,7 +33,7 @@ __all__ = [
     "Branch", "AppConfig",
     "Employee",
     "DailySales",
-    "Provider", "Purchase",
+    "Provider", "Purchase", "IvaSummary",
     "PayrollPeriod", "PayrollItem",
     "VacationRecord", "VacationLog",
     "SharedExpenseItem", "SharedExpense", "ExpenseCategory", "LuroExpense", "GastoCompartido", "MonthClosure",

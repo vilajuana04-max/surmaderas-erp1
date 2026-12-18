@@ -67,11 +67,12 @@ export const api = {
   get:    <T>(path: string)                => req<T>(path),
   post:   <T>(path: string, body: unknown) => req<T>(path, { method: 'POST',   body: JSON.stringify(body) }),
   put:    <T>(path: string, body: unknown) => req<T>(path, { method: 'PUT',    body: JSON.stringify(body) }),
+  patch:  <T>(path: string, body: unknown) => req<T>(path, { method: 'PATCH',  body: JSON.stringify(body) }),
   delete: <T>(path: string)               => req<T>(path, { method: 'DELETE' }),
 
   upload: async <T>(path: string, formData: FormData): Promise<T> => {
     const url = `${BASE}${path}`
-    const res = await fetch(url, { method: 'POST', body: formData })
+    const res = await fetch(url, { method: 'POST', body: formData, headers: { ...authHeaders() } })
     if (!res.ok) {
       const text = await res.text().catch(() => res.statusText)
       throw new Error(`${res.status}: ${text}`)
@@ -96,6 +97,27 @@ export const api = {
     if (!contentType.includes('pdf')) {
       const text = await res.text().catch(() => '')
       throw new Error(`El servidor no devolvió un PDF (${contentType}): ${text.slice(0, 300)}`)
+    }
+    const blob = await res.blob()
+    const link = URL.createObjectURL(blob)
+    const a    = document.createElement('a')
+    a.href = link; a.download = filename; a.click()
+    URL.revokeObjectURL(link)
+  },
+
+  // Descarga genérica de un archivo del backend (xlsx, csv, etc.)
+  download: async (path: string, filename: string) => {
+    const url = `${BASE}${path}`
+    let res: Response
+    try {
+      res = await fetch(url, { headers: { ...authHeaders() } })
+    } catch (e: unknown) {
+      const detail = e instanceof Error ? e.message : String(e)
+      throw new Error(`No se pudo conectar con el servidor (${detail}). URL: ${url}`)
+    }
+    if (!res.ok) {
+      const text = await res.text().catch(() => res.statusText)
+      throw new Error(`Error del servidor (${res.status}): ${text.slice(0, 400)}`)
     }
     const blob = await res.blob()
     const link = URL.createObjectURL(blob)

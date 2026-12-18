@@ -396,8 +396,88 @@ SINGLE_PAYSLIP_TEMPLATE = """
 </body></html>
 """
 
+PURCHASES_A5_TEMPLATE = """
+<html><head><style>{{ css }}
+  @page { size: A5 portrait; margin: 1cm; }
+  h1 { font-size: 12pt; }
+  table { font-size: 7pt; margin-top: 8px; }
+  th { padding: 4px 4px; font-size: 7pt; }
+  td { padding: 3px 4px; font-size: 7pt; }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; }
+  .muted { color: #888; }
+</style></head><body>
+""" + HEADER_HTML + """
+<h1>{{ title }}</h1>
+<p class="subtitle">{{ subtitle }}</p>
+<table>
+  <thead><tr>
+    <th>Fecha</th><th>Comprobante</th><th>Proveedor</th>
+    <th style="text-align:right">Neto</th><th style="text-align:right">IVA</th>
+    <th style="text-align:right">Total</th><th style="text-align:center">Rec</th>
+  </tr></thead>
+  <tbody>
+  {% for p in purchases %}
+  <tr>
+    <td>{{ p.purchase_date.strftime('%d/%m/%y') if p.purchase_date else '—' }}</td>
+    <td>{{ p.comprobante_tipo or p.flag or '—' }}{% if p.punto_venta or p.invoice_number %}<br><span class="muted">{{ p.punto_venta or '' }}{% if p.invoice_number %}-{{ p.invoice_number }}{% endif %}</span>{% endif %}</td>
+    <td>{{ p.provider.name if p.provider else '—' }}{% if p.cuit %}<br><span class="muted">{{ p.cuit }}</span>{% endif %}</td>
+    <td style="text-align:right">$ {{ "{:,.0f}".format(p.neto_gravado or 0) }}</td>
+    <td style="text-align:right">$ {{ "{:,.0f}".format(p.iva or 0) }}</td>
+    <td style="text-align:right" class="{{ 'negative' if (p.total_amount or 0) < 0 else '' }}">$ {{ "{:,.0f}".format(p.total_amount or 0) }}</td>
+    <td style="text-align:center">{{ 'SI' if p.recibido else '—' }}</td>
+  </tr>
+  {% endfor %}
+  <tr class="total-row">
+    <td colspan="3">TOTALES ({{ count }})</td>
+    <td style="text-align:right">$ {{ "{:,.0f}".format(tot_neto) }}</td>
+    <td style="text-align:right">$ {{ "{:,.0f}".format(tot_iva) }}</td>
+    <td style="text-align:right">$ {{ "{:,.0f}".format(tot_total) }}</td>
+    <td></td>
+  </tr>
+  </tbody>
+</table>
+""" + FOOTER_HTML + "</body></html>"
+
+IVA_SUMMARY_TEMPLATE = """
+<html><head><style>{{ css }}
+  @page { size: A5 portrait; margin: 1cm; }
+  h1 { font-size: 13pt; }
+  .disclaimer { background: #FFF3CD; border: 1px solid #F0C040; border-radius: 5px;
+                padding: 8px 10px; font-size: 8pt; color: #7a5b00; margin: 10px 0; }
+  .grid { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .grid td { padding: 7px 8px; border-bottom: 1px solid #eee; font-size: 9.5pt; }
+  .grid td.lbl { color: #555; }
+  .grid td.val { text-align: right; font-weight: bold; }
+  .big { font-size: 11pt; }
+  .diff { background: #F0E8DF; }
+</style></head><body>
+""" + HEADER_HTML + """
+<h1>Resumen de IVA — {{ month }} {{ year }}</h1>
+<p class="subtitle">{{ branch_name }}</p>
+<div class="disclaimer"><strong>Estimación interna.</strong> No es una declaración jurada.
+La liquidación oficial la realiza el estudio contable.</div>
+<table class="grid">
+  <tr><td class="lbl">Débito fiscal estimado (ventas)</td><td class="val">$ {{ "{:,.0f}".format(d.debito_estimado) }}</td></tr>
+  <tr><td class="lbl">(+) Ajuste débito</td><td class="val">$ {{ "{:,.0f}".format(d.ajuste_debito) }}</td></tr>
+  <tr><td class="lbl">Crédito fiscal estimado (compras)</td><td class="val">$ {{ "{:,.0f}".format(d.credito_estimado) }}</td></tr>
+  <tr><td class="lbl">(+) Ajuste crédito</td><td class="val">$ {{ "{:,.0f}".format(d.ajuste_credito) }}</td></tr>
+  <tr><td class="lbl">Crédito NO computable</td><td class="val">$ {{ "{:,.0f}".format(d.credito_no_computable) }}</td></tr>
+  <tr class="diff"><td class="lbl big">Diferencia preliminar</td><td class="val big">$ {{ "{:,.0f}".format(d.diferencia_preliminar) }}</td></tr>
+  {% if d.resultado_estudio is not none %}
+  <tr><td class="lbl">Resultado final (estudio)</td><td class="val">$ {{ "{:,.0f}".format(d.resultado_estudio) }}</td></tr>
+  {% endif %}
+  <tr><td class="lbl">Comprobantes de compra</td><td class="val">{{ d.comprobantes }}</td></tr>
+  <tr><td class="lbl">Pendientes de verificación</td><td class="val">{{ d.pendientes_verificacion }}</td></tr>
+  <tr><td class="lbl">Pendientes de recibir</td><td class="val">{{ d.pendientes_recibir }}</td></tr>
+</table>
+{% if d.notas %}<p class="subtitle" style="margin-top:12px"><strong>Notas:</strong> {{ d.notas }}</p>{% endif %}
+""" + FOOTER_HTML + "</body></html>"
+
 _env = Environment(loader=DictLoader({
     "purchases":        PURCHASES_TEMPLATE,
+    "purchases_a5":     PURCHASES_A5_TEMPLATE,
+    "iva_summary":      IVA_SUMMARY_TEMPLATE,
     "payroll":          PAYROLL_TEMPLATE,
     "payslips":         PAYSLIP_TEMPLATE,
     "single_payslip":   SINGLE_PAYSLIP_TEMPLATE,
@@ -414,10 +494,23 @@ def _render(template_name: str, **kwargs) -> bytes:
     return HTML(string=html).write_pdf()
 
 
-def generate_purchases_pdf(purchases, month: str, year: int) -> bytes:
-    total = sum(float(p.total_amount) for p in purchases)
-    return _render("purchases", purchases=purchases, month=month, year=year,
-                   count=len(purchases), total=total, doc_title="Compras y Gastos")
+def generate_purchases_pdf(purchases, month: str, year: int,
+                           title: str = "Compras y Gastos", subtitle: str = None) -> bytes:
+    tot_total = sum(float(p.total_amount or 0) for p in purchases)
+    tot_neto  = sum(float(p.neto_gravado or 0) for p in purchases)
+    tot_iva   = sum(float(p.iva or 0) for p in purchases)
+    if subtitle is None:
+        subtitle = f"{month} {year} · {len(purchases)} comprobantes"
+    return _render("purchases_a5", purchases=purchases, month=month, year=year,
+                   count=len(purchases), tot_total=tot_total, tot_neto=tot_neto, tot_iva=tot_iva,
+                   title=title, subtitle=subtitle, doc_title="Compras y Gastos")
+
+
+def generate_iva_summary_pdf(d: dict, month: str, year: int, branch_name: str = "") -> bytes:
+    class _D:
+        def __init__(self, dd): self.__dict__.update(dd)
+    return _render("iva_summary", d=_D(d), month=month, year=year,
+                   branch_name=branch_name, doc_title="Resumen de IVA")
 
 
 def generate_payroll_pdf(period) -> bytes:
