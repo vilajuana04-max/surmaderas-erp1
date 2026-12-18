@@ -307,7 +307,25 @@ async def import_arca(
                 # recibido y adjunto se conservan tal cual
                 vinculados += 1
             else:
-                # Ya importado de ARCA → no tocar importes ni tildes/adjuntos
+                # Ya existía (ARCA): refresca importes/datos del comprobante
+                # (ARCA es la fuente de verdad), conservando recibido, adjunto
+                # y condición/compute de IVA. Reimportar no duplica.
+                existing.provider_id = prov.id
+                existing.cuit = r["cuit"]
+                existing.comprobante_tipo = r["comprobante_tipo"]
+                existing.tipo_codigo = r["tipo_codigo"]
+                existing.punto_venta = r["punto_venta"]
+                existing.invoice_number = r["numero"]
+                existing.purchase_date = fecha
+                existing.month_label = ml
+                existing.year = fecha.year
+                existing.neto_gravado = sign * r["neto_gravado"]
+                existing.neto_no_gravado = sign * r["neto_no_gravado"]
+                existing.exento = sign * r["exento"]
+                existing.iva = sign * r["iva"]
+                existing.otros_tributos = sign * r["otros_tributos"]
+                existing.total_amount = sign * r["total"]
+                existing.flag = flag
                 duplicados += 1
             continue
 

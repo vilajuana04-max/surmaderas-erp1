@@ -94,13 +94,19 @@ def _match_field(h: str):
         return "denominacion"
     if "neto no gravado" in h:
         return "neto_no_gravado"
-    if "neto gravado" in h:
+    # Neto gravado TOTAL. Excluye las columnas por alícuota ("...neto gravado iva 21%").
+    if "neto gravado" in h and "iva" not in h:
         return "neto_gravado"
-    if "op exentas" in h or "exenta" in h or h == "exento" or "imp op exentas" in h:
+    if "op exentas" in h or "exenta" in h or h == "exento":
         return "exento"
     if "otros tributos" in h:
         return "otros_tributos"
-    if re.search(r"\biva\b", h) and "no" not in h.split():
+    # IVA: la columna TOTAL de IVA ("Total IVA" o simplemente "IVA"),
+    # nunca las columnas por alícuota ("IVA 21%", "IVA 2,5%"…) que llevan dígitos,
+    # ni las de neto gravado por alícuota.
+    toks = h.split()
+    if "iva" in toks and not any(ch.isdigit() for ch in h) \
+       and "neto" not in h and "gravado" not in h and "percep" not in h and "ret" not in toks:
         return "iva"
     if "imp total" in h or "importe total" in h or h == "total":
         return "total"
