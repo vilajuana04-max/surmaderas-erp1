@@ -317,7 +317,7 @@ async def import_arca(
                 existing.punto_venta = r["punto_venta"]
                 existing.invoice_number = r["numero"]
                 existing.purchase_date = fecha
-                existing.month_label = ml
+                existing.month_label = mlabel
                 existing.year = fecha.year
                 existing.neto_gravado = sign * r["neto_gravado"]
                 existing.neto_no_gravado = sign * r["neto_no_gravado"]
